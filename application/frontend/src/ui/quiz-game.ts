@@ -1,3 +1,4 @@
+import type { WinKind } from './celebration';
 import type { EffectsController } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
@@ -42,7 +43,7 @@ export interface QuizGameDeps {
     client: RoomClient;
     i18n: I18n;
     effects: EffectsController;
-    celebration: { play(): void };
+    celebration: { play(kind?: WinKind): void };
     gameSwitch: GameSwitch;
 }
 
@@ -158,7 +159,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
     const finishRound = (message: StateMessage): void => {
         const top = message.scores[0];
         const won = message.mode === 'boss' ? message.outcome === 'won' : top?.id === ownId();
-        if (won && plays()) celebration.play();
+        if (won && plays()) celebration.play('coins');
     };
 
     const sendFromHost = (to: string | null, message: QuizHostMessage): void => {

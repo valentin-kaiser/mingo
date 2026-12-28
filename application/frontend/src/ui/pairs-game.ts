@@ -1,3 +1,4 @@
+import type { WinKind } from './celebration';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
 import { createPairProblems, PairBoard } from '../games/pairs/board';
@@ -24,7 +25,7 @@ const LARGE_PAIRS = 10;
 export interface PairsGameDeps {
     client: RoomClient;
     i18n: I18n;
-    celebration: { play(): void };
+    celebration: { play(kind?: WinKind): void };
     gameSwitch: GameSwitch;
 }
 
@@ -158,7 +159,7 @@ export function setupPairsGame(deps: PairsGameDeps): void {
         if (result === 'match') {
             const problem = board.problems[board.tiles[index].pair];
             view.explanation.textContent = i18n.t(problem.explanation.key, problem.explanation.params);
-            if (board.isWon()) celebration.play();
+            if (board.isWon()) celebration.play('cards');
         }
         if (result === 'match' || result === 'mismatch') reportProgress(board);
         render();

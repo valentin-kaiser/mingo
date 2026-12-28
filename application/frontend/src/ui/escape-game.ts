@@ -1,3 +1,4 @@
+import type { WinKind } from './celebration';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
 import { EscapeHost, type EscapeSetup } from '../games/escape/host';
@@ -22,7 +23,7 @@ const LOCK_ART =
 export interface EscapeGameDeps {
     client: RoomClient;
     i18n: I18n;
-    celebration: { play(): void };
+    celebration: { play(kind?: WinKind): void };
     gameSwitch: GameSwitch;
 }
 
@@ -80,7 +81,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
         const previous = state;
         state = message;
         if (message.room !== previous?.room) feedback = previous !== null && previous.phase === 'playing' && message.phase === 'playing' ? i18n.t('escape.next-room') : '';
-        if (message.phase === 'won' && previous?.phase !== 'won' && mode() !== 'board') celebration.play();
+        if (message.phase === 'won' && previous?.phase !== 'won' && mode() !== 'board') celebration.play('sparkles');
         render();
     };
 

@@ -1,3 +1,4 @@
+import type { WinKind } from './celebration';
 import type { EffectsController, TimePressure } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
@@ -35,7 +36,7 @@ export interface RhythmGameDeps {
     client: RoomClient;
     i18n: I18n;
     effects: EffectsController;
-    celebration: { play(): void };
+    celebration: { play(kind?: WinKind): void };
     gameSwitch: GameSwitch;
 }
 
@@ -136,7 +137,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         finished = true;
         reportProgress();
         const stats = engine?.getStats();
-        if (stats && stats.correct / stats.total >= GOOD_RESULT_RATIO) celebration.play();
+        if (stats && stats.correct / stats.total >= GOOD_RESULT_RATIO) celebration.play('equalizer');
         render();
     };
 

@@ -1,3 +1,4 @@
+import type { WinKind } from './celebration';
 import type { EffectsController, TimePressure } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed, type Rng } from '../core/rng';
@@ -33,7 +34,7 @@ export interface BingoGameDeps {
     i18n: I18n;
     storage: Storage;
     effects: EffectsController;
-    celebration: { play(): void };
+    celebration: { play(kind?: WinKind): void };
     gameSwitch: GameSwitch;
 }
 
