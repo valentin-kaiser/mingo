@@ -1,3 +1,4 @@
+import { autofocusOnShow } from './autofocus';
 import type { WinKind } from './celebration';
 import type { EffectsController } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
@@ -565,6 +566,7 @@ export function setupTowerGame(deps: TowerGameDeps): void {
         if (state?.phase === 'paused') host?.resume();
         else host?.pause();
     });
+    autofocusOnShow(view.form, view.answer);
     view.form.addEventListener('submit', (event) => {
         event.preventDefault();
         submit();

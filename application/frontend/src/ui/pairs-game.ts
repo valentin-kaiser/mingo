@@ -2,7 +2,7 @@ import type { WinKind } from './celebration';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
 import { createPairProblems, PairBoard } from '../games/pairs/board';
-import { parseRaceHostMessage, parseRacePlayerMessage, type RaceState } from '../games/pairs/protocol';
+import { parseRaceHostMessage, parseRacePlayerMessage, type RaceState, type Variant } from '../games/pairs/protocol';
 import { PairsRace } from '../games/pairs/race';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
@@ -21,6 +21,8 @@ const MEDIUM_BOARD_MAX_GRADE = 6;
 const SMALL_PAIRS = 6;
 const MEDIUM_PAIRS = 8;
 const LARGE_PAIRS = 10;
+// A wrong pair stays face up this long so it can be remembered.
+const PEEK_MS = 1200;
 
 export interface PairsGameDeps {
     client: RoomClient;
@@ -47,6 +49,9 @@ export function setupPairsGame(deps: PairsGameDeps): void {
     let race: PairsRace | null = null;
     let raceState: RaceState | null = null;
     let boardSeed = -1;
+    let variant: Variant = 'match';
+    let peeking = false;
+    let lastPeek: number[] = [];
 
     const liveMode = (): Mode | null => {
         const current = client.state();
@@ -79,7 +84,10 @@ export function setupPairsGame(deps: PairsGameDeps): void {
         return i18n.t(problem.prompt.key, problem.prompt.params);
     };
 
-    const buildBoard = (seed: number, grade: number): void => {
+    const buildBoard = (seed: number, grade: number, chosen: Variant): void => {
+        variant = chosen;
+        peeking = false;
+        lastPeek = [];
         const rng = createRng(seed);
         board = new PairBoard(createPairProblems(presetForGrade(grade), pairCount(grade), rng), rng);
         boardSeed = seed;
@@ -89,8 +97,6 @@ export function setupPairsGame(deps: PairsGameDeps): void {
             const button = document.createElement('button');
             button.type = 'button';
             button.className = `pairs-tile is-${tile.kind}`;
-            button.textContent = tileText(index);
-            button.setAttribute('aria-label', i18n.t(tile.kind === 'prompt' ? 'pairs.tile-prompt' : 'pairs.tile-answer', { text: tileText(index) }));
             button.addEventListener('click', () => pick(index));
             return button;
         });
@@ -114,7 +120,7 @@ export function setupPairsGame(deps: PairsGameDeps): void {
 
     const statusText = (current: Mode): string => {
         if (client.state().status === 'reconnecting') return i18n.t('room.status-reconnecting');
-        if (board !== null && plays()) return i18n.t('pairs.status-playing');
+        if (board !== null && plays()) return i18n.t(variant === 'memory' ? 'pairs.status-memory' : 'pairs.status-playing');
         if (current === 'host') return i18n.t('pairs.status-lobby-host', { count: client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER).length });
         if (current === 'solo') return i18n.t('pairs.status-idle');
         return i18n.t(current === 'player' ? 'pairs.status-lobby-player' : 'pairs.status-watch');
@@ -123,6 +129,11 @@ export function setupPairsGame(deps: PairsGameDeps): void {
     const renderBoard = (active: PairBoard): void => {
         view.moves.textContent = i18n.t('pairs.moves', { moves: active.getMoves(), found: active.getFound(), total: active.problems.length });
         buttons.forEach((button, index) => {
+            const faceUp = isFaceUp(active, index);
+            button.classList.toggle('is-face-down', !faceUp);
+            button.textContent = faceUp ? tileText(index) : '?';
+            const tile = active.tiles[index];
+            button.setAttribute('aria-label', faceUp ? i18n.t(tile.kind === 'prompt' ? 'pairs.tile-prompt' : 'pairs.tile-answer', { text: tileText(index) }) : i18n.t('memory.hidden', { number: index + 1 }));
             button.disabled = active.isMatched(index);
             button.classList.toggle('is-matched', active.isMatched(index));
             button.classList.toggle('is-selected', active.getSelected() === index);
@@ -131,6 +142,8 @@ export function setupPairsGame(deps: PairsGameDeps): void {
         view.result.hidden = !active.isWon();
         view.result.textContent = active.isWon() ? i18n.t('pairs.won', { moves: active.getMoves(), best: active.problems.length }) : '';
     };
+
+    const isFaceUp = (active: PairBoard, index: number): boolean => variant === 'match' || active.isMatched(index) || active.getSelected() === index || lastPeek.includes(index);
 
     const renderStandings = (): void => {
         const entries = raceState?.entries ?? [];
@@ -151,8 +164,10 @@ export function setupPairsGame(deps: PairsGameDeps): void {
     };
 
     const pick = (index: number): void => {
-        if (board === null) return;
+        if (board === null || peeking) return;
+        const before = board.getSelected();
         const result = board.select(index);
+        if (result === 'mismatch' && variant === 'memory') peekAt(before, index);
         view.explanation.hidden = result !== 'match';
         view.feedback.dataset.kind = result === 'match' ? 'hit' : result === 'mismatch' ? 'wrong' : '';
         view.feedback.textContent = result === 'match' ? i18n.t('pairs.match') : result === 'mismatch' ? i18n.t('pairs.mismatch') : '';
@@ -165,6 +180,16 @@ export function setupPairsGame(deps: PairsGameDeps): void {
         render();
     };
 
+    const peekAt = (first: number, second: number): void => {
+        peeking = true;
+        lastPeek = [first, second];
+        window.setTimeout(() => {
+            peeking = false;
+            lastPeek = [];
+            render();
+        }, PEEK_MS);
+    };
+
     const sendFromHost = (to: string | null, message: RaceState): void => {
         raceState = message;
         client.sendJson(message, to ?? '');
@@ -173,23 +198,24 @@ export function setupPairsGame(deps: PairsGameDeps): void {
 
     const startRound = (): void => {
         const grade = Number(view.grade.value);
+        const chosen = view.variant.value === 'memory' ? 'memory' : 'match';
         const seed = randomSeed();
         if (mode() === 'solo') {
-            buildBoard(seed, grade);
+            buildBoard(seed, grade, chosen);
             render();
             return;
         }
         if (race === null) return;
         if (hostPlays(client)) {
             race.join(ownId());
-            buildBoard(seed, grade);
+            buildBoard(seed, grade, chosen);
         }
-        race.start(seed, grade, pairCount(grade));
+        race.start(seed, grade, chosen, pairCount(grade));
     };
 
     const receive = (state: RaceState): void => {
         raceState = state;
-        if (state.phase === 'playing' && mode() === 'player' && state.seed !== boardSeed) buildBoard(state.seed, state.grade);
+        if (state.phase === 'playing' && mode() === 'player' && state.seed !== boardSeed) buildBoard(state.seed, state.grade, state.variant);
         render();
     };
 

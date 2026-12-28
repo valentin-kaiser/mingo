@@ -8,6 +8,7 @@ import type { RoomClient } from '../net/room-client';
 import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
 import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
+import { doorSprite, objectKinds, objectSprite, type ObjectKind } from './escape-sprites';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -17,22 +18,23 @@ const SOLO_LOCKS = 3;
 const MIN_LOCKS = 2;
 const MAX_LOCKS = 6;
 const DEFAULT_GRADE = 3;
-const LOCK_ART =
-    '<svg class="lock-art" viewBox="0 0 48 48" aria-hidden="true"><path class="lock-shackle" d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect class="lock-body" x="9" y="21" width="30" height="22" rx="6"/><circle class="lock-hole" cx="24" cy="30" r="3.5"/><rect class="lock-hole" x="22.2" y="31" width="3.6" height="7" rx="1.5"/></svg>';
+const ESCAPE_KEY = 'Escape';
+const SLOTS: readonly { x: number; y: number }[] = [
+    { x: 12, y: 46 },
+    { x: 30, y: 76 },
+    { x: 48, y: 46 },
+    { x: 64, y: 76 },
+    { x: 78, y: 46 },
+    { x: 46, y: 90 },
+];
+const DOOR_POSITION = { x: 92, y: 62 };
+const ROOM_THEMES = ['library', 'cellar', 'lab'];
 
 export interface EscapeGameDeps {
     client: RoomClient;
     i18n: I18n;
     celebration: { play(kind?: WinKind): void };
     gameSwitch: GameSwitch;
-}
-
-interface LockNode {
-    item: HTMLLIElement;
-    status: HTMLElement;
-    hint: HTMLElement;
-    form: HTMLFormElement;
-    input: HTMLInputElement;
 }
 
 // setupEscapeGame runs the escape puzzle: every room has locks that belong to
@@ -46,7 +48,16 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
     let state: StateMessage | null = null;
     let shownRoom = 0;
     let feedback = '';
-    const nodes = new Map<number, LockNode>();
+    let openLock: number | null = null;
+    let sceneKey = '';
+    const objects = new Map<number, HTMLButtonElement>();
+    let door: HTMLElement | null = null;
+    let panel: HTMLFormElement | null = null;
+    let panelTitle: HTMLElement | null = null;
+    let panelStatus: HTMLElement | null = null;
+    let panelHint: HTMLElement | null = null;
+    let panelFeedback: HTMLElement | null = null;
+    let panelInput: HTMLInputElement | null = null;
 
     const liveMode = (): Mode | null => {
         const current = client.state();
@@ -75,6 +86,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
     const receive = (message: EscapeHostMessage): void => {
         if (message.type === 'escape-result') {
             if (message.room === shownRoom) feedback = i18n.t(message.correct ? 'escape.right' : 'escape.wrong');
+            if (message.correct) openLock = null;
             render();
             return;
         }
@@ -133,54 +145,123 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
         return i18n.t(current === 'solo' ? 'escape.status-solo' : 'escape.status-lobby-player');
     };
 
+    const kindOf = (index: number): ObjectKind => objectKinds[index % objectKinds.length];
+
     const renderLocks = (message: StateMessage): void => {
-        view.room.textContent = i18n.t('escape.room', { room: message.room, rooms: message.rooms }) + (feedback === '' ? '' : ` \u2013 ${feedback}`);
-        if (message.room !== shownRoom || nodes.size !== message.locks.length) {
-            shownRoom = message.room;
-            nodes.clear();
-            view.locks.replaceChildren(...message.locks.map(createLock));
+        view.room.textContent = i18n.t('escape.room', { room: message.room, rooms: message.rooms });
+        const key = `${message.room}:${message.locks.length}`;
+        if (key !== sceneKey) {
+            sceneKey = key;
+            openLock = null;
+            buildScene(message);
         }
-        for (const lock of message.locks) updateLock(lock, nodes.get(lock.index));
+        for (const lock of message.locks) updateObject(lock);
+        const allOpen = message.locks.every((lock) => lock.solved);
+        if (door !== null) {
+            door.innerHTML = doorSprite(allOpen);
+            door.setAttribute('aria-label', i18n.t(allOpen ? 'escape.door-open' : 'escape.door-locked'));
+            door.classList.toggle('is-open', allOpen);
+        }
+        renderPanel();
     };
 
-    const createLock = (lock: LockView): HTMLLIElement => {
-        const item = document.createElement('li');
-        item.className = 'escape-lock';
-        item.insertAdjacentHTML('afterbegin', LOCK_ART);
-        const title = document.createElement('strong');
-        title.textContent = i18n.t(lock.prompt.key, lock.prompt.params);
-        const status = document.createElement('span');
-        const hint = document.createElement('p');
-        hint.className = 'escape-hint';
-        const form = document.createElement('form');
-        form.autocomplete = 'off';
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.maxLength = 40;
-        input.setAttribute('aria-label', i18n.t('escape.lock', { number: lock.index + 1 }));
-        const button = document.createElement('button');
-        button.type = 'submit';
-        button.className = 'btn primary';
-        button.textContent = i18n.t('escape.try');
-        form.append(input, button);
-        form.addEventListener('submit', (event) => {
-            event.preventDefault();
-            const latest = state?.locks[lock.index];
-            if (latest !== undefined && !latest.solved) submit(latest, input);
+    const place = (node: HTMLElement, point: { x: number; y: number }): void => {
+        node.style.setProperty('--x', String(point.x));
+        node.style.setProperty('--y', String(point.y));
+    };
+
+    const buildScene = (message: StateMessage): void => {
+        objects.clear();
+        view.locks.dataset.theme = ROOM_THEMES[(message.room - 1) % ROOM_THEMES.length];
+        const nodes: HTMLElement[] = message.locks.map((lock) => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'escape-object';
+            button.dataset.kind = kindOf(lock.index);
+            place(button, SLOTS[lock.index % SLOTS.length]);
+            button.insertAdjacentHTML('beforeend', `<span class="escape-badge" aria-hidden="true">${lock.index + 1}</span>`);
+            button.addEventListener('click', () => openObject(lock.index));
+            objects.set(lock.index, button);
+            return button;
         });
-        item.append(title, status, hint, form);
-        nodes.set(lock.index, { item, status, hint, form, input });
-        return item;
+        door = document.createElement('div');
+        door.className = 'escape-object escape-door';
+        place(door, DOOR_POSITION);
+        panel = document.createElement('form');
+        panel.className = 'escape-panel';
+        panel.hidden = true;
+        panel.autocomplete = 'off';
+        panelTitle = document.createElement('strong');
+        panelStatus = document.createElement('span');
+        panelHint = document.createElement('p');
+        panelHint.className = 'escape-hint';
+        panelFeedback = document.createElement('p');
+        panelFeedback.className = 'game-feedback';
+        panelInput = document.createElement('input');
+        panelInput.type = 'text';
+        panelInput.maxLength = 40;
+        const submitButton = document.createElement('button');
+        submitButton.type = 'submit';
+        submitButton.className = 'btn primary';
+        submitButton.textContent = i18n.t('escape.try');
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'btn ghost';
+        close.textContent = i18n.t('escape.close');
+        close.addEventListener('click', closePanel);
+        panel.append(panelTitle, panelStatus, panelHint, panelInput, submitButton, close, panelFeedback);
+        panel.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const lock = openLock === null ? undefined : state?.locks[openLock];
+            if (lock !== undefined && !lock.solved && panelInput !== null) submit(lock, panelInput);
+        });
+        view.locks.replaceChildren(...nodes, door, panel);
     };
 
-    const updateLock = (lock: LockView, node: LockNode | undefined): void => {
-        if (node === undefined) return;
+    const updateObject = (lock: LockView): void => {
+        const button = objects.get(lock.index);
+        if (button === undefined) return;
+        const wasOpen = button.dataset.open === 'yes';
+        button.dataset.open = lock.solved ? 'yes' : 'no';
+        const badge = button.querySelector('.escape-badge')?.outerHTML ?? '';
+        if (wasOpen !== lock.solved || button.querySelector('.pixel') === null) button.innerHTML = objectSprite(kindOf(lock.index), lock.solved) + badge;
+        const kind = i18n.t(`escape.kind-${kindOf(lock.index)}`);
+        const status = lock.solved ? '' : i18n.t('escape.owner', { name: nameOf(lock.owner) });
+        button.setAttribute('aria-label', lock.solved ? i18n.t('escape.object-open', { kind, number: lock.index + 1 }) : i18n.t('escape.object-locked', { kind, number: lock.index + 1, status }));
+        button.classList.toggle('is-open', lock.solved);
+        button.classList.toggle('is-mine', !lock.solved && lock.owner === ownId() && plays());
+    };
+
+    const openObject = (index: number): void => {
+        openLock = openLock === index ? null : index;
+        if (panelFeedback !== null) panelFeedback.textContent = '';
+        renderPanel();
+    };
+
+    const closePanel = (): void => {
+        openLock = null;
+        renderPanel();
+    };
+
+    const renderPanel = (): void => {
+        if (panel === null || panelTitle === null || panelStatus === null || panelHint === null || panelInput === null || panelFeedback === null) return;
+        const lock = openLock === null ? undefined : state?.locks[openLock];
+        if (lock === undefined || lock.solved) {
+            openLock = null;
+            panel.hidden = true;
+            return;
+        }
         const mine = lock.owner === ownId() && plays();
-        node.item.classList.toggle('is-open', lock.solved);
-        node.status.textContent = lock.solved ? i18n.t('escape.open') : i18n.t('escape.owner', { name: nameOf(lock.owner) });
-        node.hint.hidden = lock.hint === null;
-        node.hint.textContent = lock.hint ? `${i18n.t('escape.hint')}: ${i18n.t(lock.hint.key, lock.hint.params)}` : '';
-        node.form.hidden = lock.solved || !mine;
+        panelTitle.textContent = i18n.t(lock.prompt.key, lock.prompt.params);
+        panelStatus.textContent = i18n.t('escape.owner', { name: nameOf(lock.owner) });
+        panelHint.hidden = lock.hint === null;
+        panelHint.textContent = lock.hint ? `${i18n.t('escape.hint')}: ${i18n.t(lock.hint.key, lock.hint.params)}` : '';
+        panelInput.hidden = !mine;
+        panel.querySelector<HTMLElement>('button[type="submit"]')!.hidden = !mine;
+        panelFeedback.textContent = feedback;
+        const wasHidden = panel.hidden;
+        panel.hidden = false;
+        if (wasHidden && mine) panelInput.focus();
     };
 
     const renderScores = (): void => {
@@ -232,7 +313,8 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
         host = null;
         state = null;
         feedback = '';
-        nodes.clear();
+        sceneKey = '';
+        openLock = null;
         applyVisibility();
     };
 
@@ -287,4 +369,15 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
     });
     view.start.addEventListener('click', startRound);
     view.hintAll.addEventListener('click', giveHint);
+    document.addEventListener('keydown', (event) => {
+        if (view.root.hidden || view.play.hidden || event.ctrlKey || event.metaKey || event.altKey) return;
+        if (event.key === ESCAPE_KEY) {
+            closePanel();
+            return;
+        }
+        const target = event.target as HTMLElement;
+        if (target.tagName === 'INPUT') return;
+        const number = Number(event.key);
+        if (Number.isInteger(number) && number >= 1 && number <= objects.size) openObject(number - 1);
+    });
 }

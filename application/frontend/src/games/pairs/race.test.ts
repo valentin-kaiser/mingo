@@ -16,14 +16,14 @@ function setup(ids: string[]) {
 describe('PairsRace', () => {
     it('starts a round for everybody with the seed', () => {
         const env = setup(['a', 'b']);
-        env.race.start(SEED, GRADE, TOTAL);
+        env.race.start(SEED, GRADE, 'match', TOTAL);
         expect(env.last()).toMatchObject({ phase: 'playing', seed: SEED, grade: GRADE, total: TOTAL });
         expect(env.sent[0].to).toBeNull();
     });
 
     it('ranks finished players by moves and the others by pairs found', () => {
         const env = setup(['a', 'b', 'c']);
-        env.race.start(SEED, GRADE, TOTAL);
+        env.race.start(SEED, GRADE, 'match', TOTAL);
         env.race.report('a', 3, 5, false);
         env.race.report('b', TOTAL, 9, true);
         env.race.report('c', TOTAL, 7, true);
@@ -33,7 +33,7 @@ describe('PairsRace', () => {
 
     it('ends when everybody who is present has finished', () => {
         const env = setup(['a', 'b']);
-        env.race.start(SEED, GRADE, TOTAL);
+        env.race.start(SEED, GRADE, 'match', TOTAL);
         env.race.report('a', TOTAL, 8, true);
         env.race.leave('b');
         expect(env.race.getPhase()).toBe('ended');
@@ -41,7 +41,7 @@ describe('PairsRace', () => {
 
     it('does not accept a claim of being done without all pairs', () => {
         const env = setup(['a']);
-        env.race.start(SEED, GRADE, TOTAL);
+        env.race.start(SEED, GRADE, 'match', TOTAL);
         env.race.report('a', 2, 3, true);
         expect(env.last().entries[0].done).toBe(false);
     });
@@ -49,7 +49,7 @@ describe('PairsRace', () => {
     it('ignores reports from strangers and before the start', () => {
         const env = setup(['a']);
         env.race.report('a', 1, 1, false);
-        env.race.start(SEED, GRADE, TOTAL);
+        env.race.start(SEED, GRADE, 'match', TOTAL);
         env.race.report('x', 1, 1, false);
         expect(env.last().entries).toEqual([{ id: 'a', found: 0, moves: 0, done: false }]);
     });
@@ -62,7 +62,7 @@ describe('PairsRace', () => {
 });
 
 describe('race messages', () => {
-    const state = { type: 'pairs-state', phase: 'playing', seed: 5, grade: 3, total: 6, entries: [{ id: 'a', found: 1, moves: 2, done: false }] };
+    const state = { type: 'pairs-state', phase: 'playing', seed: 5, grade: 3, variant: 'memory', total: 6, entries: [{ id: 'a', found: 1, moves: 2, done: false }] };
 
     it('accepts a state and a progress report', () => {
         expect(parseRaceHostMessage(state)).toEqual(state);
@@ -73,6 +73,7 @@ describe('race messages', () => {
     it('drops broken messages', () => {
         expect(parseRaceHostMessage({ ...state, phase: 'x' })).toBeNull();
         expect(parseRaceHostMessage({ ...state, seed: -1 })).toBeNull();
+        expect(parseRaceHostMessage({ ...state, variant: 'x' })).toBeNull();
         expect(parseRaceHostMessage({ ...state, seed: 2 ** 40 })).toBeNull();
         expect(parseRaceHostMessage({ ...state, entries: [{ id: 1 }] })).toBeNull();
         expect(parseRacePlayerMessage({ type: 'pairs-progress', found: -1, moves: 0, done: false })).toBeNull();

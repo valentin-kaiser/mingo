@@ -611,48 +611,6 @@ dialog::backdrop {
     text-shadow: 0 0 18px var(--app-color-accent-glow);
 }
 
-/* The play field is a highway that runs into the screen */
-.rhythm-field {
-    height: clamp(18rem, 48vh, 26rem);
-    border: 2px solid var(--app-color-accent-2);
-    border-radius: var(--app-radius-lg);
-    background:
-        linear-gradient(180deg, transparent 40%, color-mix(in srgb, var(--app-color-accent-2) 20%, transparent)),
-        var(--app-fx-glass);
-    transform: perspective(820px) rotateX(calc(22deg + var(--tilt-x, 0deg))) rotateY(var(--tilt-y, 0deg));
-    transform-origin: 50% 100%;
-    transition: transform .2s ease-out;
-    box-shadow: 0 0 50px color-mix(in srgb, var(--app-color-accent-2) 30%, transparent), inset 0 0 70px var(--app-fx-drop);
-}
-
-.rhythm-lane {
-    background: repeating-linear-gradient(180deg, transparent 0 38px, var(--app-fx-edge) 38px 40px);
-    border-inline-color: color-mix(in srgb, var(--app-color-accent-2) 55%, transparent);
-}
-
-.rhythm-line {
-    height: 10px;
-    background: linear-gradient(90deg, transparent, var(--app-color-accent) 15%, var(--app-color-accent) 85%, transparent);
-    box-shadow: 0 0 26px 6px var(--app-color-accent-glow);
-}
-
-.rhythm-note {
-    font-family: var(--app-font-display-family);
-    border: 2px solid var(--app-color-accent-3);
-    border-radius: 13px;
-    background:
-        linear-gradient(180deg, var(--app-fx-shine), transparent 55%),
-        color-mix(in srgb, var(--app-color-accent-3) 40%, var(--app-color-surface-head));
-    box-shadow: 0 6px 0 var(--app-fx-depth), 0 0 24px color-mix(in srgb, var(--app-color-accent-3) 55%, transparent);
-}
-
-.rhythm-form input {
-    font-family: var(--app-font-display-family);
-    font-size: 1.5rem;
-    width: 11rem;
-    text-align: center;
-}
-
 .game-feedback {
     font-family: var(--app-font-display-family);
     font-weight: var(--app-weight-bold);
@@ -742,28 +700,10 @@ footer {
     letter-spacing: .04em;
 }
 
-/* No transitions without motion */
-:root[data-motion="off"] .card-cell,
-:root[data-motion="off"] .board,
-:root[data-motion="off"] .card-grid,
-:root[data-motion="off"] .rhythm-field,
-:root[data-motion="off"] input,
-:root[data-motion="off"] select {
-    transition: none;
-}
-
 /* Contrast theme: flat, no glow, thick outlines */
 :root[data-theme="contrast"]::before,
 :root[data-theme="contrast"]::after {
     display: none;
-}
-
-:root[data-theme="contrast"] .btn,
-:root[data-theme="contrast"] .card-cell,
-:root[data-theme="contrast"] .rhythm-note {
-    background: var(--app-color-surface);
-    border: 2px solid var(--app-color-outline);
-    box-shadow: none;
 }
 
 :root[data-theme="contrast"] .btn.primary {
@@ -797,10 +737,6 @@ footer {
 @media (max-width: 640px) {
     header {
         position: static;
-    }
-
-    .rhythm-field {
-        transform: perspective(700px) rotateX(14deg);
     }
 }
 
@@ -879,10 +815,6 @@ footer {
     box-shadow: 0 6px 0 var(--app-fx-drop);
 }
 
-.escape-lock.is-open {
-    box-shadow: 0 6px 0 var(--app-fx-drop), 0 0 18px color-mix(in srgb, var(--app-color-accent) 45%, transparent);
-}
-
 .pairs-tile {
     box-shadow: 0 6px 0 var(--app-fx-drop);
     transition: transform var(--app-duration-fast) ease, box-shadow var(--app-duration-fast) ease;
@@ -895,4 +827,20 @@ footer {
 
 .pairs-tile.is-selected {
     box-shadow: 0 6px 0 var(--app-fx-drop), 0 0 20px color-mix(in srgb, var(--app-color-accent-2) 60%, transparent);
+}
+
+:root[data-motion="off"] .card-cell,
+:root[data-motion="off"] .board,
+:root[data-motion="off"] .card-grid,
+:root[data-motion="off"] input,
+:root[data-motion="off"] select {
+    transition: none;
+}
+
+:root[data-theme="contrast"] .btn,
+:root[data-theme="contrast"] .card-cell,
+:root[data-theme="contrast"] .beat-note {
+    background: var(--app-color-surface);
+    border: 2px solid var(--app-color-outline);
+    box-shadow: none;
 }

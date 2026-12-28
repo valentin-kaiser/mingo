@@ -194,15 +194,15 @@ dialog::backdrop {
     border-bottom: var(--pixel-edge) solid var(--app-color-border);
 }
 
-.game-card:nth-child(6n + 1) { --card-sky: #cfe6ff; }
-.game-card:nth-child(6n + 2) { --card-sky: #ffe2b8; }
-.game-card:nth-child(6n + 3) { --card-sky: #e0d4ff; }
-.game-card:nth-child(6n + 4) { --card-sky: #d4f0c8; }
-.game-card:nth-child(6n + 5) { --card-sky: #ffd6dc; }
-.game-card:nth-child(6n + 6) { --card-sky: #fff0a8; }
+.game-card:nth-child(6n + 1) { --card-sky: #3c3cbc; }
+.game-card:nth-child(6n + 2) { --card-sky: #a84400; }
+.game-card:nth-child(6n + 3) { --card-sky: #6844fc; }
+.game-card:nth-child(6n + 4) { --card-sky: #007800; }
+.game-card:nth-child(6n + 5) { --card-sky: #a80020; }
+.game-card:nth-child(6n + 6) { --card-sky: #886c00; }
 
-:root[data-theme="dark"] .card-art {
-    background: color-mix(in srgb, var(--card-sky) 22%, var(--app-color-bg));
+:root[data-theme="light"] .card-art {
+    background: color-mix(in srgb, var(--card-sky) 30%, #fffdf5);
 }
 
 .meter,

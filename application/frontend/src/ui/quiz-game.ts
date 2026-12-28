@@ -1,3 +1,4 @@
+import { autofocusOnShow } from './autofocus';
 import type { WinKind } from './celebration';
 import type { EffectsController } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
@@ -435,6 +436,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
         if (state?.phase === 'asking') host?.close();
         else host?.next();
     });
+    autofocusOnShow(view.form, view.answer);
     view.form.addEventListener('submit', (event) => {
         event.preventDefault();
         submit();

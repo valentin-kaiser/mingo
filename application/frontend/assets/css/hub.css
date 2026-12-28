@@ -161,52 +161,6 @@ header .subtitle {
         display: none;
     }
 }
-
-.escape-lock {
-    grid-template-columns: auto 1fr;
-    align-items: center;
-    column-gap: var(--app-space-4);
-}
-
-.escape-lock > :not(.lock-art) {
-    grid-column: 2;
-}
-
-.lock-art {
-    grid-row: 1 / span 4;
-    width: 3.5rem;
-    height: 3.5rem;
-    stroke: var(--app-color-text);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    filter: drop-shadow(0 4px 6px var(--app-fx-drop));
-}
-
-.lock-shackle {
-    fill: none;
-    stroke-width: 4;
-    transition: transform var(--app-duration-normal) ease;
-    transform-origin: 33px 22px;
-}
-
-.lock-body {
-    fill: var(--app-color-accent-2);
-}
-
-.lock-hole {
-    fill: var(--app-color-bg);
-    stroke: none;
-}
-
-.escape-lock.is-open .lock-body {
-    fill: var(--app-color-accent);
-}
-
-.escape-lock.is-open .lock-shackle {
-    transform: rotate(-35deg) translateY(-4px);
-}
-
 .pairs-tile {
     border-radius: var(--app-radius-lg);
     border-width: 3px;

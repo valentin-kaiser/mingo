@@ -2,7 +2,7 @@ import type { WinKind } from './celebration';
 import type { EffectsController, TimePressure } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
-import { LANES, RhythmEngine, type Note, type Outcome } from '../games/rhythm/engine';
+import { LANES, RhythmEngine, type Outcome, type Wave } from '../games/rhythm/engine';
 import { RhythmHost } from '../games/rhythm/host';
 import {
     parseReportMessage,
@@ -29,8 +29,9 @@ const STILL_PAINT_MS = 500;
 const PUBLISH_INTERVAL_MS = 1000;
 const GOOD_RESULT_RATIO = 0.8;
 const HIT_VIBRATION_MS = 30;
-const PAD_KEYS = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', ',', '\u2212', '/'];
-const DELETE_KEY = '\u232b';
+const LANE_KEYS = ['d', 'f', 'j', 'k'];
+const SKIP_KEY = ' ';
+const FLASH_MS = 220;
 
 export interface RhythmGameDeps {
     client: RoomClient;
@@ -59,7 +60,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     let board: BoardMessage | null = null;
     let feedback = '';
     let feedbackKind = '';
-    let noteViews = new Map<number, HTMLElement>();
+    let noteViews = new Map<string, HTMLElement>();
     let shownMisses = 0;
 
     const liveMode = (): Mode | null => {
@@ -102,7 +103,6 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         lastTime = performance.now();
         frame = requestAnimationFrame(loop);
         render();
-        view.answer.focus();
     };
 
     const loop = (now: number): void => {
@@ -163,15 +163,23 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
 
     const promptText = (problem: Problem): string => i18n.t(problem.prompt.key, problem.prompt.params);
 
-    const submit = (): void => {
-        if (engine === null || engine.isDone()) return;
-        const outcome = engine.submit(view.answer.value);
-        view.answer.value = '';
-        if (outcome.kind === 'empty') return;
+    const hitLane = (lane: number): void => {
+        if (engine === null || engine.isDone() || !plays()) return;
+        const outcome = engine.hit(lane);
+        if (outcome.kind === 'early') return;
+        flashKey(lane, outcome.kind === 'hit' ? 'is-hit' : 'is-wrong');
         feedback = outcomeText(outcome);
         feedbackKind = outcome.kind;
+        if (outcome.kind === 'wrong') noteMiss();
         if (outcome.kind === 'hit' && effects.get().haptics && 'vibrate' in navigator) navigator.vibrate(HIT_VIBRATION_MS);
         afterInput();
+    };
+
+    const flashKey = (lane: number, className: string): void => {
+        const key = view.keys.children[lane];
+        if (key === undefined) return;
+        key.classList.add(className);
+        window.setTimeout(() => key.classList.remove(className), FLASH_MS);
     };
 
     const skip = (): void => {
@@ -191,26 +199,28 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     };
 
     const outcomeText = (outcome: Outcome): string => {
-        if (outcome.kind === 'hit') return i18n.t('rhythm.hit', { points: outcome.points });
-        return i18n.t('rhythm.wrong');
+        if (outcome.kind === 'hit') return `${i18n.t(`rhythm.${outcome.accuracy}`)} ${i18n.t('rhythm.hit', { points: outcome.points })}`;
+        if (outcome.kind === 'wrong') return i18n.t('rhythm.wrong-lane', { prompt: promptText(outcome.wave.problem), answer: formatAnswer(outcome.wave.problem.answer, i18n.dateLocale) });
+        return '';
     };
 
     const clearField = (): void => {
         noteViews = new Map();
         shownMisses = 0;
-        Array.from(view.field.querySelectorAll('.rhythm-note')).forEach((element) => element.remove());
+        Array.from(view.field.querySelectorAll('.beat-note')).forEach((element) => element.remove());
     };
 
-    const lanes = (): Element[] => Array.from(view.field.querySelectorAll('.rhythm-lane')).slice(0, LANES);
+    const laneNodes = (): Element[] => Array.from(view.field.querySelectorAll('.beat-lane'));
 
-    const noteView = (note: Note): HTMLElement => {
-        const existing = noteViews.get(note.id);
+    const noteView = (wave: Wave, lane: number, label: string): HTMLElement => {
+        const id = `${wave.id}:${lane}`;
+        const existing = noteViews.get(id);
         if (existing) return existing;
         const element = document.createElement('div');
-        element.className = 'rhythm-note';
-        element.textContent = promptText(note.problem);
-        lanes()[note.lane].append(element);
-        noteViews.set(note.id, element);
+        element.className = 'beat-note';
+        element.textContent = label;
+        laneNodes()[lane].append(element);
+        noteViews.set(id, element);
         return element;
     };
 
@@ -220,8 +230,8 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         view.score.textContent = String(stats.score);
         view.combo.textContent = String(stats.combo);
         view.left.textContent = String(stats.total - stats.correct - stats.missed);
-        const notes = engine.notes();
-        const stillOn = new Set(notes.map((note) => note.id));
+        const waves = engine.waves();
+        const stillOn = new Set(waves.flatMap((wave) => wave.choices.map((choice) => `${wave.id}:${choice.lane}`)));
         for (const [id, element] of noteViews) {
             if (stillOn.has(id)) continue;
             element.remove();
@@ -229,9 +239,14 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         }
         const timed = pace('normal') !== 'off';
         view.field.classList.toggle('is-still', !timed);
-        for (const note of notes) {
-            const element = noteView(note);
-            if (timed) element.style.setProperty('--note-progress', String(Math.min(note.progress, 1)));
+        const target = [...waves].sort((a, b) => b.progress - a.progress)[0];
+        view.prompt.textContent = target ? promptText(target.problem) : '';
+        for (const wave of waves) {
+            for (const choice of wave.choices) {
+                const element = noteView(wave, choice.lane, formatAnswer(choice.answer, i18n.dateLocale));
+                element.classList.toggle('is-target', wave === target);
+                if (timed) element.style.setProperty('--note-progress', String(Math.min(wave.progress, 1.1)));
+            }
         }
     };
 
@@ -413,27 +428,45 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     }
     view.grade.value = String(DEFAULT_GRADE);
 
-    const buildPad = (): void => {
-        const keys = [...PAD_KEYS, DELETE_KEY].map((key) => {
+    const buildLanes = (): void => {
+        const lanes = Array.from({ length: LANES }, () => {
+            const lane = document.createElement('div');
+            lane.className = 'beat-lane';
+            return lane;
+        });
+        view.field.prepend(...lanes);
+        const keys = LANE_KEYS.map((key, lane) => {
             const button = document.createElement('button');
             button.type = 'button';
-            button.className = 'btn';
-            button.textContent = key;
-            if (key === DELETE_KEY) button.setAttribute('aria-label', i18n.t('rhythm.pad-delete'));
-            button.addEventListener('click', () => {
-                view.answer.value = key === DELETE_KEY ? view.answer.value.slice(0, -1) : view.answer.value + key;
-                view.answer.focus();
-            });
+            button.className = 'beat-key';
+            button.textContent = key.toUpperCase();
+            button.setAttribute('aria-label', i18n.t('rhythm.lane-key', { number: lane + 1, key: key.toUpperCase() }));
+            button.addEventListener('click', () => hitLane(lane));
             return button;
         });
-        view.pad.replaceChildren(...keys);
+        view.keys.replaceChildren(...keys);
     };
-    buildPad();
-    const showPad = (): void => {
-        view.pad.hidden = !effects.get().numberPad;
+    buildLanes();
+
+    const laneForKey = (event: KeyboardEvent): number => {
+        const byLetter = LANE_KEYS.indexOf(event.key.toLowerCase());
+        if (byLetter >= 0) return byLetter;
+        const digit = Number(event.key);
+        return Number.isInteger(digit) && digit >= 1 && digit <= LANES ? digit - 1 : -1;
     };
-    showPad();
-    effects.subscribe(showPad);
+
+    document.addEventListener('keydown', (event) => {
+        if (view.play.hidden || view.root.hidden || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return;
+        if (event.key === SKIP_KEY) {
+            event.preventDefault();
+            skip();
+            return;
+        }
+        const lane = laneForKey(event);
+        if (lane < 0) return;
+        event.preventDefault();
+        hitLane(lane);
+    });
 
     view.open.addEventListener('click', () => {
         if (soloActive || liveMode() !== null || otherGameOpen(elements.rhythm.root)) return;
@@ -460,16 +493,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         hostLogic?.newRound();
         stopPublishing();
     });
-    view.form.addEventListener('submit', (event) => {
-        event.preventDefault();
-        submit();
-    });
     view.skip.addEventListener('click', skip);
-    view.answer.addEventListener('input', () => {
-        feedback = '';
-        view.feedback.textContent = '';
-        view.feedback.dataset.kind = '';
-    });
 }
 
 function isHello(value: unknown): boolean {

@@ -1,123 +1,138 @@
 import { describe, expect, it } from 'vitest';
 import type { TimePressure } from '../../a11y/effects';
 import { createRng } from '../../core/rng';
-import type { Problem } from '../../problems/problem';
 import { createProblemSource } from '../../problems/source';
-import { BASE_POINTS, MAX_ACTIVE_NOTES, RhythmEngine, TIMING_BONUS_POINTS } from './engine';
+import { BASE_POINTS, HIT_FROM, LANES, MISS_AT, RhythmEngine, TIMING_BONUS_POINTS, distractors } from './engine';
 
 const SEED = 3;
 const NOTE_COUNT = 5;
-const SPAWN_NORMAL_MS = 4000;
-const TRAVEL_NORMAL_MS = 10000;
+const SPAWN_NORMAL_MS = 3800;
+const TRAVEL_NORMAL_MS = 8000;
 const SKILL = { skill: 'add-20', level: 1 } as const;
 
 function setup(pace: TimePressure, noteCount = NOTE_COUNT) {
-    const engine = new RhythmEngine({
+    return new RhythmEngine({
         source: createProblemSource([SKILL], createRng(SEED)),
         laneRng: createRng(SEED),
         noteCount,
         pace,
     });
-    return engine;
 }
 
-function answerOf(problem: Problem): string {
-    if (problem.answer.kind !== 'number') throw new Error('expected a number answer');
-    return String(problem.answer.value);
+function rightLane(engine: RhythmEngine): number {
+    const choice = engine.waves()[0].choices.find((candidate) => candidate.correct);
+    if (!choice) throw new Error('no right choice');
+    return choice.lane;
 }
+
+function wrongLane(engine: RhythmEngine): number {
+    const choice = engine.waves()[0].choices.find((candidate) => !candidate.correct);
+    if (!choice) throw new Error('no wrong choice');
+    return choice.lane;
+}
+
+describe('distractors', () => {
+    it('invents different numbers close to the answer', () => {
+        const wrong = distractors({ kind: 'number', value: 12 }, createRng(SEED), 3);
+        expect(wrong).toHaveLength(3);
+        expect(new Set(wrong.map((answer) => JSON.stringify(answer))).size).toBe(3);
+        expect(wrong).not.toContainEqual({ kind: 'number', value: 12 });
+    });
+
+    it('changes fractions in the numerator or denominator', () => {
+        const wrong = distractors({ kind: 'fraction', numerator: 1, denominator: 2, mustBeReduced: true }, createRng(SEED), 3);
+        expect(wrong).toHaveLength(3);
+        wrong.forEach((answer) => expect(answer.kind).toBe('fraction'));
+    });
+});
 
 describe('RhythmEngine', () => {
-    it('starts with the first note on a lane', () => {
+    it('starts with a wave that has one number per lane and one right answer', () => {
         const engine = setup('normal');
-        expect(engine.notes()).toHaveLength(1);
-        expect(engine.notes()[0].progress).toBe(0);
+        const wave = engine.waves()[0];
+        expect(engine.waves()).toHaveLength(1);
+        expect(wave.progress).toBe(0);
+        expect(wave.choices.map((choice) => choice.lane)).toEqual(Array.from({ length: LANES }, (_, lane) => lane));
+        expect(wave.choices.filter((choice) => choice.correct)).toHaveLength(1);
     });
 
-    it('moves notes towards the line and adds the next one on the beat', () => {
-        const engine = setup('normal');
-        engine.tick(SPAWN_NORMAL_MS);
-        expect(engine.notes()).toHaveLength(2);
-        expect(engine.notes()[0].progress).toBeCloseTo(SPAWN_NORMAL_MS / TRAVEL_NORMAL_MS);
-    });
-
-    it('never shows more than the allowed notes at once', () => {
-        const engine = setup('normal');
-        for (let i = 0; i < 6; i++) engine.tick(SPAWN_NORMAL_MS / 2);
-        expect(engine.notes().length).toBeLessThanOrEqual(MAX_ACTIVE_NOTES);
-    });
-
-    it('scores a hit with a timing bonus', () => {
+    it('moves waves towards the line and adds the next one on the beat', () => {
         const engine = setup('normal');
         engine.tick(SPAWN_NORMAL_MS);
-        const note = engine.notes()[0];
-        const outcome = engine.submit(answerOf(note.problem));
-        const bonus = Math.round(TIMING_BONUS_POINTS * note.progress);
-        expect(outcome).toMatchObject({ kind: 'hit', points: BASE_POINTS + bonus });
-        expect(engine.getStats()).toMatchObject({ correct: 1, combo: 1 });
+        expect(engine.waves()).toHaveLength(2);
+        expect(engine.waves()[0].progress).toBeCloseTo(SPAWN_NORMAL_MS / TRAVEL_NORMAL_MS);
     });
 
-    it('raises the points with the combo', () => {
-        const engine = setup('off');
-        const first = engine.submit(answerOf(engine.notes()[0].problem));
-        const second = engine.submit(answerOf(engine.notes()[0].problem));
-        expect(first).toMatchObject({ points: BASE_POINTS });
-        expect(second).toMatchObject({ points: Math.round(BASE_POINTS * 1.1) });
-    });
-
-    it('resets the combo on a wrong answer and keeps the score', () => {
-        const engine = setup('off');
-        engine.submit(answerOf(engine.notes()[0].problem));
-        const score = engine.getStats().score;
-        expect(engine.submit('abc')).toEqual({ kind: 'wrong' });
-        expect(engine.getStats()).toMatchObject({ combo: 0, wrong: 1, score, maxCombo: 1 });
-    });
-
-    it('ignores an empty answer', () => {
-        const engine = setup('off');
-        expect(engine.submit('  ')).toEqual({ kind: 'empty' });
-        expect(engine.getStats().wrong).toBe(0);
-    });
-
-    it('misses a note that reaches the line and remembers its problem', () => {
+    it('ignores a press while the wave is still far from the line', () => {
         const engine = setup('normal');
-        const problem = engine.notes()[0].problem;
+        expect(engine.hit(rightLane(engine))).toEqual({ kind: 'early' });
+        expect(engine.getStats().correct).toBe(0);
+    });
+
+    it('scores the right lane and pays more for a hit on the line', () => {
+        const onLine = setup('normal');
+        onLine.tick(TRAVEL_NORMAL_MS);
+        const lane = rightLane(onLine);
+        const exact = onLine.hit(lane);
+        expect(exact).toMatchObject({ kind: 'hit', accuracy: 'perfect', points: BASE_POINTS + TIMING_BONUS_POINTS });
+
+        const early = setup('normal');
+        early.tick(TRAVEL_NORMAL_MS * HIT_FROM);
+        const soon = early.hit(rightLane(early));
+        expect(soon.kind).toBe('hit');
+        if (soon.kind === 'hit' && exact.kind === 'hit') expect(soon.points).toBeLessThan(exact.points);
+    });
+
+    it('builds a combo that raises the points', () => {
+        const engine = setup('off');
+        let last = 0;
+        for (let i = 0; i < 3; i++) {
+            const outcome = engine.hit(rightLane(engine));
+            expect(outcome.kind).toBe('hit');
+            if (outcome.kind === 'hit') {
+                expect(outcome.points).toBeGreaterThan(last);
+                last = outcome.points;
+            }
+        }
+        expect(engine.getStats().combo).toBe(3);
+    });
+
+    it('counts a wrong lane as a miss, resets the combo and keeps the problem for review', () => {
+        const engine = setup('normal');
         engine.tick(TRAVEL_NORMAL_MS);
-        expect(engine.getStats().missed).toBe(1);
-        expect(engine.mistakes()).toContain(problem);
+        const outcome = engine.hit(wrongLane(engine));
+        expect(outcome.kind).toBe('wrong');
+        expect(engine.getStats()).toMatchObject({ wrong: 1, missed: 1, combo: 0 });
+        expect(engine.mistakes()).toHaveLength(1);
     });
 
-    it('lets nothing fall without time pressure', () => {
+    it('misses a wave that passed the line', () => {
+        const engine = setup('normal');
+        engine.tick(TRAVEL_NORMAL_MS * MISS_AT + 1);
+        expect(engine.getStats().missed).toBe(1);
+        expect(engine.mistakes()).toHaveLength(1);
+    });
+
+    it('lets a stuck player skip the nearest wave', () => {
+        const engine = setup('normal');
+        expect(engine.skip()).not.toBeNull();
+        expect(engine.getStats().missed).toBe(1);
+    });
+
+    it('waits for the player without time pressure', () => {
         const engine = setup('off');
-        engine.tick(TRAVEL_NORMAL_MS * 10);
+        engine.tick(60000);
+        expect(engine.waves()[0].progress).toBe(1);
         expect(engine.getStats().missed).toBe(0);
-        expect(engine.notes()).toHaveLength(1);
+        const outcome = engine.hit(rightLane(engine));
+        expect(outcome).toMatchObject({ kind: 'hit', points: BASE_POINTS });
     });
 
-    it('skips the nearest note', () => {
-        const engine = setup('off');
-        const note = engine.notes()[0];
-        expect(engine.skip()).toBe(note);
-        expect(engine.getStats().missed).toBe(1);
-        expect(engine.notes()[0]).not.toBe(note);
-    });
-
-    it('is done after every note was answered or missed', () => {
-        const engine = setup('off', 3);
-        while (!engine.isDone()) engine.submit(answerOf(engine.notes()[0].problem));
-        expect(engine.getStats()).toMatchObject({ correct: 3, total: 3 });
-        expect(engine.notes()).toHaveLength(0);
-    });
-
-    it('finishes a timed round by itself', () => {
-        const engine = setup('relaxed', 3);
-        for (let i = 0; i < 100 && !engine.isDone(); i++) engine.tick(1000);
+    it('is done when every wave was spawned and cleared', () => {
+        const engine = setup('off', 2);
+        expect(engine.isDone()).toBe(false);
+        engine.hit(rightLane(engine));
+        engine.hit(rightLane(engine));
         expect(engine.isDone()).toBe(true);
-        expect(engine.getStats().missed).toBe(3);
-    });
-
-    it('gives the same problems for the same seed', () => {
-        const first = setup('off');
-        const second = setup('off');
-        expect(first.notes()[0].problem).toEqual(second.notes()[0].problem);
     });
 });

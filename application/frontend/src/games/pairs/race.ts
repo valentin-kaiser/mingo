@@ -1,4 +1,4 @@
-import type { RaceEntry, RacePhase, RaceState } from './protocol';
+import type { RaceEntry, RacePhase, RaceState, Variant } from './protocol';
 
 export type RaceSend = (to: string | null, message: RaceState) => void;
 
@@ -16,6 +16,7 @@ export class PairsRace {
     private phase: RacePhase = 'lobby';
     private seed = 0;
     private grade = 0;
+    private variant: Variant = 'match';
     private total = 0;
     private readonly racers = new Map<string, Racer>();
 
@@ -41,10 +42,11 @@ export class PairsRace {
         this.send(id, this.state());
     }
 
-    start(seed: number, grade: number, total: number): void {
+    start(seed: number, grade: number, variant: Variant, total: number): void {
         if (this.phase === 'playing') return;
         this.seed = seed;
         this.grade = grade;
+        this.variant = variant;
         this.total = total;
         for (const racer of this.racers.values()) Object.assign(racer, { found: 0, moves: 0, done: false });
         this.phase = 'playing';
@@ -76,6 +78,6 @@ export class PairsRace {
             .filter(([, racer]) => racer.present || racer.done)
             .map(([id, racer]) => ({ id, found: racer.found, moves: racer.moves, done: racer.done }))
             .sort((a, b) => Number(b.done) - Number(a.done) || (a.done ? a.moves - b.moves : b.found - a.found));
-        return { type: 'pairs-state', phase: this.phase, seed: this.seed, grade: this.grade, total: this.total, entries };
+        return { type: 'pairs-state', phase: this.phase, seed: this.seed, grade: this.grade, variant: this.variant, total: this.total, entries };
     }
 }

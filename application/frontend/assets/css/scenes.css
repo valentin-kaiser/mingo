@@ -345,3 +345,239 @@
     margin: 0;
     color: var(--app-color-muted);
 }
+
+/* Rhythm math: four lanes of falling numbers and a hit line */
+.beat-prompt {
+    margin: 0;
+    padding: var(--app-space-3) var(--app-space-4);
+    border: var(--pixel-edge, 3px) solid var(--app-color-border);
+    background: var(--app-color-surface);
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-weight: var(--app-weight-black);
+    text-align: center;
+    min-height: 1.5em;
+}
+
+.beat-field {
+    --beat-height: min(26rem, 52vh);
+    --beat-line: 88%;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    height: var(--beat-height);
+    overflow: hidden;
+    border: var(--pixel-edge, 3px) solid var(--app-color-border);
+    background: #000;
+}
+
+.beat-lane {
+    position: relative;
+    border-inline: 2px solid color-mix(in srgb, var(--lane-color) 55%, #000);
+    background: linear-gradient(180deg, transparent 0 70%, color-mix(in srgb, var(--lane-color) 28%, #000));
+}
+
+.beat-lane:nth-child(1) { --lane-color: #f85858; }
+.beat-lane:nth-child(2) { --lane-color: #fcbc3c; }
+.beat-lane:nth-child(3) { --lane-color: #58d854; }
+.beat-lane:nth-child(4) { --lane-color: #3cbcfc; }
+
+.beat-line {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: var(--beat-line);
+    height: 4px;
+    background: var(--app-color-text);
+    z-index: 2;
+    pointer-events: none;
+}
+
+.beat-note {
+    position: absolute;
+    inset-inline: 12%;
+    inset-block-start: calc(var(--note-progress, 1) * var(--beat-line) - 1.4rem);
+    display: grid;
+    place-items: center;
+    height: 2.8rem;
+    border: var(--pixel-edge, 3px) solid #000;
+    background: var(--lane-color);
+    color: #000;
+    font-size: 1.25rem;
+    font-weight: var(--app-weight-black);
+    opacity: .55;
+}
+
+.beat-note.is-target {
+    opacity: 1;
+    box-shadow: 0 0 0 3px var(--app-color-text);
+}
+
+.beat-field.is-still .beat-note {
+    inset-block-start: calc(var(--beat-line) - 1.4rem);
+}
+
+.beat-keys {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--app-space-2);
+}
+
+.beat-key {
+    padding: var(--app-space-3);
+    border: var(--pixel-edge, 3px) solid var(--app-color-border);
+    background: var(--app-color-surface);
+    color: var(--app-color-text);
+    font: inherit;
+    font-size: 1.5rem;
+    font-weight: var(--app-weight-black);
+    cursor: pointer;
+}
+
+.beat-key:nth-child(1) { border-color: #f85858; }
+.beat-key:nth-child(2) { border-color: #fcbc3c; }
+.beat-key:nth-child(3) { border-color: #58d854; }
+.beat-key:nth-child(4) { border-color: #3cbcfc; }
+
+.beat-key.is-hit {
+    background: var(--app-color-accent);
+    color: var(--app-color-on-accent);
+}
+
+.beat-key.is-wrong {
+    background: var(--app-color-danger);
+    color: var(--app-color-on-danger);
+}
+
+.game-hint {
+    margin: 0;
+    color: var(--app-color-muted);
+}
+
+/* Escape room: furniture to click in a pixel room */
+.escape-scene {
+    --room-wall: #5c3a21;
+    --room-floor: #3a2415;
+    position: relative;
+    aspect-ratio: 100 / 56;
+    border: var(--pixel-edge, 3px) solid var(--app-color-border);
+    background:
+        repeating-linear-gradient(90deg, transparent 0 11%, rgba(0, 0, 0, .25) 11% 11.4%) 0 0 / 100% 62% no-repeat,
+        linear-gradient(180deg, var(--room-wall) 0 62%, var(--room-floor) 62% 100%);
+    overflow: hidden;
+}
+
+.escape-scene[data-theme="cellar"] {
+    --room-wall: #3c4a6c;
+    --room-floor: #232a40;
+}
+
+.escape-scene[data-theme="lab"] {
+    --room-wall: #1c5c4c;
+    --room-floor: #123830;
+}
+
+.escape-object {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 1%);
+    inset-block-start: calc(var(--y) * 1%);
+    width: 12%;
+    padding: 0;
+    border: 0;
+    background: none;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+}
+
+.escape-object .pixel {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.escape-object:not(.escape-door):hover .pixel,
+.escape-object:focus-visible .pixel {
+    filter: drop-shadow(0 0 0 #fcfcfc) drop-shadow(0 -3px 0 #fcfcfc) drop-shadow(0 3px 0 #fcfcfc);
+}
+
+.escape-object:focus-visible {
+    outline: none;
+}
+
+.escape-object.is-mine::after {
+    content: "!";
+    position: absolute;
+    inset-block-start: -.9rem;
+    inset-inline-end: -.2rem;
+    display: grid;
+    place-items: center;
+    width: 1.2rem;
+    height: 1.2rem;
+    background: #fcbc3c;
+    color: #000;
+    font-weight: var(--app-weight-black);
+}
+
+.escape-door {
+    width: 9%;
+    cursor: default;
+}
+
+.escape-badge {
+    position: absolute;
+    inset-block-start: -.6rem;
+    inset-inline-start: -.3rem;
+    display: grid;
+    place-items: center;
+    min-width: 1.2rem;
+    height: 1.2rem;
+    border: 2px solid #000;
+    background: #fcfcfc;
+    color: #000;
+    font-size: .75rem;
+    font-weight: var(--app-weight-black);
+}
+
+:root[data-motion="full"] .escape-object.is-open .pixel {
+    animation: object-open .4s steps(4, end);
+}
+
+@keyframes object-open {
+    50% {
+        transform: translateY(-6px) scale(1.1);
+    }
+}
+
+.escape-panel {
+    position: absolute;
+    inset-inline: 12%;
+    inset-block-start: 8%;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--app-space-3);
+    padding: var(--app-space-4);
+    border: var(--pixel-edge, 3px) solid var(--app-color-border);
+    background: var(--app-color-surface);
+    box-shadow: 6px 6px 0 #000;
+}
+
+.escape-panel[hidden] {
+    display: none;
+}
+
+.escape-panel strong {
+    flex: 1 1 100%;
+    font-size: 2rem;
+}
+
+.escape-panel input {
+    width: 8rem;
+}
+
+/* Memory variant of the number puzzle: tiles start face down */
+.pairs-tile.is-face-down {
+    background: repeating-linear-gradient(45deg, #3c3cbc 0 6px, #0058f8 6px 12px);
+    color: var(--app-color-text);
+    font-size: 2rem;
+    font-weight: var(--app-weight-black);
+}

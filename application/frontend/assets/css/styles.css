@@ -1,35 +1,35 @@
 :root {
     /* Colors */
-    --app-color-bg: #1b2133;
-    --app-color-bg-2: #1b2133;
-    --app-color-bg-glow-1: #1b2133;
-    --app-color-bg-glow-2: #1b2133;
-    --app-color-surface: #2a324a;
-    --app-color-surface-head: #343e5c;
-    --app-color-border: #c9c3ad;
-    --app-color-border-soft: #4a5473;
-    --app-color-outline: #c9c3ad;
-    --app-color-muted: #c9cde0;
-    --app-color-text: #f4efe0;
-    --app-color-accent: #6bd16f;
-    --app-color-accent-dark: #3fae48;
-    --app-color-accent-2: #6aa9ff;
-    --app-color-danger: #ff6b8b;
-    --app-color-danger-dark: #c2255c;
-    --app-color-on-accent: #0f1a10;
-    --app-color-on-danger: #2a0612;
-    --app-color-on-buzzer: #2a0612;
-    --app-color-accent-3: #ffb454;
-    --app-color-backdrop: rgba(10, 14, 26, .75);
+    --app-color-bg: #000000;
+    --app-color-bg-2: #000000;
+    --app-color-bg-glow-1: #000000;
+    --app-color-bg-glow-2: #000000;
+    --app-color-surface: #10103c;
+    --app-color-surface-head: #1c1c78;
+    --app-color-border: #fcfcfc;
+    --app-color-border-soft: #5454b8;
+    --app-color-outline: #fcfcfc;
+    --app-color-muted: #bcbcf0;
+    --app-color-text: #fcfcfc;
+    --app-color-accent: #58d854;
+    --app-color-accent-dark: #00a800;
+    --app-color-accent-2: #3cbcfc;
+    --app-color-danger: #f85858;
+    --app-color-danger-dark: #a80020;
+    --app-color-on-accent: #000000;
+    --app-color-on-danger: #000000;
+    --app-color-on-buzzer: #000000;
+    --app-color-accent-3: #fca044;
+    --app-color-backdrop: rgba(0, 0, 0, .8);
     --app-color-danger-bg: rgba(239, 68, 68, .08);
     --app-color-danger-border: rgba(239, 68, 68, .35);
-    --app-color-accent-glow: rgba(107, 209, 111, .5);
-    --app-color-accent-glow-off: rgba(107, 209, 111, 0);
-    --app-color-accent-2-ring: rgba(106, 169, 255, .6);
-    --app-fx-grid: rgba(244, 239, 224, .06);
+    --app-color-accent-glow: rgba(88, 216, 84, .5);
+    --app-color-accent-glow-off: rgba(88, 216, 84, 0);
+    --app-color-accent-2-ring: rgba(60, 188, 252, .6);
+    --app-fx-grid: rgba(252, 252, 252, .07);
     --app-fx-star: rgba(244, 239, 224, .0);
-    --app-fx-glass: #2a324a;
-    --app-fx-edge: #f4efe0;
+    --app-fx-glass: #10103c;
+    --app-fx-edge: #fcfcfc;
     --app-color-sheen: rgba(255, 255, 255, .03);
     --app-color-sheen-faint: rgba(255, 255, 255, .01);
 
@@ -1169,81 +1169,6 @@ dialog {
     font-size: 1.125rem;
 }
 
-.rhythm-field {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--app-space-2);
-    height: 22rem;
-    margin-block: var(--app-space-3);
-    border: 2px solid var(--app-color-outline);
-    border-radius: var(--app-radius-md);
-    overflow: hidden;
-}
-
-.rhythm-lane {
-    position: relative;
-    border-inline: 1px dashed var(--app-color-outline);
-}
-
-.rhythm-line {
-    position: absolute;
-    inset-inline: 0;
-    bottom: 0;
-    height: var(--app-space-2);
-    background: var(--app-color-accent);
-}
-
-.rhythm-note {
-    position: absolute;
-    inset-inline: var(--app-space-2);
-    top: calc(var(--note-progress, 0) * (100% - 3.5rem));
-    padding: var(--app-space-2);
-    font-size: 1.5rem;
-    font-weight: 700;
-    text-align: center;
-    background: var(--app-color-surface-head);
-    border: 2px solid var(--app-color-accent);
-    border-radius: var(--app-radius-md);
-}
-
-.rhythm-field.is-still .rhythm-note {
-    top: 40%;
-}
-
-.rhythm-form {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--app-space-3);
-}
-
-.rhythm-form input {
-    min-width: 8rem;
-    padding: var(--app-space-2) var(--app-space-3);
-    font: inherit;
-    font-size: 1.25rem;
-    color: var(--app-color-text);
-    background: var(--app-color-surface);
-    border: 2px solid var(--app-color-outline);
-    border-radius: var(--app-radius-md);
-}
-
-.rhythm-pad {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: var(--app-space-2);
-    max-width: 24rem;
-    margin-top: var(--app-space-3);
-}
-
-.rhythm-pad[hidden],
-#rhythm-play[hidden],
-#rhythm-result[hidden],
-#rhythm-board-wrap[hidden] {
-    display: none;
-}
-
 .rhythm-review,
 .rhythm-ranking {
     display: grid;
@@ -1349,28 +1274,6 @@ dialog {
     padding: 0;
     display: grid;
     gap: var(--app-space-3);
-}
-
-.escape-lock {
-    display: grid;
-    gap: var(--app-space-2);
-    padding: var(--app-space-3) var(--app-space-4);
-    border: 1px solid var(--app-color-outline);
-    border-radius: var(--app-radius-md);
-    background: var(--app-color-surface);
-}
-
-.escape-lock strong {
-    font-size: 1.5rem;
-}
-
-.escape-lock.is-open {
-    border-color: var(--app-color-accent);
-}
-
-.escape-lock form {
-    display: flex;
-    gap: var(--app-space-2);
 }
 
 .escape-hint {

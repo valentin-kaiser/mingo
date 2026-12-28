@@ -1,3 +1,6 @@
+// Variant is how the board is played: tiles face up, or face down as in Memory.
+export type Variant = 'match' | 'memory';
+
 export type RacePhase = 'lobby' | 'playing' | 'ended';
 
 export const MAX_SEED = 0xffffffff;
@@ -15,6 +18,7 @@ export interface RaceState {
     phase: RacePhase;
     seed: number;
     grade: number;
+    variant: Variant;
     total: number;
     entries: RaceEntry[];
 }
@@ -24,13 +28,15 @@ export type RaceHostMessage = RaceState;
 export type RacePlayerMessage = { type: 'pairs-progress'; found: number; moves: number; done: boolean };
 
 const phases: readonly string[] = ['lobby', 'playing', 'ended'];
+const variants: readonly string[] = ['match', 'memory'];
 
 export function parseRaceHostMessage(value: unknown): RaceHostMessage | null {
     if (!isRecord(value) || value.type !== 'pairs-state') return null;
     if (typeof value.phase !== 'string' || !phases.includes(value.phase)) return null;
     if (!isCount(value.seed) || value.seed > MAX_SEED || !isCount(value.grade) || !isCount(value.total)) return null;
+    if (typeof value.variant !== 'string' || !variants.includes(value.variant)) return null;
     if (!Array.isArray(value.entries) || !value.entries.every(isEntry)) return null;
-    return { type: 'pairs-state', phase: value.phase as RacePhase, seed: value.seed, grade: value.grade, total: value.total, entries: value.entries };
+    return { type: 'pairs-state', phase: value.phase as RacePhase, seed: value.seed, grade: value.grade, variant: value.variant as Variant, total: value.total, entries: value.entries };
 }
 
 export function parseRacePlayerMessage(value: unknown): RacePlayerMessage | null {

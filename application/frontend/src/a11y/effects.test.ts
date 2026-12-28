@@ -129,7 +129,7 @@ describe('controller', () => {
         const heard: EffectsConfig[] = [];
         const controller = createEffectsController(createDefaultEffects(false), root, (config) => saved.push(config));
         controller.subscribe((config) => heard.push(config));
-        expect(root.dataset.theme).toBe('light');
+        expect(root.dataset.theme).toBe('dark');
 
         controller.update({ theme: 'contrast' });
         expect(root.dataset.theme).toBe('contrast');

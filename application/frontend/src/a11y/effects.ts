@@ -91,7 +91,7 @@ const effectsOff: EffectValues = {
 };
 
 const defaultDisplay: DisplayValues = {
-    theme: 'light',
+    theme: 'dark',
     fontScale: 100,
     lineSpacing: 'normal',
     readableFont: false,
