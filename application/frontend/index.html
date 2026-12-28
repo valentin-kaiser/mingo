@@ -25,6 +25,7 @@
     <div class="toolbar">
       <button class="btn ghost" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><span aria-hidden="true">📚</span> <span data-i18n="toolbar.rounds">Runden</span></button>
       <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><span aria-hidden="true">🖨️</span> <span data-i18n="toolbar.sheet">Zettel</span></button>
+      <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><span aria-hidden="true">🎮</span> <span data-i18n="toolbar.solo">Solo</span></button>
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><span aria-hidden="true">📡</span> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><span aria-hidden="true">🎛️</span> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙️</span> <span data-i18n="toolbar.settings">Einstellungen</span></button>
@@ -53,6 +54,57 @@
     <section class="list" id="list" hidden data-i18n-aria-label="board.list-label" aria-label="Aufgabenliste">
     </section>
   </main>
+
+  <section class="game" id="game" hidden aria-labelledby="game-title">
+    <div class="game-head">
+      <h2 id="game-title" data-i18n="game.title">Mingo Bingo</h2>
+      <div class="game-head-actions">
+        <button class="btn ghost" id="game-room-open" type="button" hidden data-i18n="game.room">Raum</button>
+        <button class="btn ghost" id="game-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
+      </div>
+    </div>
+
+    <p class="game-status" id="game-status" role="status"></p>
+    <p class="notice" id="game-error" role="alert" hidden></p>
+
+    <div class="expression game-call placeholder" id="game-call" aria-live="polite">? ? ?</div>
+
+    <fieldset class="group game-controls" id="game-controls" hidden>
+      <legend data-i18n="game.controls">Steuerung</legend>
+      <div class="row">
+        <label class="field" for="game-grid-size"><span data-i18n="game.grid-size">Kartengröße</span></label>
+        <select id="game-grid-size" class="sheet-select">
+          <option value="3">3 × 3</option>
+          <option value="4" selected>4 × 4</option>
+          <option value="5">5 × 5</option>
+        </select>
+        <button class="btn primary" id="game-start" type="button" data-i18n="game.start">Runde starten</button>
+        <button class="btn" id="game-draw" type="button" data-i18n="game.draw">Nächste Aufgabe</button>
+        <button class="btn" id="game-new-round" type="button" data-i18n="game.new-round">Neue Runde</button>
+      </div>
+      <div class="row">
+        <label class="chip"><input type="checkbox" id="game-auto"> <span data-i18n="game.auto">Automatisch ziehen</span></label>
+        <label class="field" for="game-interval"><span data-i18n="game.interval">Abstand</span></label>
+        <select id="game-interval" class="sheet-select">
+          <option value="5">5 s</option>
+          <option value="10">10 s</option>
+          <option value="20">20 s</option>
+          <option value="30">30 s</option>
+          <option value="60">60 s</option>
+        </select>
+      </div>
+    </fieldset>
+
+    <div id="game-card-wrap" class="game-card-wrap" hidden>
+      <div class="card-grid" id="game-card" role="group" data-i18n-aria-label="game.card" aria-label="Dein Bingo-Feld"></div>
+      <div class="row">
+        <button class="buzzer game-bingo" id="game-bingo" type="button" data-i18n="board.bingo">BINGO!</button>
+      </div>
+      <p class="game-feedback" id="game-feedback" role="status"></p>
+    </div>
+
+    <ol class="called-list" id="game-called" data-i18n-aria-label="game.called" aria-label="Bisherige Aufgaben" reversed></ol>
+  </section>
 
   <footer data-i18n="app.footer">Speichert Aufgaben lokal im Browser. Drücke Enter für „Weiter“.</footer>
 

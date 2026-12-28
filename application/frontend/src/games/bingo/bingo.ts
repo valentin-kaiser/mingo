@@ -86,6 +86,8 @@ class Mingo {
         });
 
         window.addEventListener('keydown', (e: KeyboardEvent) => {
+            // The game screen has its own buttons; Space and Enter must reach them.
+            if (elements.stage.hidden) return;
             if (e.key === ' ' || e.key === 'Enter') {
                 e.preventDefault();
                 this.next();

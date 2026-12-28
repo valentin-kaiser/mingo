@@ -1043,3 +1043,105 @@ dialog {
 .btn.is-live {
     border-color: var(--app-color-accent);
 }
+
+/* Bingo game screen */
+.game {
+    display: grid;
+    gap: var(--app-space-4);
+    padding: var(--app-gutter);
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.game[hidden] {
+    display: none;
+}
+
+.game-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--app-space-3);
+}
+
+.game-head-actions {
+    display: flex;
+    gap: var(--app-space-2);
+}
+
+.game-status {
+    margin: 0;
+    color: var(--app-color-muted);
+}
+
+.game-call {
+    text-align: center;
+}
+
+.game-card-wrap {
+    display: grid;
+    gap: var(--app-space-4);
+    justify-items: center;
+}
+
+.card-grid {
+    display: grid;
+    gap: var(--app-space-2);
+    width: min(100%, 32rem);
+}
+
+.card-grid.cols-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.card-grid.cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.card-grid.cols-5 {
+    grid-template-columns: repeat(5, 1fr);
+}
+
+.card-cell {
+    min-height: 3.5rem;
+    padding: var(--app-space-2);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--app-color-text);
+    background: var(--app-color-surface);
+    border: 2px solid var(--app-color-outline);
+    border-radius: var(--app-radius-md);
+    cursor: pointer;
+}
+
+.card-cell:disabled {
+    cursor: default;
+}
+
+.card-cell.is-marked {
+    border-color: var(--app-color-accent);
+    background: var(--app-color-surface-head);
+}
+
+.card-cell.is-wrong {
+    border-color: var(--app-color-danger);
+    border-style: dashed;
+}
+
+.game-feedback {
+    min-height: 1.5rem;
+    margin: 0;
+    text-align: center;
+}
+
+.called-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+    margin: 0;
+    padding: 0;
+    list-style-position: inside;
+    color: var(--app-color-muted);
+}

@@ -6,6 +6,7 @@ import { createResumeStore } from "./net/resume";
 import { createRoomClient } from "./net/room-client";
 import { Boot } from "./games/bingo/bingo";
 import { createCelebration } from "./ui/celebration";
+import { setupBingoGame } from "./ui/bingo-game";
 import { setupEffectsDialog } from "./ui/effects-dialog";
 import { setupRoomDialog } from "./ui/room-dialog";
 import { setupWelcome } from "./ui/welcome";
@@ -46,6 +47,7 @@ try {
         resume: createResumeStore(sessionStorage),
     });
     setupRoomDialog(rooms, i18n);
+    setupBingoGame({ client: rooms, i18n, storage, effects, celebration });
     // Set the room client to the window for debugging purposes
     (window as any).mingoRooms = rooms;
 
