@@ -12,5 +12,7 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    // The contrast test reads the stylesheet as text.
+    css: { include: [/.+/] },
   },
 });

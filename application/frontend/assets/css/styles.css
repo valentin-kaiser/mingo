@@ -8,6 +8,7 @@
     --app-color-surface-head: #0c1527;
     --app-color-border: #1f2a44;
     --app-color-border-soft: #243049;
+    --app-color-outline: #64748b;
     --app-color-muted: #94a3b8;
     --app-color-text: #e5e7eb;
     --app-color-accent: #22c55e;
@@ -61,19 +62,24 @@
 
     /* Typography */
     --app-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, Ubuntu, Cantarell, "Noto Sans", Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
-    --app-font-xs: 12px;
-    --app-font-sm: 13px;
-    --app-font-md: 14px;
-    --app-font-lg: 15px;
-    --app-font-heading: 16px;
-    --app-font-logo: 22px;
-    --app-font-title: clamp(22px, 3.5vw, 32px);
-    --app-font-note: clamp(14px, 2.5vw, 18px);
-    --app-font-table: clamp(14px, 2.2vw, 16px);
-    --app-font-buzzer: clamp(16px, 2.8vw, 24px);
-    --app-font-balloon: clamp(18px, 4vw, 42px);
-    --app-font-cell: clamp(14px, 3.5vw, 28px);
-    --app-font-display: clamp(64px, 18vw, 220px);
+    --app-font-family-readable: Verdana, Tahoma, "Trebuchet MS", "Segoe UI", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+    --app-font-xs: .75rem;
+    --app-font-sm: .8125rem;
+    --app-font-md: .875rem;
+    --app-font-lg: .9375rem;
+    --app-font-heading: 1rem;
+    --app-font-logo: 1.375rem;
+    --app-font-title: clamp(1.375rem, 3.5vw, 2rem);
+    --app-font-note: clamp(.875rem, 2.5vw, 1.125rem);
+    --app-font-table: clamp(.875rem, 2.2vw, 1rem);
+    --app-font-buzzer: clamp(1rem, 2.8vw, 1.5rem);
+    --app-font-balloon: clamp(1.125rem, 4vw, 2.625rem);
+    --app-font-cell: clamp(.875rem, 3.5vw, 1.75rem);
+    --app-font-display: clamp(4rem, 18vw, 13.75rem);
+    --app-line-height: 1.4;
+    --app-letter-spacing: normal;
+    --app-word-spacing: normal;
+    --app-size-target: 0px;
     --app-weight-bold: 700;
     --app-weight-black: 900;
 
@@ -98,6 +104,113 @@
     --app-opacity-disabled: .55;
 }
 
+
+/* Themes. Every theme sets the same tokens as the default dark theme. */
+:root[data-theme="light"] {
+    color-scheme: light;
+    --app-color-bg: #f8fafc;
+    --app-color-bg-2: #eef2f7;
+    --app-color-bg-glow-1: #e2e8f0;
+    --app-color-bg-glow-2: #dbeafe;
+    --app-color-surface: #ffffff;
+    --app-color-surface-head: #f1f5f9;
+    --app-color-border: #94a3b8;
+    --app-color-border-soft: #cbd5e1;
+    --app-color-outline: #64748b;
+    --app-color-muted: #475569;
+    --app-color-text: #0f172a;
+    --app-color-accent: #15803d;
+    --app-color-accent-dark: #166534;
+    --app-color-accent-2: #1d4ed8;
+    --app-color-danger: #b91c1c;
+    --app-color-danger-dark: #991b1b;
+    --app-color-on-accent: #ffffff;
+    --app-color-on-danger: #ffffff;
+    --app-color-on-buzzer: #ffffff;
+    --app-color-backdrop: rgba(15, 23, 42, .5);
+    --app-color-danger-bg: rgba(185, 28, 28, .08);
+    --app-color-danger-border: rgba(185, 28, 28, .45);
+    --app-color-accent-glow: rgba(21, 128, 61, .55);
+    --app-color-accent-glow-off: rgba(21, 128, 61, 0);
+    --app-color-sheen: rgba(15, 23, 42, .03);
+    --app-color-sheen-faint: rgba(15, 23, 42, .01);
+    --app-shadow: 0 12px 36px rgba(15, 23, 42, .18);
+    --app-shadow-text: 0 4px 20px rgba(15, 23, 42, .12);
+}
+
+:root[data-theme="contrast"] {
+    --app-color-bg: #000000;
+    --app-color-bg-2: #000000;
+    --app-color-bg-glow-1: #000000;
+    --app-color-bg-glow-2: #000000;
+    --app-color-surface: #000000;
+    --app-color-surface-head: #1a1a1a;
+    --app-color-border: #ffffff;
+    --app-color-border-soft: #bfbfbf;
+    --app-color-outline: #ffffff;
+    --app-color-muted: #e6e6e6;
+    --app-color-text: #ffffff;
+    --app-color-accent: #ffe600;
+    --app-color-accent-dark: #ffd000;
+    --app-color-accent-2: #4dd2ff;
+    --app-color-danger: #ff5c5c;
+    --app-color-danger-dark: #ff3d3d;
+    --app-color-on-accent: #000000;
+    --app-color-on-danger: #000000;
+    --app-color-on-buzzer: #000000;
+    --app-color-backdrop: rgba(0, 0, 0, .85);
+    --app-color-danger-bg: rgba(255, 92, 92, .12);
+    --app-color-danger-border: #ff5c5c;
+    --app-color-accent-glow: rgba(255, 230, 0, .7);
+    --app-color-accent-glow-off: rgba(255, 230, 0, 0);
+    --app-color-sheen: rgba(255, 255, 255, 0);
+    --app-color-sheen-faint: rgba(255, 255, 255, 0);
+}
+
+/* Blue and orange instead of green and red, safe for common color vision deficiencies */
+:root[data-theme="colorblind"] {
+    --app-color-accent: #56b4e9;
+    --app-color-accent-dark: #2e8bc0;
+    --app-color-accent-2: #f0e442;
+    --app-color-danger: #e69f00;
+    --app-color-danger-dark: #b87a00;
+    --app-color-on-accent: #04141f;
+    --app-color-on-danger: #1a1100;
+    --app-color-on-buzzer: #1a1100;
+    --app-color-danger-bg: rgba(230, 159, 0, .1);
+    --app-color-danger-border: rgba(230, 159, 0, .5);
+    --app-color-accent-glow: rgba(86, 180, 233, .7);
+    --app-color-accent-glow-off: rgba(86, 180, 233, 0);
+}
+
+/* Display settings */
+:root[data-font-scale="115"] {
+    font-size: 115%;
+}
+
+:root[data-font-scale="130"] {
+    font-size: 130%;
+}
+
+:root[data-font-scale="150"] {
+    font-size: 150%;
+}
+
+:root[data-line-spacing="wide"] {
+    --app-line-height: 1.9;
+    --app-word-spacing: .1em;
+}
+
+:root[data-readable-font="on"] {
+    --app-font-family: var(--app-font-family-readable);
+    --app-letter-spacing: .04em;
+    --app-word-spacing: .12em;
+}
+
+:root[data-large-targets="on"] {
+    --app-size-target: 48px;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -114,6 +227,9 @@ body {
         radial-gradient(1200px 800px at 120% -10%, var(--app-color-bg-glow-2) 0%, transparent 55%),
         linear-gradient(180deg, var(--app-color-bg-2), var(--app-color-bg));
     color: var(--app-color-text);
+    line-height: var(--app-line-height);
+    letter-spacing: var(--app-letter-spacing);
+    word-spacing: var(--app-word-spacing);
     display: grid;
     grid-template-rows: auto 1fr auto;
     min-height: 100dvh;
@@ -171,8 +287,9 @@ h1 {
 }
 
 .btn {
+    min-height: var(--app-size-target);
     appearance: none;
-    border: 1px solid var(--app-color-border);
+    border: 1px solid var(--app-color-outline);
     background: var(--app-color-bg);
     color: var(--app-color-text);
     padding: var(--app-space-3) var(--app-space-4);
@@ -435,12 +552,13 @@ dialog {
 }
 
 .chip {
+    min-height: var(--app-size-target);
     display: inline-flex;
     align-items: center;
     gap: var(--app-space-2);
     padding: var(--app-space-3);
     border-radius: var(--app-radius-pill);
-    border: 1px solid var(--app-color-border);
+    border: 1px solid var(--app-color-outline);
     background: var(--app-color-bg);
 }
 
@@ -510,7 +628,7 @@ dialog {
 .sheet-select {
     background: var(--app-color-bg);
     color: var(--app-color-text);
-    border: 1px solid var(--app-color-border);
+    border: 1px solid var(--app-color-outline);
     border-radius: var(--app-radius-sm);
     padding: var(--app-space-1) var(--app-space-2);
     font-size: var(--app-font-md);
@@ -521,7 +639,7 @@ dialog {
     width: var(--app-size-number-input);
     background: var(--app-color-bg);
     color: var(--app-color-text);
-    border: 1px solid var(--app-color-border);
+    border: 1px solid var(--app-color-outline);
     border-radius: var(--app-radius-sm);
     padding: 2px 6px;
     font-size: var(--app-font-md);
@@ -656,21 +774,47 @@ dialog {
     display: none;
 }
 
-/* Reduced motion: no looping or traveling animations */
-@media (prefers-reduced-motion: reduce) {
-    .expression.placeholder {
-        animation: none;
+/* Motion. "reduced" stops everything that loops or travels, "off" also
+   removes transitions. Effects that read the config in code (balloons, shake)
+   follow the same attribute. */
+:root[data-motion="reduced"] .expression.placeholder,
+:root[data-motion="off"] .expression.placeholder,
+:root[data-background-animation="off"] .expression.placeholder {
+    animation: none;
+}
+
+:root[data-motion="reduced"] .winner-glow,
+:root[data-motion="off"] .winner-glow,
+:root[data-motion="off"] .shake {
+    animation: none;
+}
+
+:root[data-motion="off"] .btn,
+:root[data-motion="off"] .buzzer,
+:root[data-motion="off"] .list {
+    transition: none;
+}
+
+@keyframes shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
     }
 
-    .winner-glow {
-        animation: none;
+    20%,
+    60% {
+        transform: translateX(calc(var(--shake-distance) * -1));
     }
 
-    .btn,
-    .buzzer,
-    .list {
-        transition: none;
+    40%,
+    80% {
+        transform: translateX(var(--shake-distance));
     }
+}
+
+.shake {
+    animation: shake .4s ease-in-out 1;
 }
 
 /* Print: show only the bingo sheets on white paper */
