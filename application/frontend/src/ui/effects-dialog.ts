@@ -13,6 +13,7 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
         form.motion.value = config.motion;
         form.shake.value = String(config.screenShake);
         form.particles.value = String(config.particles);
+        form.music.value = String(config.musicVolume);
         form.flashes.checked = config.flashes;
         form.background.checked = config.backgroundAnimation;
         form.haptics.checked = config.haptics;
@@ -28,6 +29,7 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
             motion: form.motion.value as Motion,
             screenShake: Number(form.shake.value),
             particles: Number(form.particles.value),
+            musicVolume: Number(form.music.value),
             flashes: form.flashes.checked,
             backgroundAnimation: form.background.checked,
             haptics: form.haptics.checked,
@@ -40,12 +42,13 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
     };
 
     const controls: (HTMLInputElement | HTMLSelectElement)[] = [
-        form.motion, form.shake, form.particles, form.flashes, form.background, form.haptics,
+        form.motion, form.shake, form.particles, form.music, form.flashes, form.background, form.haptics,
         form.theme, form.fontScale, form.lineSpacing, form.readable, form.largeTargets,
     ];
     controls.forEach((control) => control.addEventListener('change', apply));
     form.shake.addEventListener('input', apply);
     form.particles.addEventListener('input', apply);
+    form.music.addEventListener('input', apply);
 
     form.preset.addEventListener('change', () => effects.applyPreset(form.preset.value as Preset));
     form.allOff.addEventListener('click', () => effects.turnAllOff());

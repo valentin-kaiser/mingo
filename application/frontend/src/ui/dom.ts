@@ -43,6 +43,7 @@ export const elements = {
     motion: $select('#fx-motion'),
     shake: $input('#fx-shake'),
     particles: $input('#fx-particles'),
+    music: $input('#fx-music'),
     flashes: $input('#fx-flashes'),
     background: $input('#fx-background'),
     haptics: $input('#fx-haptics'),

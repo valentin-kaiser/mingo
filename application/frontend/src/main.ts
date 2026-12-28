@@ -18,6 +18,8 @@ import { setupEffectsDialog } from "./ui/effects-dialog";
 import { setupRoomDialog } from "./ui/room-dialog";
 import { setupTilt } from "./ui/tilt";
 import { setupWelcome } from "./ui/welcome";
+import { createMusic } from "./audio/music";
+import { setupMusicTracks } from "./ui/music-track";
 
 const storage = createStorage(localStorage);
 
@@ -64,6 +66,7 @@ try {
     setupEscapeGame({ client: rooms, i18n, celebration, gameSwitch });
     setupPairsGame({ client: rooms, i18n, celebration, gameSwitch });
     setupHub(rooms, gameSwitch);
+    setupMusicTracks(createMusic(effects));
     // Set the room client to the window for debugging purposes
     (window as any).mingoRooms = rooms;
 

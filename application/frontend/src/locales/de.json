@@ -488,5 +488,6 @@
   "tower.built": "Turm gebaut!",
   "tower.upgraded": "Turm verbessert!",
   "tower.solved-count": "{solved} Aufgaben gelöst",
-  "tower.status-playing": "Löse Aufgaben, verdiene Münzen und baue Türme gegen die Angreifer."
+  "tower.status-playing": "Löse Aufgaben, verdiene Münzen und baue Türme gegen die Angreifer.",
+  "display.music": "Spielmusik"
 }

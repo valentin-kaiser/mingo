@@ -488,5 +488,6 @@
   "tower.built": "Tower built!",
   "tower.upgraded": "Tower upgraded!",
   "tower.solved-count": "{solved} tasks solved",
-  "tower.status-playing": "Solve tasks, earn coins and build towers against the attackers."
+  "tower.status-playing": "Solve tasks, earn coins and build towers against the attackers.",
+  "display.music": "Game music"
 }
