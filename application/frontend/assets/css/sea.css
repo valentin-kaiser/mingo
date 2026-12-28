@@ -1,0 +1,298 @@
+/* Sea skin: the look of a pixel dive. Sky strip with a boat on top, deep
+   water below, navy panels with cut corners and cyan edges. It is linked last
+   and only applies to the dark theme, so the light, contrast and colour blind
+   themes keep their own palettes. */
+:root[data-theme="dark"] {
+    --app-color-bg: #03101e;
+    --app-color-bg-2: #071d35;
+    --app-color-bg-glow-1: #03101e;
+    --app-color-bg-glow-2: #03101e;
+    --app-color-surface: #0a1c32;
+    --app-color-surface-head: #0f2a48;
+    --app-color-border: #1f6aa5;
+    --app-color-border-soft: #123a5e;
+    --app-color-outline: #7dd3fc;
+    --app-color-text: #dff3ff;
+    --app-color-muted: #86b9dc;
+    --app-color-accent: #5eead4;
+    --app-color-accent-dark: #2bb3a0;
+    --app-color-accent-2: #38bdf8;
+    --app-color-on-accent: #031a17;
+    --app-color-backdrop: rgba(1, 8, 16, .82);
+    --app-color-accent-glow: rgba(94, 234, 212, .35);
+    --app-color-accent-glow-off: rgba(94, 234, 212, 0);
+    --app-fx-grid: transparent;
+    --sea-ink: #0b2540;
+    --sea-hot: #ff7b72;
+    --sea-edge: #38bdf8;
+    --sea-panel: rgba(7, 25, 46, .9);
+    --sea-notch: 6px;
+    --sea-surface: #3a8fc9;
+    --sea-sky-height: 5.5rem;
+    --app-radius-sm: 0;
+    --app-radius-md: 0;
+    --app-radius-lg: 0;
+
+    body {
+        background: linear-gradient(to bottom, #3a8fc9 0, #1f6aa5 6rem, #0f4a7c 35vh, #0a2f52 70vh, #071d35 100%) fixed;
+        letter-spacing: .02em;
+    }
+
+    body::after {
+        content: "";
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        pointer-events: none;
+        background: repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, .07) 2px 3px);
+    }
+
+    header {
+        position: relative;
+        min-height: var(--sea-sky-height);
+        background:
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 22' shape-rendering='crispEdges'%3E%3Crect x='19' y='0' width='1' height='7' fill='%231a2a3a'/%3E%3Crect x='20' y='0' width='5' height='3' fill='%23ff7b72'/%3E%3Crect x='12' y='8' width='12' height='5' fill='%231a2a3a'/%3E%3Crect x='14' y='9' width='2' height='2' fill='%23bfe9ff'/%3E%3Crect x='18' y='9' width='2' height='2' fill='%23bfe9ff'/%3E%3Crect x='2' y='13' width='34' height='4' fill='%231a2a3a'/%3E%3Crect x='0' y='12' width='4' height='2' fill='%231a2a3a'/%3E%3Crect x='34' y='12' width='5' height='2' fill='%231a2a3a'/%3E%3Crect x='6' y='17' width='26' height='2' fill='%231a2a3a'/%3E%3C/svg%3E") no-repeat 62% 100% / 7rem auto,
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' shape-rendering='crispEdges'%3E%3Crect x='3' y='0' width='6' height='12' fill='%23ffd966'/%3E%3Crect x='0' y='3' width='12' height='6' fill='%23ffd966'/%3E%3Crect x='1' y='1' width='10' height='10' fill='%23ffd966'/%3E%3C/svg%3E") no-repeat 94% 1rem / 2.6rem auto,
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' shape-rendering='crispEdges'%3E%3Crect x='6' y='6' width='30' height='6' fill='%23fff'/%3E%3Crect x='10' y='3' width='12' height='3' fill='%23fff'/%3E%3Crect x='18' y='0' width='10' height='3' fill='%23fff'/%3E%3Crect x='24' y='3' width='10' height='3' fill='%23fff'/%3E%3Crect x='2' y='8' width='4' height='4' fill='%23fff'/%3E%3C/svg%3E") no-repeat 40% .5rem / 7rem auto,
+            url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12' shape-rendering='crispEdges'%3E%3Crect x='6' y='6' width='30' height='6' fill='%23fff'/%3E%3Crect x='10' y='3' width='12' height='3' fill='%23fff'/%3E%3Crect x='18' y='0' width='10' height='3' fill='%23fff'/%3E%3Crect x='24' y='3' width='10' height='3' fill='%23fff'/%3E%3Crect x='2' y='8' width='4' height='4' fill='%23fff'/%3E%3C/svg%3E") no-repeat 80% 1.6rem / 5rem auto,
+            linear-gradient(to bottom, #8fd3ff 0, #d7f1ff 100%);
+        border-bottom: 3px solid #fff;
+        box-shadow: 0 6px 0 var(--sea-surface);
+    }
+
+    h1 {
+        color: #ff4d8d;
+        font-family: var(--app-font-display-family);
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        text-shadow: 2px 0 #38bdf8, -2px 0 #fff;
+    }
+
+    .subtitle {
+        color: var(--sea-ink);
+    }
+
+    .logo {
+        background: var(--sea-ink);
+        border: 2px solid #fff;
+    }
+
+    h2,
+    h3,
+    legend {
+        font-family: var(--app-font-display-family);
+        text-transform: uppercase;
+        letter-spacing: .12em;
+    }
+
+    .game-head h2 {
+        background: none;
+        -webkit-text-fill-color: currentColor;
+        color: #fff;
+        text-shadow: 2px 0 #ff4d8d;
+    }
+
+    .hub-hero h2 {
+        text-shadow: 2px 0 #ff4d8d;
+    }
+
+    .hub-hero h2::before {
+        content: "\25BC ";
+        color: var(--sea-hot);
+    }
+
+    .hub-hero h2::after {
+        content: " \25BC";
+        color: var(--sea-hot);
+    }
+
+    .hub-hero {
+        text-align: center;
+    }
+
+    .btn,
+    .btn.ghost,
+    .chip,
+    .card-mode {
+        border: 2px solid var(--sea-edge);
+        border-radius: 0;
+        background: var(--sea-panel);
+        color: var(--app-color-text);
+        font-family: var(--app-font-display-family);
+        font-size: .78rem;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+        clip-path: polygon(var(--sea-notch) 0, calc(100% - var(--sea-notch)) 0, 100% var(--sea-notch), 100% calc(100% - var(--sea-notch)), calc(100% - var(--sea-notch)) 100%, var(--sea-notch) 100%, 0 calc(100% - var(--sea-notch)), 0 var(--sea-notch));
+    }
+
+    .btn:hover:not(:disabled),
+    .card-mode:hover:not(:disabled) {
+        border-color: #fff;
+        background: var(--app-color-surface-head);
+    }
+
+    .btn:focus-visible,
+    .card-mode:focus-visible {
+        outline: none;
+        box-shadow: inset 0 0 0 2px #fff;
+    }
+
+    .btn.primary,
+    .card-mode.is-live {
+        background: var(--sea-hot);
+        border-color: var(--sea-hot);
+        color: #1a0805;
+    }
+
+    .btn.primary:hover:not(:disabled),
+    .card-mode.is-live:hover:not(:disabled) {
+        background: #ffa29b;
+        border-color: #ffa29b;
+    }
+
+    .btn:disabled,
+    .card-mode:disabled {
+        opacity: .45;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input:not([type]),
+    select,
+    .sheet-select,
+    .sheet-number,
+    textarea {
+        border: 2px solid var(--sea-edge);
+        border-radius: 0;
+        background-color: #06121f;
+        color: #fff;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+        outline: none;
+        border-color: #fff;
+        box-shadow: none;
+    }
+
+    .game-card,
+    .group,
+    .modal,
+    .arcade-stat,
+    .farm-floor,
+    .racer-road,
+    .code-clues li {
+        border: 2px solid var(--sea-edge);
+        border-radius: 0;
+        background: var(--sea-panel);
+        box-shadow: none;
+        clip-path: polygon(var(--sea-notch) 0, calc(100% - var(--sea-notch)) 0, 100% var(--sea-notch), 100% calc(100% - var(--sea-notch)), calc(100% - var(--sea-notch)) 100%, var(--sea-notch) 100%, 0 calc(100% - var(--sea-notch)), 0 var(--sea-notch));
+    }
+
+    .modal {
+        background: var(--app-color-surface);
+    }
+
+    .game-card {
+        transform: none;
+        transition: border-color .15s;
+    }
+
+    .game-card:hover {
+        border-color: var(--sea-hot);
+        box-shadow: none;
+    }
+
+    .card-art {
+        background: linear-gradient(to bottom, #8fd3ff 0, #d7f1ff 22%, #3a8fc9 22%, #0f4a7c 60%, #071d35 100%);
+        border-bottom: 2px solid var(--sea-edge);
+    }
+
+    .card-art svg {
+        filter: none;
+    }
+
+    .game-card h3 {
+        color: #fff;
+        font-size: .95rem;
+    }
+
+    .game-status,
+    .game-hint {
+        border-radius: 0;
+    }
+
+    .game-status {
+        background: var(--sea-panel);
+        border-left: 4px solid var(--sea-hot);
+    }
+
+    footer {
+        color: var(--app-color-muted);
+    }
+
+    .beat-field {
+        background: #031425;
+        border: 2px solid var(--sea-edge);
+    }
+
+    .escape-scene {
+        --room-wall: #0f3b5e;
+        --room-floor: #08243b;
+        border: 2px solid var(--sea-edge);
+    }
+
+    .escape-scene[data-theme="cellar"] {
+        --room-wall: #17335c;
+        --room-floor: #0d1d38;
+    }
+
+    .escape-scene[data-theme="lab"] {
+        --room-wall: #0f4a4a;
+        --room-floor: #082e30;
+    }
+
+    .escape-panel {
+        border-color: var(--sea-edge);
+        box-shadow: none;
+    }
+
+    .pairs-tile.is-face-down {
+        background: repeating-linear-gradient(45deg, #0f4a7c 0 6px, #1f6aa5 6px 12px);
+    }
+
+    .td-stage {
+        border: 2px solid var(--sea-edge);
+    }
+
+    .td-board {
+        background: repeating-conic-gradient(#0f4a7c 0 25%, #0d4474 0 50%) 0 0 / 5% 8.34%;
+    }
+
+    .td-road-edge {
+        stroke: #031a2e;
+    }
+
+    .td-road-fill {
+        stroke: #2a6f97;
+    }
+}
+
+:root[data-theme="dark"][data-motion="full"] h1 {
+    animation: sea-glitch 6s steps(1, end) infinite;
+}
+
+@keyframes sea-glitch {
+    0%, 94%, 100% {
+        text-shadow: 2px 0 #38bdf8, -2px 0 #fff;
+    }
+
+    96% {
+        text-shadow: -3px 0 #38bdf8, 3px 0 #fff;
+    }
+}
+
+[hidden] {
+    display: none;
+}
