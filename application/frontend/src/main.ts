@@ -19,6 +19,7 @@ import { farmDef } from "./ui/farm-game";
 import { runnerDef } from "./ui/runner-game";
 import { codeDef } from "./ui/code-game";
 import { racerDef } from "./ui/racer-game";
+import { diveDef } from "./ui/dive-game";
 import { setupEffectsDialog } from "./ui/effects-dialog";
 import { setupRoomDialog } from "./ui/room-dialog";
 import { setupTilt } from "./ui/tilt";
@@ -69,7 +70,7 @@ try {
     setupTowerGame({ client: rooms, i18n, effects, celebration, gameSwitch });
     setupEscapeGame({ client: rooms, i18n, celebration, gameSwitch });
     setupPairsGame({ client: rooms, i18n, celebration, gameSwitch });
-    for (const def of [farmDef, runnerDef, codeDef, racerDef]) setupArcadeGame({ client: rooms, i18n, effects, celebration, gameSwitch }, def);
+    for (const def of [farmDef, runnerDef, codeDef, racerDef, diveDef]) setupArcadeGame({ client: rooms, i18n, effects, celebration, gameSwitch }, def);
     fillGameKinds(i18n);
     setupTilt(document.body, effects);
     setupHub(rooms, gameSwitch);

@@ -33,7 +33,10 @@ export interface PlayContext {
     seed: number;
     grade: number;
     // report tells the score; done ends the round for this player.
-    report(score: number, done: boolean): void;
+    // picks are the choices made so far; they let the room tell which are rare.
+    report(score: number, done: boolean, picks?: string[]): void;
+    // crowd counts how many other players made the same pick.
+    crowd(pick: string): number;
     celebrate(): void;
     // standings lists the other players of a live room, best first.
     standings(): Standing[];
@@ -205,11 +208,16 @@ export function setupArcadeGame(deps: ArcadeDeps, def: ArcadeDef): void {
         standingListeners.forEach((listener) => listener());
     };
 
-    const report = (score: number, done: boolean): void => {
+    const ownPicks: string[] = [];
+
+    const crowd = (pick: string): number => (raceState?.crowd[pick] ?? 0) - (ownPicks.includes(pick) ? 1 : 0);
+
+    const report = (score: number, done: boolean, picks: string[] = []): void => {
         lastScore = score;
+        ownPicks.splice(0, ownPicks.length, ...picks);
         if (done) finished = true;
-        if (mode() === 'host') race?.report(ownId(), score, done);
-        else if (mode() === 'player') client.sendJson({ type: 'arcade-progress', game: id, score, done });
+        if (mode() === 'host') race?.report(ownId(), score, done, picks);
+        else if (mode() === 'player') client.sendJson({ type: 'arcade-progress', game: id, score, done, picks });
         if (done) render();
     };
 
@@ -218,6 +226,7 @@ export function setupArcadeGame(deps: ArcadeDeps, def: ArcadeDef): void {
         finished = false;
         lastScore = 0;
         mountedSeed = seed;
+        ownPicks.length = 0;
         play.replaceChildren();
         stop = def.mount({
             root: play,
@@ -226,6 +235,7 @@ export function setupArcadeGame(deps: ArcadeDeps, def: ArcadeDef): void {
             seed,
             grade: level,
             report,
+            crowd,
             celebrate: () => celebration.play(def.win),
             standings,
             onStandings: (listener) => standingListeners.push(listener),
@@ -283,7 +293,7 @@ export function setupArcadeGame(deps: ArcadeDeps, def: ArcadeDef): void {
                 race?.hello(from);
             }
             const message = parseArcadeProgress(value);
-            if (message !== null && message.game === id) race?.report(from, message.score, message.done);
+            if (message !== null && message.game === id) race?.report(from, message.score, message.done, message.picks);
             return;
         }
         const message = parseArcadeState(value);

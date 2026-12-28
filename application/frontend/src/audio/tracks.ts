@@ -1,4 +1,4 @@
-export type TrackName = 'menu' | 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs' | 'farm' | 'runner' | 'code' | 'racer';
+export type TrackName = 'menu' | 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs' | 'farm' | 'runner' | 'code' | 'racer' | 'dive';
 
 export type Wave = 'square' | 'triangle' | 'sawtooth' | 'sine';
 
@@ -189,5 +189,18 @@ export const tracks: Record<TrackName, Track> = {
         leadWave: 'sawtooth',
         bassWave: 'square',
         leadGain: 0.6,
+    },
+    dive: {
+        bpm: 84,
+        root: 55,
+        chords: MINOR,
+        arpeggio: [0, 2, 4, 2, 1, 3, 5, 3, 0, 2, 4, 2, 1, 3, 2, 0],
+        bass: 'x.......x...x...',
+        kick: 'x.......x.......',
+        snare: NONE,
+        hat: '..x...x...x...x.',
+        leadWave: 'sine',
+        bassWave: 'triangle',
+        leadGain: 0.8,
     },
 };

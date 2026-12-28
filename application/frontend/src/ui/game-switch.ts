@@ -4,9 +4,9 @@ import type { RoomClient } from '../net/room-client';
 import { Role, RoomMode } from '../gen/mingo/api/v1/rooms';
 import { elements } from './dom';
 
-export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs' | 'farm' | 'runner' | 'code' | 'racer';
+export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs' | 'farm' | 'runner' | 'code' | 'racer' | 'dive';
 
-const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape', 'pairs', 'farm', 'runner', 'code', 'racer'];
+const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape', 'pairs', 'farm', 'runner', 'code', 'racer', 'dive'];
 const DEFAULT_GAME: LiveGame = 'bingo';
 
 export interface GameSwitch {

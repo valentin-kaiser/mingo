@@ -56,12 +56,27 @@ describe('ArcadeRace', () => {
 });
 
 describe('arcade messages', () => {
-    const state = { type: 'arcade-state', game: 'racer', phase: 'playing', seed: 5, grade: 3, entries: [{ id: 'a', score: 4, done: false }] };
+    const state = { type: 'arcade-state', game: 'racer', phase: 'playing', seed: 5, grade: 3, entries: [{ id: 'a', score: 4, done: false }], crowd: {} };
 
     it('accepts a state and a progress report', () => {
         expect(parseArcadeState(state)).toEqual(state);
-        const progress = { type: 'arcade-progress', game: 'code', score: 10, done: true };
+        const progress = { type: 'arcade-progress', game: 'code', score: 10, done: true, picks: ['0|3+4'] };
         expect(parseArcadeProgress(progress)).toEqual(progress);
+    });
+
+    it('counts the picks of all players for the crowd', () => {
+        const { race, last } = setup();
+        race.join('a');
+        race.join('b');
+        race.start(SEED, GRADE);
+        race.report('a', LOW_SCORE, false, ['0|3+4', '1|50']);
+        race.report('b', HIGH_SCORE, false, ['0|3+4']);
+        expect(last().crowd).toEqual({ '0|3+4': 2, '1|50': 1 });
+    });
+
+    it('drops progress with too many picks', () => {
+        const picks = Array.from({ length: 40 }, () => 'x');
+        expect(parseArcadeProgress({ type: 'arcade-progress', game: 'dive', score: 1, done: false, picks })).toBeNull();
     });
 
     it('drops broken messages', () => {
