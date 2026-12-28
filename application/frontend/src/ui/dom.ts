@@ -165,6 +165,10 @@ export function showExercise(exercise: Exercise | null) {
   elements.expression.textContent = exercise.expression;
   elements.expression.dataset.answer = exercise.answer.toString();
   elements.expression.classList.remove('placeholder');
+  // Restart the entrance animation for every new exercise.
+  elements.expression.classList.remove('pop');
+  void elements.expression.offsetWidth;
+  elements.expression.classList.add('pop');
 }
 
 export function showPlaceholder() {

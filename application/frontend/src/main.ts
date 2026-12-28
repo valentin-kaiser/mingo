@@ -11,6 +11,7 @@ import { createGameSwitch } from "./ui/game-switch";
 import { setupRhythmGame } from "./ui/rhythm-game";
 import { setupEffectsDialog } from "./ui/effects-dialog";
 import { setupRoomDialog } from "./ui/room-dialog";
+import { setupTilt } from "./ui/tilt";
 import { setupWelcome } from "./ui/welcome";
 
 const storage = createStorage(localStorage);
@@ -49,6 +50,7 @@ try {
         resume: createResumeStore(sessionStorage),
     });
     setupRoomDialog(rooms, i18n);
+    setupTilt(document.body, effects);
     const gameSwitch = createGameSwitch(rooms);
     setupBingoGame({ client: rooms, i18n, storage, effects, celebration, gameSwitch });
     setupRhythmGame({ client: rooms, i18n, effects, celebration, gameSwitch });
