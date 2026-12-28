@@ -26,6 +26,11 @@ export class Deck {
     remaining(): number {
         return this.collection.length;
     }
+
+    // exercises returns a copy of the exercises that are still in the deck.
+    exercises(): Exercise[] {
+        return [...this.collection];
+    }
 }
 
 function pickOnePerAnswer(exercises: Exercise[], rng: Rng): Exercise[] {

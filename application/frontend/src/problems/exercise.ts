@@ -11,6 +11,7 @@ export interface Exercise {
 }
 
 const decimalPrecision = 100;
+const validOperations: readonly string[] = ['+', '-', '*', '/'];
 
 const operatorSymbols: Record<Operator, string> = {
     '+': '+',
@@ -55,4 +56,27 @@ function solve(operation: Operator, a: number, b: number, settings: Settings): n
             if (settings.wholeDivision && a % b !== 0) return undefined;
             return Math.round((a / b) * decimalPrecision) / decimalPrecision;
     }
+}
+
+// parseExercise validates an exercise from untrusted data such as storage.
+export function parseExercise(raw: unknown): Exercise | null {
+    if (typeof raw !== 'object' || raw === null) return null;
+    const data = raw as Record<string, unknown>;
+    if (
+        typeof data.expression !== 'string' ||
+        typeof data.operation !== 'string' ||
+        !validOperations.includes(data.operation) ||
+        !Number.isFinite(data.answer) ||
+        !Number.isFinite(data.a) ||
+        !Number.isFinite(data.b)
+    ) {
+        return null;
+    }
+    return {
+        expression: data.expression,
+        operation: data.operation as Operator,
+        answer: data.answer as number,
+        a: data.a as number,
+        b: data.b as number,
+    };
 }

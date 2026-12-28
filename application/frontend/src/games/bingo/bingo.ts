@@ -1,6 +1,6 @@
 import { randomSeed, createRng, type Rng } from "../../core/rng";
 import { createDefaultSettings, type Settings } from "../../core/settings";
-import * as storage from "../../core/storage";
+import { createStorage } from "../../core/storage";
 import type { Exercise } from "../../problems/exercise";
 import { elements, showExercise, showPlaceholder } from "../../ui/dom";
 import { readSettingsForm, writeSettingsForm } from "../../ui/settings-form";
@@ -8,6 +8,7 @@ import { Round } from "./round";
 import { generateSheet, type GridSize } from "./sheet";
 
 var instance: Mingo | null = null;
+const storage = createStorage(localStorage);
 
 // Boot returns the Mingo singleton instance.
 export function Boot(): Mingo {
