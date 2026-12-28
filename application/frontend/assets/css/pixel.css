@@ -1,20 +1,20 @@
-/* Pixel skin: flat colours, hard edges and offset shadows instead of glow,
-   gradients and blur. It is linked last and overrides the arcade skin. */
+/* Data centre skin: graphite panels, thin rules, monospace labels and status
+   LEDs. It is linked last and overrides the arcade skin. */
 :root {
-    --app-radius-sm: 0;
-    --app-radius-md: 0;
-    --app-radius-lg: 0;
-    --app-radius-pill: 0;
-    --app-font-display-family: "Lucida Console", "Courier New", ui-monospace, monospace;
-    --app-font-family: "Lucida Console", "Courier New", ui-monospace, monospace;
-    --app-heading-spacing: .06em;
+    --app-radius-sm: 4px;
+    --app-radius-md: 6px;
+    --app-radius-lg: 8px;
+    --app-radius-pill: 999px;
+    --app-font-display-family: "Cascadia Mono", "SF Mono", Consolas, ui-monospace, monospace;
+    --app-font-family: ui-sans-serif, system-ui, "Segoe UI", Roboto, Inter, sans-serif;
+    --app-heading-spacing: .08em;
     --app-fx-depth: var(--app-color-border);
     --app-fx-drop: color-mix(in srgb, var(--app-color-border) 28%, transparent);
     --app-fx-shine: transparent;
     --app-fx-field: var(--app-color-surface);
     --app-fx-panel: var(--app-color-surface);
-    --pixel-edge: 3px;
-    --pixel-step: 4px;
+    --pixel-edge: 1px;
+    --pixel-step: 0px;
 }
 
 :root[data-readable-font="on"] {
@@ -29,16 +29,39 @@ html::after {
 
 body {
     background:
-        radial-gradient(circle, var(--app-fx-grid) 2px, transparent 2.5px) 0 0 / 24px 24px,
+        linear-gradient(var(--app-fx-grid) 1px, transparent 1px) 0 0 / 32px 32px,
+        linear-gradient(90deg, var(--app-fx-grid) 1px, transparent 1px) 0 0 / 32px 32px,
         var(--app-color-bg);
-    font-weight: 700;
+    font-weight: 500;
+}
+
+h1::before {
+    content: "";
+    display: inline-block;
+    width: .55em;
+    height: .55em;
+    margin-right: .5em;
+    border-radius: 50%;
+    background: var(--app-color-accent);
+    box-shadow: 0 0 8px var(--app-color-accent-glow);
+    vertical-align: middle;
+}
+
+:root[data-motion="full"] h1::before {
+    animation: led-blink 2.4s steps(2, end) infinite;
+}
+
+@keyframes led-blink {
+    50% {
+        opacity: .35;
+    }
 }
 
 header {
     background: var(--app-color-surface);
     backdrop-filter: none;
     border-bottom: var(--pixel-edge) solid var(--app-color-border);
-    box-shadow: 0 var(--pixel-step) 0 var(--app-fx-drop);
+    box-shadow: none;
 }
 
 h1 {
@@ -65,26 +88,23 @@ h1 {
 .card-mode,
 .card-tool {
     border: var(--pixel-edge) solid var(--app-color-border);
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
     background: var(--app-color-surface);
     backdrop-filter: none;
-    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-border);
+    box-shadow: none;
     color: var(--app-color-text);
     transition: none;
 }
 
 .btn:hover:not(:disabled),
 .card-mode:hover:not(:disabled) {
-    transform: translate(-2px, -2px);
-    border-color: var(--app-color-border);
+    border-color: var(--app-color-accent-2);
     background: var(--app-color-surface-head);
-    box-shadow: 6px 6px 0 var(--app-color-border);
 }
 
 .btn:active:not(:disabled),
 .card-mode:active:not(:disabled) {
-    transform: translate(var(--pixel-step), var(--pixel-step));
-    box-shadow: 0 0 0 var(--app-color-border);
+    transform: translateY(1px);
 }
 
 .btn.primary,
@@ -92,18 +112,18 @@ h1 {
     background: var(--app-color-accent);
     color: var(--app-color-on-accent);
     border-color: var(--app-color-border);
-    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-border);
+    box-shadow: none;
 }
 
 .btn.danger {
     background: var(--app-color-danger);
     color: var(--app-color-on-danger);
     border-color: var(--app-color-border);
-    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-border);
+    box-shadow: none;
 }
 
 .btn.is-live {
-    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-accent);
+    box-shadow: 0 0 0 1px var(--app-color-accent);
 }
 
 input[type="text"],
@@ -114,8 +134,8 @@ select,
 .sheet-number,
 textarea {
     border: var(--pixel-edge) solid var(--app-color-border);
-    border-radius: 0;
-    box-shadow: inset var(--pixel-step) var(--pixel-step) 0 var(--app-fx-drop);
+    border-radius: var(--app-radius-md);
+    box-shadow: none;
     background-color: var(--app-color-surface);
 }
 
@@ -127,11 +147,11 @@ select:focus,
 .sheet-number:focus,
 textarea:focus {
     border-color: var(--app-color-accent-2);
-    box-shadow: 0 0 0 var(--pixel-edge) var(--app-color-accent-2);
+    box-shadow: 0 0 0 2px var(--app-color-accent-2-ring);
 }
 
 input[type="checkbox"] {
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
     border-width: var(--pixel-edge);
     box-shadow: none;
 }
@@ -142,21 +162,21 @@ input[type="checkbox"]:checked {
 }
 
 input[type="range"] {
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
     background: var(--app-color-border-soft);
     border: var(--pixel-edge) solid var(--app-color-border);
     box-shadow: none;
 }
 
 input[type="range"]::-webkit-slider-thumb {
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
     background: var(--app-color-accent);
     border: var(--pixel-edge) solid var(--app-color-border);
     box-shadow: none;
 }
 
 input[type="range"]::-moz-range-thumb {
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
     background: var(--app-color-accent);
     border: var(--pixel-edge) solid var(--app-color-border);
     box-shadow: none;
@@ -170,10 +190,10 @@ input[type="range"]::-moz-range-thumb {
 .td-task,
 .td-stage {
     border: var(--pixel-edge) solid var(--app-color-border);
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
     background: var(--app-color-surface);
     backdrop-filter: none;
-    box-shadow: 6px 6px 0 var(--app-color-border);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
     transform: none;
 }
 
@@ -182,7 +202,7 @@ dialog::backdrop {
 }
 
 .game-card:hover {
-    box-shadow: 8px 8px 0 var(--app-color-accent);
+    border-color: var(--app-color-accent-2);
 }
 
 :root[data-motion="full"] .game-card {
@@ -194,12 +214,12 @@ dialog::backdrop {
     border-bottom: var(--pixel-edge) solid var(--app-color-border);
 }
 
-.game-card:nth-child(6n + 1) { --card-sky: #3c3cbc; }
-.game-card:nth-child(6n + 2) { --card-sky: #a84400; }
-.game-card:nth-child(6n + 3) { --card-sky: #6844fc; }
-.game-card:nth-child(6n + 4) { --card-sky: #007800; }
-.game-card:nth-child(6n + 5) { --card-sky: #a80020; }
-.game-card:nth-child(6n + 6) { --card-sky: #886c00; }
+.game-card:nth-child(6n + 1) { --card-sky: #12354d; }
+.game-card:nth-child(6n + 2) { --card-sky: #3a2a14; }
+.game-card:nth-child(6n + 3) { --card-sky: #2b2554; }
+.game-card:nth-child(6n + 4) { --card-sky: #14402a; }
+.game-card:nth-child(6n + 5) { --card-sky: #4a1f27; }
+.game-card:nth-child(6n + 6) { --card-sky: #3d3514; }
 
 :root[data-theme="light"] .card-art {
     background: color-mix(in srgb, var(--card-sky) 30%, #fffdf5);
@@ -208,7 +228,7 @@ dialog::backdrop {
 .meter,
 .meter-fill,
 .boss-meter .meter {
-    border-radius: 0;
+    border-radius: var(--app-radius-md);
 }
 
 [hidden] {
