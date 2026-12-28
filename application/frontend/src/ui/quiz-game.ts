@@ -15,7 +15,7 @@ import type { RoomClient } from '../net/room-client';
 import { formatAnswer } from '../problems/problem';
 import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
-import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
+import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -74,7 +74,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
     const mode = (): Mode | null => (soloActive ? 'solo' : liveMode());
     const isVisible = (): boolean => soloActive || (liveMode() !== null && gameSwitch.current() === 'quiz');
     const isLeader = (): boolean => mode() === 'solo' || mode() === 'host';
-    const plays = (): boolean => mode() === 'solo' || mode() === 'player';
+    const plays = (): boolean => mode() === 'solo' || mode() === 'player' || hostPlays(client);
     const ownId = (): string => (mode() === 'solo' ? SOLO_ID : client.state().participantId);
     const exempt = (): boolean => effects.get().timePressure === 'off';
 
@@ -110,7 +110,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
         state = message;
         if (message.phase === 'asking' && (previous?.phase !== 'asking' || previous.index !== message.index)) openQuestion(message);
         if (message.phase !== 'asking') stopTimers();
-        if (message.phase === 'revealed' && !answered && plays() && mode() === 'player') setFeedback('quiz.no-answer', 'wrong');
+        if (message.phase === 'revealed' && !answered && plays() && mode() !== 'solo') setFeedback('quiz.no-answer', 'wrong');
         if (message.phase === 'ended' && previous?.phase !== 'ended') finishRound(message);
         render();
     };
@@ -121,7 +121,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
     };
 
     const showResult = (result: ResultMessage): void => {
-        if (mode() === 'player' || mode() === 'solo') setFeedback(result.correct ? 'quiz.result-right' : 'quiz.result-wrong', result.correct ? 'hit' : 'wrong');
+        if (plays()) setFeedback(result.correct ? 'quiz.result-right' : 'quiz.result-wrong', result.correct ? 'hit' : 'wrong');
         render();
     };
 
@@ -131,7 +131,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
         feedback = '';
         feedbackKind = '';
         view.answer.value = '';
-        if (message.seconds > 0 && !(mode() === 'player' && exempt())) startCountdown(message.seconds);
+        if (message.seconds > 0 && !(plays() && mode() !== 'solo' && exempt())) startCountdown(message.seconds);
         if (isLeader()) scheduleLeaderTimers(message);
         if (plays()) view.answer.focus();
     };
@@ -168,6 +168,10 @@ export function setupQuizGame(deps: QuizGameDeps): void {
             return;
         }
         if (message.type === 'quiz-state') receive(message);
+        if (to === ownId()) {
+            if (message.type === 'quiz-result') receive(message);
+            return;
+        }
         client.sendJson(message, to ?? '');
     };
 
@@ -179,6 +183,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
         view.answer.value = '';
         setFeedback('quiz.answered', '');
         if (mode() === 'solo') host?.answer(opponent === 'teams' ? state.turnId : SOLO_ID, state.index, text);
+        else if (mode() === 'host') host?.answer(ownId(), state.index, text);
         else client.sendJson({ type: 'quiz-answer', index: state.index, text });
         render();
     };
@@ -222,7 +227,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
         const turn = state.turnId !== '' && phase === 'asking';
         view.turn.hidden = !turn;
         if (turn) view.turn.textContent = i18n.t('quiz.turn', { name: nameOf(state.turnId) });
-        view.timer.hidden = !(phase === 'asking' && state.seconds > 0 && !(current === 'player' && exempt()));
+        view.timer.hidden = !(phase === 'asking' && state.seconds > 0 && !(current !== 'solo' && plays() && exempt()));
         view.form.hidden = !(plays() && phase === 'asking' && !answered);
         view.reveal.hidden = state.reveal === null;
         if (state.reveal) {
@@ -334,6 +339,11 @@ export function setupQuizGame(deps: QuizGameDeps): void {
 
     const startLive = (): void => {
         const ids = presentPlayers();
+        if (hostPlays(client)) {
+            ids.push(ownId());
+            host?.join(ownId());
+            host?.profile(ownId(), exempt());
+        }
         if (ids.length === 0 || host === null) return;
         host.start(setupFromForm(ids));
     };
@@ -352,6 +362,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
 
     const sendProfile = (): void => {
         if (mode() === 'player') client.sendJson({ type: 'quiz-profile', exempt: exempt() });
+        else if (hostPlays(client)) host?.profile(ownId(), exempt());
     };
 
     const leaveSolo = (): void => {

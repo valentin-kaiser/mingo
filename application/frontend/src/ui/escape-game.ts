@@ -6,7 +6,7 @@ import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
-import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
+import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -16,6 +16,8 @@ const SOLO_LOCKS = 3;
 const MIN_LOCKS = 2;
 const MAX_LOCKS = 6;
 const DEFAULT_GRADE = 3;
+const LOCK_ART =
+    '<svg class="lock-art" viewBox="0 0 48 48" aria-hidden="true"><path class="lock-shackle" d="M15 22v-6a9 9 0 0 1 18 0v6"/><rect class="lock-body" x="9" y="21" width="30" height="22" rx="6"/><circle class="lock-hole" cx="24" cy="30" r="3.5"/><rect class="lock-hole" x="22.2" y="31" width="3.6" height="7" rx="1.5"/></svg>';
 
 export interface EscapeGameDeps {
     client: RoomClient;
@@ -54,6 +56,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
     const mode = (): Mode | null => (soloActive ? 'solo' : liveMode());
     const isVisible = (): boolean => soloActive || (liveMode() !== null && gameSwitch.current() === 'escape');
     const isLeader = (): boolean => mode() === 'solo' || mode() === 'host';
+    const plays = (): boolean => mode() === 'solo' || mode() === 'player' || hostPlays(client);
     const ownId = (): string => (mode() === 'solo' ? SOLO_ID : client.state().participantId);
 
     const applyVisibility = (): void => {
@@ -87,6 +90,10 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
             return;
         }
         if (message.type === 'escape-state') receive(message);
+        if (to === ownId()) {
+            if (message.type === 'escape-result') receive(message);
+            return;
+        }
         client.sendJson(message, to ?? '');
     };
 
@@ -94,7 +101,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
         const text = input.value.trim();
         if (state === null || text === '') return;
         input.value = '';
-        if (mode() === 'solo') host?.answer(SOLO_ID, state.room, lock.index, text);
+        if (mode() === 'solo' || mode() === 'host') host?.answer(ownId(), state.room, lock.index, text);
         else client.sendJson({ type: 'escape-answer', room: state.room, lock: lock.index, text });
     };
 
@@ -119,7 +126,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
 
     const statusText = (current: Mode, phase: string): string => {
         if (client.state().status === 'reconnecting') return i18n.t('room.status-reconnecting');
-        if (phase === 'playing') return i18n.t(current === 'solo' || current === 'player' ? 'escape.status-playing' : 'escape.status-playing-watch');
+        if (phase === 'playing') return i18n.t(plays() ? 'escape.status-playing' : 'escape.status-playing-watch');
         if (phase === 'won') return '';
         if (current === 'host') return i18n.t('escape.status-lobby-host', { count: client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER).length });
         return i18n.t(current === 'solo' ? 'escape.status-solo' : 'escape.status-lobby-player');
@@ -138,6 +145,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
     const createLock = (lock: LockView): HTMLLIElement => {
         const item = document.createElement('li');
         item.className = 'escape-lock';
+        item.insertAdjacentHTML('afterbegin', LOCK_ART);
         const title = document.createElement('strong');
         title.textContent = i18n.t(lock.prompt.key, lock.prompt.params);
         const status = document.createElement('span');
@@ -166,7 +174,7 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
 
     const updateLock = (lock: LockView, node: LockNode | undefined): void => {
         if (node === undefined) return;
-        const mine = lock.owner === ownId() && mode() !== 'host' && mode() !== 'board';
+        const mine = lock.owner === ownId() && plays();
         node.item.classList.toggle('is-open', lock.solved);
         node.status.textContent = lock.solved ? i18n.t('escape.open') : i18n.t('escape.owner', { name: nameOf(lock.owner) });
         node.hint.hidden = lock.hint === null;
@@ -206,7 +214,8 @@ export function setupEscapeGame(deps: EscapeGameDeps): void {
             host.join(SOLO_ID);
         }
         if (host === null) return;
-        const players = client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER && entry.isConnected).length;
+        const players = client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER && entry.isConnected).length + (hostPlays(client) ? 1 : 0);
+        if (hostPlays(client)) host.join(ownId());
         shownRoom = 0;
         feedback = '';
         host.start(setupFromForm(players));

@@ -8,7 +8,7 @@ import type { RoomClient } from '../net/room-client';
 import { formatAnswer } from '../problems/problem';
 import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
-import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
+import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -21,6 +21,8 @@ const TICK_MS = 100;
 const CALM_PACE = '0.5';
 const RELAXED_PACE = '0.75';
 const NORMAL_PACE = '1';
+const ENEMY_ART =
+    '<svg class="enemy-art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z"/><path class="enemy-eye" d="M13 20l9 3v5l-9-2ZM35 20l-9 3v5l9-2Z"/><path class="enemy-spike" d="M24 3v7M5 14l6 3M43 14l-6 3"/></svg>';
 
 export interface TowerGameDeps {
     client: RoomClient;
@@ -54,7 +56,7 @@ export function setupTowerGame(deps: TowerGameDeps): void {
     const mode = (): Mode | null => (soloActive ? 'solo' : liveMode());
     const isVisible = (): boolean => soloActive || (liveMode() !== null && gameSwitch.current() === 'tower');
     const isLeader = (): boolean => mode() === 'solo' || mode() === 'host';
-    const plays = (): boolean => mode() === 'solo' || mode() === 'player';
+    const plays = (): boolean => mode() === 'solo' || mode() === 'player' || hostPlays(client);
     const ownId = (): string => (mode() === 'solo' ? SOLO_ID : client.state().participantId);
 
     const stopTicker = (): void => {
@@ -111,6 +113,10 @@ export function setupTowerGame(deps: TowerGameDeps): void {
             return;
         }
         if (message.type === 'tower-state') receive(message);
+        if (to === ownId()) {
+            if (message.type === 'tower-result') receive(message);
+            return;
+        }
         client.sendJson(message, to ?? '');
     };
 
@@ -119,7 +125,7 @@ export function setupTowerGame(deps: TowerGameDeps): void {
         const text = view.answer.value.trim();
         if (text === '') return;
         view.answer.value = '';
-        if (mode() === 'solo') host?.answer(SOLO_ID, text);
+        if (mode() === 'solo' || mode() === 'host') host?.answer(ownId(), text);
         else client.sendJson({ type: 'tower-answer', text });
     };
 
@@ -200,7 +206,12 @@ export function setupTowerGame(deps: TowerGameDeps): void {
                 node = document.createElement('div');
                 node.className = 'tower-enemy';
                 node.setAttribute('role', 'listitem');
-                node.textContent = i18n.t(enemy.prompt.key, enemy.prompt.params);
+                node.dataset.lane = String(enemy.lane);
+                node.insertAdjacentHTML('afterbegin', ENEMY_ART);
+                const label = document.createElement('span');
+                label.className = 'enemy-term';
+                label.textContent = i18n.t(enemy.prompt.key, enemy.prompt.params);
+                node.append(label);
                 view.lanes.children[enemy.lane]?.append(node);
                 enemyNodes.set(enemy.id, node);
             }

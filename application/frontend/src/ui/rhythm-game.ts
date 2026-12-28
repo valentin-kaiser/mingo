@@ -17,7 +17,7 @@ import { createProblemSource } from '../problems/source';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
-import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
+import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -69,7 +69,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     };
     const mode = (): Mode | null => (soloActive ? 'solo' : liveMode());
     const isVisible = (): boolean => soloActive || (liveMode() !== null && gameSwitch.current() === 'rhythm');
-    const plays = (): boolean => mode() === 'solo' || mode() === 'player';
+    const plays = (): boolean => mode() === 'solo' || mode() === 'player' || hostPlays(client);
 
     const applyVisibility = (): void => {
         view.root.hidden = !isVisible();
@@ -146,13 +146,18 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     };
 
     const reportProgress = (): void => {
-        if (engine === null || mode() !== 'player') return;
+        if (engine === null || (mode() !== 'player' && !hostPlays(client))) return;
         const stats = engine.getStats();
         const done = engine.isDone();
         const key = `${stats.score}|${stats.correct}|${done}`;
         if (key === reported) return;
         reported = key;
-        client.sendJson({ type: 'rhythm-report', score: stats.score, correct: stats.correct, done });
+        const report = { type: 'rhythm-report', score: stats.score, correct: stats.correct, done } as const;
+        if (mode() === 'host') {
+            hostLogic?.report(client.state().participantId, report);
+            endIfAllDone();
+        }
+        else client.sendJson(report);
     };
 
     const promptText = (problem: Problem): string => i18n.t(problem.prompt.key, problem.prompt.params);
@@ -306,6 +311,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     const hostSend = (to: string | null, message: RhythmHostMessage): void => {
         if (message.type === 'rhythm-board') board = message;
         client.sendJson(message, to ?? '');
+        if (message.type === 'rhythm-start' && hostPlays(client)) startRound(message.selection, message.seed, message.tempo, message.noteCount);
         render();
     };
 
@@ -353,10 +359,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
             const report = parseReportMessage(value);
             if (report && hostLogic) {
                 hostLogic.report(from, report);
-                if (hostLogic.allDone() && hostLogic.board().entries.length >= connectedPlayers()) {
-                    hostLogic.end();
-                    stopPublishing();
-                }
+                endIfAllDone();
             }
             return;
         }
@@ -371,8 +374,14 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         render();
     });
 
+    const endIfAllDone = (): void => {
+        if (hostLogic === null || !hostLogic.allDone() || hostLogic.board().entries.length < connectedPlayers()) return;
+        hostLogic.end();
+        stopPublishing();
+    };
+
     const connectedPlayers = (): number =>
-        client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER && entry.isConnected).length;
+        client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER && entry.isConnected).length + (hostPlays(client) ? 1 : 0);
 
     const resetPlayer = (): void => {
         stopLoop();
