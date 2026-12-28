@@ -35,22 +35,6 @@ body {
     font-weight: 500;
 }
 
-h1::before {
-    content: "";
-    display: inline-block;
-    width: .55em;
-    height: .55em;
-    margin-right: .5em;
-    border-radius: 50%;
-    background: var(--app-color-accent);
-    box-shadow: 0 0 8px var(--app-color-accent-glow);
-    vertical-align: middle;
-}
-
-:root[data-motion="full"] h1::before {
-    animation: led-blink 2.4s steps(2, end) infinite;
-}
-
 @keyframes led-blink {
     50% {
         opacity: .35;
