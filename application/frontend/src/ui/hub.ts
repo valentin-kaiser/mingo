@@ -17,7 +17,7 @@ export function setupHub(client: RoomClient, gameSwitch: GameSwitch): void {
         elements.effects.tabs.find((tab) => tab.dataset.settingsTab === 'games')?.click();
     });
 
-    for (const button of elements.hub.liveButtons) {
+    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-live-game]')) {
         button.addEventListener('click', () => {
             const game = button.dataset.liveGame ?? '';
             if (!isLiveGame(game)) return;

@@ -1,4 +1,4 @@
-export type TrackName = 'menu' | 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs';
+export type TrackName = 'menu' | 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs' | 'farm' | 'runner' | 'code' | 'racer';
 
 export type Wave = 'square' | 'triangle' | 'sawtooth' | 'sine';
 
@@ -137,5 +137,57 @@ export const tracks: Record<TrackName, Track> = {
         leadWave: 'triangle',
         bassWave: 'square',
         leadGain: 0.8,
+    },
+    farm: {
+        bpm: 118,
+        root: 57,
+        chords: MINOR,
+        arpeggio: [0, 2, 1, 3, 0, 2, 1, 4, 0, 2, 1, 3, 2, 4, 1, 5],
+        bass: 'x..x..x.x..x..x.',
+        kick: 'x...x...x...x...',
+        snare: NONE,
+        hat: '..x...x...x...x.',
+        leadWave: 'square',
+        bassWave: 'triangle',
+        leadGain: 0.7,
+    },
+    runner: {
+        bpm: 132,
+        root: 60,
+        chords: MAJOR,
+        arpeggio: [0, 1, 2, 1, 3, 2, 1, 2, 0, 1, 2, 3, 4, 3, 2, 1],
+        bass: 'x.x.x.x.x.x.x.x.',
+        kick: 'x...x...x...x...',
+        snare: '....x.......x...',
+        hat: 'x.x.x.x.x.x.x.x.',
+        leadWave: 'square',
+        bassWave: 'sawtooth',
+        leadGain: 0.8,
+    },
+    code: {
+        bpm: 96,
+        root: 59,
+        chords: MINOR,
+        arpeggio: [0, -1, 2, -1, 1, -1, 3, -1, 0, -1, 2, -1, 4, -1, 1, -1],
+        bass: 'x.......x.......',
+        kick: NONE,
+        snare: NONE,
+        hat: '....x.......x...',
+        leadWave: 'sine',
+        bassWave: 'triangle',
+        leadGain: 0.9,
+    },
+    racer: {
+        bpm: 150,
+        root: 62,
+        chords: MINOR,
+        arpeggio: [0, 2, 3, 2, 0, 2, 4, 2, 0, 2, 3, 2, 1, 3, 5, 3],
+        bass: 'xx.xx.xxxx.xx.xx',
+        kick: 'x..x..x.x..x..x.',
+        snare: '....x.......x...',
+        hat: 'xxxxxxxxxxxxxxxx',
+        leadWave: 'sawtooth',
+        bassWave: 'square',
+        leadGain: 0.6,
     },
 };

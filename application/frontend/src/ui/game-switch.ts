@@ -1,10 +1,12 @@
+import type { TrackName } from '../audio/tracks';
+import type { I18n } from '../core/i18n';
 import type { RoomClient } from '../net/room-client';
 import { Role, RoomMode } from '../gen/mingo/api/v1/rooms';
 import { elements } from './dom';
 
-export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs';
+export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs' | 'farm' | 'runner' | 'code' | 'racer';
 
-const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape', 'pairs'];
+const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape', 'pairs', 'farm', 'runner', 'code', 'racer'];
 const DEFAULT_GAME: LiveGame = 'bingo';
 
 export interface GameSwitch {
@@ -67,8 +69,33 @@ export function createGameSwitch(client: RoomClient): GameSwitch {
     };
 }
 
+const extraScreens: { root: HTMLElement; track: TrackName }[] = [];
+
+// registerGameScreen adds a game whose screen is built in code, so the menu,
+// the stage and the music know about it.
+export function registerGameScreen(root: HTMLElement, track: TrackName): void {
+    extraScreens.push({ root, track });
+}
+
+export function registeredScreens(): readonly { root: HTMLElement; track: TrackName }[] {
+    return extraScreens;
+}
+
 function gameRoots(): HTMLElement[] {
-    return [elements.game.root, elements.rhythm.root, elements.quiz.root, elements.tower.root, elements.escape.root, elements.pairs.root];
+    return [elements.game.root, elements.rhythm.root, elements.quiz.root, elements.tower.root, elements.escape.root, elements.pairs.root, ...extraScreens.map((screen) => screen.root)];
+}
+
+// fillGameKinds gives every game selector the full list of games.
+export function fillGameKinds(i18n: I18n): void {
+    for (const select of document.querySelectorAll<HTMLSelectElement>('select[id$="-kind"]')) {
+        const options = liveGames.map((game) => {
+            const option = document.createElement('option');
+            option.value = game;
+            option.textContent = i18n.t(`game.kind-${game}`);
+            return option;
+        });
+        select.replaceChildren(...options);
+    }
 }
 
 // otherGameOpen tells whether a game screen except the given one is showing.

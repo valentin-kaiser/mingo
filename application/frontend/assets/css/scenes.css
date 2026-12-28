@@ -679,3 +679,274 @@
     color: var(--app-color-muted);
     font-size: var(--app-font-sm);
 }
+
+/* Arcade games: server farm, number line runner, code breaker, math racer */
+.arcade-play {
+    display: grid;
+    gap: var(--app-space-4);
+}
+
+.arcade-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-3);
+}
+
+.arcade-stat {
+    padding: var(--app-space-2) var(--app-space-3);
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-surface);
+    font-family: var(--app-font-display-family);
+    font-size: var(--app-font-sm);
+}
+
+.arcade-stat strong {
+    color: var(--app-color-accent);
+    font-size: var(--app-font-heading);
+}
+
+.arcade-prompt {
+    margin: 0;
+    font-family: var(--app-font-display-family);
+    font-size: clamp(2rem, 7vw, 3.5rem);
+    font-weight: var(--app-weight-black);
+    text-align: center;
+}
+
+.arcade-form {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--app-space-3);
+}
+
+.arcade-form input {
+    width: min(14rem, 100%);
+    font-size: 1.5rem;
+    text-align: center;
+}
+
+.farm-floor {
+    display: grid;
+    gap: var(--app-space-2);
+    padding: var(--app-space-3);
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-bg);
+    min-height: 7.5rem;
+}
+
+.farm-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 1.5rem;
+}
+
+.farm-unit {
+    width: 1.4rem;
+    height: 1.4rem;
+    border: 1px solid var(--app-color-accent-2);
+    border-radius: 2px;
+    background: var(--app-color-surface-head);
+    position: relative;
+}
+
+.farm-unit::after {
+    content: "";
+    position: absolute;
+    inset: 4px auto auto 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--app-color-accent);
+}
+
+.farm-blade .farm-unit {
+    width: 2.2rem;
+    border-color: var(--app-color-accent-3);
+}
+
+.farm-cluster .farm-unit {
+    width: 3rem;
+    height: 1.8rem;
+    border-color: var(--app-color-danger);
+}
+
+:root[data-motion="full"] .farm-unit::after {
+    animation: led-blink 1.6s steps(2, end) infinite;
+}
+
+.farm-shop {
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.farm-buy {
+    text-align: left;
+}
+
+.runner-line {
+    position: relative;
+    padding-top: 4.5rem;
+}
+
+.runner-ticks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+    grid-auto-flow: column;
+    border-top: 4px solid var(--app-color-text);
+}
+
+.runner-tick {
+    padding: var(--app-space-3) 0;
+    border: 0;
+    border-left: 2px solid var(--app-color-border);
+    background: none;
+    color: var(--app-color-text);
+    font: inherit;
+    font-family: var(--app-font-display-family);
+    font-size: var(--app-font-sm);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+.runner-tick:hover,
+.runner-tick:focus-visible {
+    background: var(--app-color-surface-head);
+}
+
+.runner-tick.is-hit {
+    background: var(--app-color-accent);
+    color: var(--app-color-on-accent);
+}
+
+.runner-tick.is-miss {
+    background: var(--app-color-danger);
+    color: var(--app-color-on-danger);
+}
+
+.runner-sprite {
+    position: absolute;
+    inset-block-start: 0.5rem;
+    inset-inline-start: calc(var(--pos, 0) * (100% / 11 * 10) + 100% / 22);
+    width: 2.6rem;
+    translate: -50% 0;
+    transition: inset-inline-start .25s steps(5, end);
+}
+
+.runner-sprite svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+:root[data-motion="off"] .runner-sprite {
+    transition: none;
+}
+
+.runner-sprite.is-jumping svg {
+    animation: runner-jump .5s ease-out;
+}
+
+.runner-sprite.is-falling svg {
+    animation: runner-fall .6s ease-in forwards;
+}
+
+@keyframes runner-jump {
+    50% {
+        transform: translateY(-1.5rem);
+    }
+}
+
+@keyframes runner-fall {
+    to {
+        transform: translateY(3rem) rotate(80deg);
+        opacity: .4;
+    }
+}
+
+.code-clues {
+    display: grid;
+    gap: var(--app-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.code-clues li {
+    padding: var(--app-space-2) var(--app-space-3);
+    border-left: 4px solid var(--app-color-accent-2);
+    background: var(--app-color-surface);
+    border-radius: var(--app-radius-sm);
+}
+
+.code-input {
+    letter-spacing: .4em;
+    font-family: var(--app-font-display-family);
+}
+
+.code-history {
+    display: grid;
+    gap: var(--app-space-1);
+    margin: 0;
+    color: var(--app-color-muted);
+    font-family: var(--app-font-display-family);
+}
+
+.racer-road {
+    --road-seconds: 1.2;
+    display: grid;
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-md);
+    overflow: hidden;
+    background: #1b2430;
+}
+
+.racer-lane {
+    position: relative;
+    height: 3.2rem;
+    border-bottom: 2px solid rgba(230, 237, 243, .35);
+    background: repeating-linear-gradient(90deg, rgba(230, 237, 243, .2) 0 2rem, transparent 2rem 4rem) 0 50% / 100% 3px no-repeat;
+}
+
+:root[data-motion="full"] .racer-road[data-stalled="false"] .racer-lane {
+    animation: road-scroll calc(var(--road-seconds) * 1s) linear infinite;
+}
+
+.racer-lane:last-child {
+    border-bottom: 0;
+}
+
+.racer-name {
+    position: absolute;
+    inset-block-start: 2px;
+    inset-inline-start: var(--app-space-2);
+    color: var(--app-color-muted);
+    font-size: var(--app-font-xs);
+}
+
+.racer-car {
+    position: absolute;
+    inset-block-start: 1rem;
+    inset-inline-start: calc(var(--pos, 0) * (100% - 3.5rem));
+    width: 3.5rem;
+    transition: inset-inline-start .1s linear;
+}
+
+.racer-car svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.racer-road[data-stalled="true"] .racer-lane:first-child .racer-car {
+    opacity: .6;
+}
+
+@keyframes road-scroll {
+    to {
+        background-position: -4rem 50%;
+    }
+}

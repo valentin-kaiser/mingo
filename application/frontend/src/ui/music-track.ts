@@ -1,6 +1,7 @@
 import type { Music } from '../audio/music';
 import type { TrackName } from '../audio/tracks';
 import { elements } from './dom';
+import { registeredScreens } from './game-switch';
 
 // setupMusicTracks plays the track of the screen that is showing. The screens
 // show and hide themselves with the hidden attribute, so watching it needs no
@@ -17,6 +18,8 @@ export function setupMusicTracks(music: Music): void {
         [elements.hub.root, 'menu'],
         [elements.hub.bingoMenu, 'menu'],
     ];
+
+    screens.push(...registeredScreens().map((screen): [HTMLElement, TrackName] => [screen.root, screen.track]));
 
     const update = (): void => {
         const showing = screens.find(([root]) => !root.hidden);
