@@ -9,7 +9,7 @@ WORKDIR /app/frontend
 RUN npm install && \
     npm run build
 
-FROM golang:1.25-alpine AS backend
+FROM golang:1.27-alpine AS backend
 
 COPY . /app
 COPY --from=frontend /app/frontend/public /app/application/backend/static
