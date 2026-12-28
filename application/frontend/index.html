@@ -32,6 +32,8 @@
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24"><path d="M8 3a6 6 0 1 0 5.2 9H16v3h3v-3h2V9h-7.8A6 6 0 0 0 8 3Zm0 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6Z"/></symbol>
+    <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M10 3a2 2 0 0 1 4 0v2h4a1 1 0 0 1 1 1v4h-2a2 2 0 0 0 0 4h2v4a1 1 0 0 1-1 1h-4v-2a2 2 0 0 0-4 0v2H6a1 1 0 0 1-1-1v-4h2a2 2 0 0 0 0-4H5V6a1 1 0 0 1 1-1h4V3Z"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" fill="currentColor"/></symbol>
   </svg>
     <header>
@@ -61,6 +63,8 @@
       <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><svg class="icon" aria-hidden="true"><use href="#i-rhythm"/></svg> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
       <button class="btn ghost" id="quizOpen" data-i18n-title="toolbar.quiz-title" title="Quiz-Arena spielen"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> <span data-i18n="toolbar.quiz">Quiz</span></button>
       <button class="btn ghost" id="towerOpen" data-i18n-title="toolbar.tower-title" title="Zahlen-Verteidigung spielen"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> <span data-i18n="toolbar.tower">Verteidigung</span></button>
+      <button class="btn ghost" id="escapeOpen" data-i18n-title="toolbar.escape-title" title="Escape-Rätsel lösen"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg> <span data-i18n="toolbar.escape">Escape</span></button>
+      <button class="btn ghost" id="pairsOpen" data-i18n-title="toolbar.pairs-title" title="Zahlen-Puzzle spielen"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg> <span data-i18n="toolbar.pairs">Puzzle</span></button>
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span data-i18n="toolbar.settings">Einstellungen</span></button>
@@ -99,6 +103,7 @@
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+          <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
         </select>
         <button class="btn ghost" id="game-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="game-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -156,6 +161,7 @@
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+          <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
         </select>
         <button class="btn ghost" id="rhythm-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="rhythm-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -231,6 +237,7 @@
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+          <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
         </select>
         <button class="btn ghost" id="quiz-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="quiz-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -335,6 +342,7 @@
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+          <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
         </select>
         <button class="btn ghost" id="tower-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="tower-pause" type="button" hidden data-i18n="tower.pause">Pause</button>
@@ -394,6 +402,84 @@
       <h3 data-i18n="tower.defenders">Verteidiger</h3>
       <ol class="rhythm-ranking" id="tower-scores"></ol>
     </div>
+  </section>
+
+  <section class="game escape" id="escape" hidden aria-labelledby="escape-title">
+    <div class="game-head">
+      <h2 id="escape-title" data-i18n="escape.title">Escape-Rätsel</h2>
+      <div class="game-head-actions">
+        <select id="escape-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
+          <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
+          <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+          <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+          <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+          <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+        </select>
+        <button class="btn ghost" id="escape-room-open" type="button" hidden data-i18n="game.room">Raum</button>
+        <button class="btn ghost" id="escape-hint" type="button" hidden data-i18n="escape.hint-next">Tipp geben</button>
+        <button class="btn ghost" id="escape-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
+      </div>
+    </div>
+
+    <p class="game-status" id="escape-status" role="status"></p>
+
+    <fieldset class="group game-controls" id="escape-setup">
+      <legend data-i18n="escape.setup">Rätsel einstellen</legend>
+      <div class="row">
+        <label class="field" for="escape-grade"><span data-i18n="rhythm.grade">Klassenstufe</span></label>
+        <select id="escape-grade" class="sheet-select"></select>
+        <label class="field" for="escape-rooms"><span data-i18n="escape.rooms">Räume</span></label>
+        <select id="escape-rooms" class="sheet-select">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="5">5</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="escape-start" type="button" data-i18n="escape.start">Rätsel starten</button>
+      </div>
+    </fieldset>
+
+    <div id="escape-play" hidden>
+      <h3 id="escape-room"></h3>
+      <ol class="escape-locks" id="escape-locks"></ol>
+    </div>
+
+    <h3 id="escape-result" hidden></h3>
+
+    <div id="escape-scores-wrap" hidden>
+      <h3 data-i18n="escape.opened-by">Geöffnet von</h3>
+      <ol class="rhythm-ranking" id="escape-scores"></ol>
+    </div>
+  </section>
+
+  <section class="game pairs" id="pairs" hidden aria-labelledby="pairs-title">
+    <div class="game-head">
+      <h2 id="pairs-title" data-i18n="pairs.title">Zahlen-Puzzle</h2>
+      <div class="game-head-actions">
+        <button class="btn ghost" id="pairs-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
+      </div>
+    </div>
+
+    <p class="game-status" id="pairs-status" role="status"></p>
+
+    <fieldset class="group game-controls" id="pairs-setup">
+      <legend data-i18n="pairs.setup">Puzzle einstellen</legend>
+      <div class="row">
+        <label class="field" for="pairs-grade"><span data-i18n="rhythm.grade">Klassenstufe</span></label>
+        <select id="pairs-grade" class="sheet-select"></select>
+        <button class="btn primary" id="pairs-start" type="button" data-i18n="pairs.start">Puzzle starten</button>
+      </div>
+    </fieldset>
+
+    <div id="pairs-play" hidden>
+      <p id="pairs-moves"></p>
+      <div class="pairs-grid" id="pairs-grid"></div>
+      <p class="game-feedback" id="pairs-feedback" role="status"></p>
+      <div class="quiz-reveal" id="pairs-explanation" hidden></div>
+    </div>
+
+    <h3 id="pairs-result" hidden></h3>
   </section>
 
   <footer data-i18n="app.footer">Speichert Aufgaben lokal im Browser. Drücke Enter für „Weiter“.</footer>

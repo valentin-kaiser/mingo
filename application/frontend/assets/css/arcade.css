@@ -894,3 +894,27 @@ footer {
     width: 1.75rem;
     height: 1.75rem;
 }
+
+/* Escape puzzle and number puzzle */
+.escape-lock {
+    background: var(--app-fx-glass);
+    box-shadow: 0 6px 0 var(--app-fx-drop);
+}
+
+.escape-lock.is-open {
+    box-shadow: 0 6px 0 var(--app-fx-drop), 0 0 18px color-mix(in srgb, var(--app-color-accent) 45%, transparent);
+}
+
+.pairs-tile {
+    box-shadow: 0 6px 0 var(--app-fx-drop);
+    transition: transform var(--app-duration-fast) ease, box-shadow var(--app-duration-fast) ease;
+}
+
+.pairs-tile:active:not(:disabled) {
+    transform: translateY(4px);
+    box-shadow: 0 2px 0 var(--app-fx-drop);
+}
+
+.pairs-tile.is-selected {
+    box-shadow: 0 6px 0 var(--app-fx-drop), 0 0 20px color-mix(in srgb, var(--app-color-accent-2) 60%, transparent);
+}

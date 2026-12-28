@@ -2,9 +2,9 @@ import type { RoomClient } from '../net/room-client';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import { elements } from './dom';
 
-export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower';
+export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape';
 
-const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower'];
+const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape'];
 const DEFAULT_GAME: LiveGame = 'bingo';
 
 export interface GameSwitch {
@@ -67,6 +67,15 @@ export function createGameSwitch(client: RoomClient): GameSwitch {
     };
 }
 
+function gameRoots(): HTMLElement[] {
+    return [elements.game.root, elements.rhythm.root, elements.quiz.root, elements.tower.root, elements.escape.root, elements.pairs.root];
+}
+
+// otherGameOpen tells whether a game screen except the given one is showing.
+export function otherGameOpen(self: HTMLElement): boolean {
+    return gameRoots().some((root) => root !== self && !root.hidden);
+}
+
 // isLiveGame narrows the value of a game select.
 export function isLiveGame(value: string): value is LiveGame {
     return liveGames.includes(value);
@@ -74,7 +83,7 @@ export function isLiveGame(value: string): value is LiveGame {
 
 // syncStage shows the board while no game screen is open.
 export function syncStage(): void {
-    elements.stage.hidden = !elements.game.root.hidden || !elements.rhythm.root.hidden || !elements.quiz.root.hidden || !elements.tower.root.hidden;
+    elements.stage.hidden = gameRoots().some((root) => !root.hidden);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

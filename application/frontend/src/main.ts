@@ -8,6 +8,8 @@ import { Boot } from "./games/bingo/bingo";
 import { createCelebration } from "./ui/celebration";
 import { setupBingoGame } from "./ui/bingo-game";
 import { createGameSwitch } from "./ui/game-switch";
+import { setupEscapeGame } from "./ui/escape-game";
+import { setupPairsGame } from "./ui/pairs-game";
 import { setupQuizGame } from "./ui/quiz-game";
 import { setupRhythmGame } from "./ui/rhythm-game";
 import { setupTowerGame } from "./ui/tower-game";
@@ -58,6 +60,8 @@ try {
     setupRhythmGame({ client: rooms, i18n, effects, celebration, gameSwitch });
     setupQuizGame({ client: rooms, i18n, effects, celebration, gameSwitch });
     setupTowerGame({ client: rooms, i18n, effects, celebration, gameSwitch });
+    setupEscapeGame({ client: rooms, i18n, celebration, gameSwitch });
+    setupPairsGame({ client: rooms, i18n, celebration });
     // Set the room client to the window for debugging purposes
     (window as any).mingoRooms = rooms;
 

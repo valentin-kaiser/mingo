@@ -17,7 +17,7 @@ import { createProblemSource } from '../problems/source';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
-import { isLiveGame, syncStage, type GameSwitch } from './game-switch';
+import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -426,7 +426,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     effects.subscribe(showPad);
 
     view.open.addEventListener('click', () => {
-        if (soloActive || liveMode() !== null || !elements.game.root.hidden || !elements.quiz.root.hidden || !elements.tower.root.hidden) return;
+        if (soloActive || liveMode() !== null || otherGameOpen(elements.rhythm.root)) return;
         soloActive = true;
         engine = null;
         finished = false;

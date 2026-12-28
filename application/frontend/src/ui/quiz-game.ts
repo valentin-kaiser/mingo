@@ -15,7 +15,7 @@ import type { RoomClient } from '../net/room-client';
 import { formatAnswer } from '../problems/problem';
 import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
-import { isLiveGame, syncStage, type GameSwitch } from './game-switch';
+import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -405,8 +405,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
     view.grade.value = String(DEFAULT_GRADE);
 
     view.open.addEventListener('click', () => {
-        const busy = !elements.game.root.hidden || !elements.rhythm.root.hidden || !elements.tower.root.hidden;
-        if (soloActive || liveMode() !== null || busy) return;
+        if (soloActive || liveMode() !== null || otherGameOpen(view.root)) return;
         soloActive = true;
         state = null;
         host = null;

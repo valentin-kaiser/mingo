@@ -16,7 +16,7 @@ import type { GridSize } from '../games/bingo/sheet';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
-import { isLiveGame, syncStage, type GameSwitch } from './game-switch';
+import { isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 const SOLO_ID = 'me';
@@ -274,7 +274,7 @@ export function setupBingoGame(deps: BingoGameDeps): void {
     };
 
     const startSolo = (): void => {
-        if (mode !== null || !elements.rhythm.root.hidden || !elements.quiz.root.hidden || !elements.tower.root.hidden) return;
+        if (mode !== null || otherGameOpen(elements.game.root)) return;
         open('solo');
         host = createHost(storage.loadSettings(), createRng(randomSeed()));
         if (host === null) {

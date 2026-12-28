@@ -1388,3 +1388,71 @@ dialog {
     border-block-start: 3px solid var(--app-color-accent);
     color: var(--app-color-accent);
 }
+
+/* Escape puzzle and number puzzle */
+.escape-locks {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--app-space-3);
+}
+
+.escape-lock {
+    display: grid;
+    gap: var(--app-space-2);
+    padding: var(--app-space-3) var(--app-space-4);
+    border: 1px solid var(--app-color-outline);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-surface);
+}
+
+.escape-lock strong {
+    font-size: 1.5rem;
+}
+
+.escape-lock.is-open {
+    border-color: var(--app-color-accent);
+}
+
+.escape-lock form {
+    display: flex;
+    gap: var(--app-space-2);
+}
+
+.escape-hint {
+    margin: 0;
+    color: var(--app-color-accent-2);
+}
+
+.pairs-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+    gap: var(--app-space-3);
+}
+
+.pairs-tile {
+    min-height: 4.5rem;
+    padding: var(--app-space-2);
+    border: 2px solid var(--app-color-outline);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-surface);
+    color: var(--app-color-text);
+    font: inherit;
+    font-size: 1.25rem;
+    font-weight: var(--app-weight-bold);
+    cursor: pointer;
+}
+
+.pairs-tile.is-answer {
+    border-style: dashed;
+}
+
+.pairs-tile.is-selected {
+    border-color: var(--app-color-accent-2);
+}
+
+.pairs-tile.is-matched {
+    border-color: var(--app-color-accent);
+    opacity: .55;
+}
