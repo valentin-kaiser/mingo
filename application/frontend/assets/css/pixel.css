@@ -49,8 +49,7 @@ h1 {
 
 .logo svg,
 .card-art svg,
-.td-enemy .enemy-art,
-.tower-art {
+.pixel {
     filter: none;
     shape-rendering: crispEdges;
     image-rendering: pixelated;
@@ -204,43 +203,6 @@ dialog::backdrop {
 
 :root[data-theme="dark"] .card-art {
     background: color-mix(in srgb, var(--card-sky) 22%, var(--app-color-bg));
-}
-
-.td-stage {
-    background: linear-gradient(180deg, #9bd1ff 0 38%, #7fc46a 38% 100%);
-}
-
-.td-board {
-    border-radius: 0;
-    border: var(--pixel-edge) solid var(--app-color-border);
-    box-shadow: none;
-    background:
-        repeating-linear-gradient(0deg, transparent 0 47px, rgba(29, 36, 51, .14) 47px 48px),
-        repeating-linear-gradient(90deg, transparent 0 47px, rgba(29, 36, 51, .14) 47px 48px),
-        #8ed07a;
-}
-
-.td-path {
-    background: #d9b779;
-    border-inline: var(--pixel-edge) solid #8a6a3a;
-}
-
-.td-pad.is-empty::before {
-    border-radius: 0;
-    border: var(--pixel-edge) dashed var(--app-color-border);
-    background: #fffdf5;
-    color: var(--app-color-border);
-}
-
-.td-bolt,
-.td-boom {
-    border-radius: 0;
-    box-shadow: none;
-}
-
-.td-hp {
-    border-radius: 0;
-    border: 2px solid var(--app-color-border);
 }
 
 .meter,

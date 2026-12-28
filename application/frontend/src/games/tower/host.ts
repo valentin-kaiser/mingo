@@ -2,31 +2,24 @@ import type { Rng } from '../../core/rng';
 import { checkAnswer, type Problem } from '../../problems/problem';
 import type { SkillSelection } from '../../problems/skills';
 import { createProblemSource, type ProblemSource } from '../../problems/source';
+import { PADS, distance, pointAt } from './map';
 import type { EnemyView, Shot, SolvedEntry, StateMessage, TowerHostMessage, TowerPhase, TowerView } from './protocol';
+import { MAX_TOWER_LEVEL, SLOW_FACTOR, enemyHp, enemySpecs, towerSpecs, waveEnemies, type EnemyKind, type TowerKind } from './specs';
 
 export const FIRST_WAVE_ENEMIES = 4;
 export const ENEMIES_PER_WAVE_STEP = 2;
-export const WAVES_PER_HP_STEP = 2;
-export const BASE_TRAVEL_SECONDS = 26;
+export const BASE_TRAVEL_SECONDS = 28;
 export const TRAVEL_SECONDS_STEP = 1.5;
-export const MIN_TRAVEL_SECONDS = 12;
-export const FIRST_SPAWN_GAP_MS = 3600;
+export const MIN_TRAVEL_SECONDS = 14;
+export const FIRST_SPAWN_GAP_MS = 3200;
 export const SPAWN_GAP_STEP_MS = 200;
-export const MIN_SPAWN_GAP_MS = 1800;
+export const MIN_SPAWN_GAP_MS = 1500;
 export const WAVE_PAUSE_MS = 3000;
 export const KILL_POINTS = 10;
 export const START_COINS = 3;
 export const SOLVE_REWARD = 2;
 export const STREAK_STEP = 3;
 export const MAX_STREAK_BONUS = 2;
-export const TOWER_COST = 3;
-export const UPGRADE_COST = 4;
-export const MAX_TOWER_LEVEL = 2;
-export const SLOTS_PER_LANE = 2;
-// Where along the path a tower stands, as a share of the walking distance.
-export const SLOT_PROGRESS: readonly number[] = [0.3, 0.62];
-export const TOWER_RANGE = 0.28;
-export const FIRE_INTERVAL_MS = 1500;
 const MS_PER_SECOND = 1000;
 
 export type TowerSend = (to: string | null, message: TowerHostMessage) => void;
@@ -34,7 +27,6 @@ export type TowerSend = (to: string | null, message: TowerHostMessage) => void;
 export interface TowerSetup {
     selection: SkillSelection[];
     waves: number;
-    lanes: number;
     baseHp: number;
     // Multiplies the walking speed: 1 is normal, smaller is calmer.
     pace: number;
@@ -48,15 +40,16 @@ export interface TowerHostOptions {
 
 interface Enemy {
     id: number;
-    lane: number;
+    kind: EnemyKind;
     progress: number;
     hp: number;
     maxHp: number;
+    slowMs: number;
 }
 
 interface Tower {
-    lane: number;
-    slot: number;
+    pad: number;
+    kind: TowerKind;
     level: number;
     cooldownMs: number;
 }
@@ -86,7 +79,7 @@ export class TowerHost {
     private readonly members = new Set<string>();
     private readonly defenders = new Map<string, Defender>();
     private nextId = 0;
-    private spawned = 0;
+    private queue: EnemyKind[] = [];
     private spawnTimerMs = 0;
     private pauseMs = 0;
 
@@ -163,18 +156,19 @@ export class TowerHost {
         this.publish();
     }
 
-    // build places a tower on a free slot, or upgrades the one that stands there.
-    build(lane: number, slot: number): void {
-        if (this.phase !== 'playing' || this.setup === null) return;
-        if (lane >= this.setup.lanes || slot >= SLOTS_PER_LANE) return;
-        const standing = this.towers.find((tower) => tower.lane === lane && tower.slot === slot);
+    // build places a tower on a free pad, or upgrades the one that stands there.
+    build(pad: number, kind: TowerKind): void {
+        if (this.phase !== 'playing' || pad >= PADS.length) return;
+        const standing = this.towers.find((tower) => tower.pad === pad);
         if (standing === undefined) {
-            if (this.coins < TOWER_COST) return;
-            this.coins -= TOWER_COST;
-            this.towers.push({ lane, slot, level: 1, cooldownMs: 0 });
+            const cost = towerSpecs[kind].cost;
+            if (this.coins < cost) return;
+            this.coins -= cost;
+            this.towers.push({ pad, kind, level: 1, cooldownMs: 0 });
         } else {
-            if (standing.level >= MAX_TOWER_LEVEL || this.coins < UPGRADE_COST) return;
-            this.coins -= UPGRADE_COST;
+            const cost = towerSpecs[standing.kind].upgradeCost;
+            if (standing.level >= MAX_TOWER_LEVEL || this.coins < cost) return;
+            this.coins -= cost;
             standing.level++;
         }
         this.publish();
@@ -207,24 +201,21 @@ export class TowerHost {
 
     private beginWave(wave: number): void {
         this.wave = wave;
-        this.spawned = 0;
+        const size = FIRST_WAVE_ENEMIES + (wave - 1) * ENEMIES_PER_WAVE_STEP;
+        this.queue = waveEnemies(wave, this.setup?.waves ?? wave, size);
         this.spawnTimerMs = 0;
         this.pauseMs = 0;
         this.phase = 'playing';
     }
 
-    private waveSize(): number {
-        return FIRST_WAVE_ENEMIES + (this.wave - 1) * ENEMIES_PER_WAVE_STEP;
-    }
-
     private spawn(ms: number): void {
-        if (this.setup === null || this.spawned >= this.waveSize()) return;
+        if (this.setup === null || this.queue.length === 0) return;
         this.spawnTimerMs -= ms;
         if (this.spawnTimerMs > 0) return;
-        const hp = 1 + Math.floor((this.wave - 1) / WAVES_PER_HP_STEP);
-        this.enemies.push({ id: this.nextId, lane: this.nextId % this.setup.lanes, progress: 0, hp, maxHp: hp });
+        const kind = this.queue.shift() as EnemyKind;
+        const hp = enemyHp(kind, this.wave);
+        this.enemies.push({ id: this.nextId, kind, progress: 0, hp, maxHp: hp, slowMs: 0 });
         this.nextId++;
-        this.spawned++;
         this.spawnTimerMs = Math.max(FIRST_SPAWN_GAP_MS - (this.wave - 1) * SPAWN_GAP_STEP_MS, MIN_SPAWN_GAP_MS) / this.setup.pace;
     }
 
@@ -234,20 +225,34 @@ export class TowerHost {
             if (tower.cooldownMs > 0) continue;
             const target = this.target(tower);
             if (target === null) continue;
-            target.hp -= tower.level;
-            tower.cooldownMs = FIRE_INTERVAL_MS;
-            this.shots.push({ lane: tower.lane, slot: tower.slot, enemy: target.id });
+            this.hit(tower, target);
+            tower.cooldownMs = towerSpecs[tower.kind].intervalMs;
+            this.shots.push({ pad: tower.pad, kind: tower.kind, enemy: target.id });
         }
         const fallen = this.enemies.filter((enemy) => enemy.hp <= 0);
-        this.score += fallen.length * KILL_POINTS * this.wave;
+        for (const enemy of fallen) this.score += KILL_POINTS * this.wave * enemySpecs[enemy.kind].points;
         this.enemies = this.enemies.filter((enemy) => enemy.hp > 0);
+    }
+
+    private hit(tower: Tower, target: Enemy): void {
+        const spec = towerSpecs[tower.kind];
+        const damage = spec.damage + (tower.level - 1) * spec.damageStep;
+        const slowMs = spec.slowMs === 0 ? 0 : spec.slowMs + (tower.level - 1) * spec.slowStep;
+        const center = pointAt(target.progress);
+        for (const enemy of this.enemies) {
+            const inArea = enemy === target || (spec.splash > 0 && distance(pointAt(enemy.progress), center) <= spec.splash);
+            if (!inArea) continue;
+            enemy.hp -= damage;
+            enemy.slowMs = Math.max(enemy.slowMs, slowMs);
+        }
     }
 
     // target is the enemy closest to the fortress inside the range of the tower.
     private target(tower: Tower): Enemy | null {
-        const center = SLOT_PROGRESS[tower.slot];
+        const spec = towerSpecs[tower.kind];
+        const place = PADS[tower.pad];
         return this.enemies
-            .filter((enemy) => enemy.lane === tower.lane && enemy.hp > 0 && Math.abs(enemy.progress - center) <= TOWER_RANGE)
+            .filter((enemy) => enemy.hp > 0 && distance(pointAt(enemy.progress), place) <= spec.range)
             .reduce<Enemy | null>((best, enemy) => (best === null || enemy.progress > best.progress ? enemy : best), null);
     }
 
@@ -257,7 +262,9 @@ export class TowerHost {
         const step = (ms / MS_PER_SECOND / travel) * this.setup.pace;
         let arrived = 0;
         for (const enemy of this.enemies) {
-            enemy.progress = Math.min(enemy.progress + step, 1);
+            const slow = enemy.slowMs > 0 ? SLOW_FACTOR : 1;
+            enemy.slowMs = Math.max(enemy.slowMs - ms, 0);
+            enemy.progress = Math.min(enemy.progress + step * enemySpecs[enemy.kind].speed * slow, 1);
             if (enemy.progress >= 1) arrived++;
         }
         if (arrived === 0) return;
@@ -268,7 +275,7 @@ export class TowerHost {
 
     private advanceWave(): void {
         if (this.setup === null || this.phase !== 'playing') return;
-        if (this.spawned < this.waveSize() || this.enemies.length > 0) return;
+        if (this.queue.length > 0 || this.enemies.length > 0) return;
         if (this.wave >= this.setup.waves) this.phase = 'won';
         else this.pauseMs = WAVE_PAUSE_MS;
     }
@@ -278,8 +285,15 @@ export class TowerHost {
     }
 
     private stateMessage(): StateMessage {
-        const enemies: EnemyView[] = this.enemies.map((enemy) => ({ id: enemy.id, lane: enemy.lane, progress: enemy.progress, hp: enemy.hp, maxHp: enemy.maxHp }));
-        const towers: TowerView[] = this.towers.map((tower) => ({ lane: tower.lane, slot: tower.slot, level: tower.level }));
+        const enemies: EnemyView[] = this.enemies.map((enemy) => ({
+            id: enemy.id,
+            kind: enemy.kind,
+            progress: enemy.progress,
+            hp: enemy.hp,
+            maxHp: enemy.maxHp,
+            slowed: enemy.slowMs > 0,
+        }));
+        const towers: TowerView[] = this.towers.map((tower) => ({ pad: tower.pad, kind: tower.kind, level: tower.level }));
         const solved: SolvedEntry[] = [...this.defenders.entries()]
             .map(([id, defender]) => ({ id, solved: defender.solved }))
             .filter((entry) => entry.solved > 0)
@@ -289,7 +303,6 @@ export class TowerHost {
             phase: this.phase,
             wave: this.wave,
             waves: this.setup?.waves ?? 0,
-            lanes: this.setup?.lanes ?? 0,
             baseHp: this.baseHp,
             maxBaseHp: this.setup?.baseHp ?? 0,
             score: this.score,

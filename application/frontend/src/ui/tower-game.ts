@@ -2,7 +2,8 @@ import type { WinKind } from './celebration';
 import type { EffectsController } from '../a11y/effects';
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
-import { SLOT_PROGRESS, SLOTS_PER_LANE, TOWER_COST, TowerHost, UPGRADE_COST, MAX_TOWER_LEVEL, type TowerSetup } from '../games/tower/host';
+import { TowerHost, type TowerSetup } from '../games/tower/host';
+import { MAP_HEIGHT, MAP_WIDTH, PADS, PATH, pointAt, type Point } from '../games/tower/map';
 import {
     parseTowerHostMessage,
     parseTowerPlayerMessage,
@@ -12,6 +13,7 @@ import {
     type TowerHostMessage,
     type TowerView,
 } from '../games/tower/protocol';
+import { MAX_TOWER_LEVEL, towerKinds, towerSpecs, type TowerKind } from '../games/tower/specs';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { formatAnswer } from '../problems/problem';
@@ -19,28 +21,35 @@ import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
 import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
+import { enemySprite, fortressSprite, towerSprite, treeSprite } from './tower-sprites';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
 
 const SOLO_ID = 'me';
-const LANES = 3;
 const BASE_HP = 5;
 const DEFAULT_GRADE = 3;
 const TICK_MS = 100;
 const CALM_PACE = '0.5';
 const RELAXED_PACE = '0.75';
 const NORMAL_PACE = '1';
-const PERCENT = 100;
-const PAD_OFFSET_SHARE = 0.55;
-const FORTRESS_HIT_PROGRESS = 0.95;
 const SHOT_MS = 380;
 const EFFECT_MS = 600;
-const ENEMY_ART =
-    '<svg class="enemy-art" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 43 14v20L24 45 5 34V14Z"/><path class="enemy-eye" d="M13 20l9 3v5l-9-2ZM35 20l-9 3v5l9-2Z"/><path class="enemy-spike" d="M24 3v7M5 14l6 3M43 14l-6 3"/></svg>';
-const TOWER_ART =
-    '<svg class="tower-art" viewBox="0 0 48 64" aria-hidden="true"><path class="tower-stone" d="M10 62 13 26h22l3 36Z"/><path class="tower-stone-light" d="M13 26h22l-1 8H14Z"/><path class="tower-roof" d="M8 26 24 6l16 20Z"/><rect class="tower-window" x="21" y="38" width="6" height="12" rx="3"/><circle class="tower-orb" cx="24" cy="12" r="4"/></svg>';
-const FORTRESS_ART =
-    '<svg viewBox="0 0 160 80" aria-hidden="true"><path class="fort-wall" d="M6 78V32h24v-10h-6V8h12v14h-6v10h20v-8h-6V12h12v12h-6v8h20V20h-6V6h12v14h-6v12h20v-8h-6V12h12v12h-6v8h20V22h-6V8h12v14h-6v10h24v46Z"/><path class="fort-gate" d="M66 78V54a14 14 0 0 1 28 0v24Z"/><path class="fort-flag" d="M80 8V-6l16 6-16 6"/></svg>';
+const PERCENT = 100;
+const FORTRESS_HIT_PROGRESS = 0.95;
+const MENU_FLIP_Y = 38;
+const MENU_FLIP_X = 62;
+const ESCAPE_KEY = 'Escape';
+const TREES: readonly Point[] = [
+    { x: 6, y: 26 },
+    { x: 94, y: 32 },
+    { x: 50, y: 5 },
+    { x: 92, y: 6 },
+    { x: 12, y: 55 },
+    { x: 92, y: 57 },
+    { x: 27, y: 40 },
+];
+const FORTRESS_POSITION: Point = { x: 93, y: 46 };
+const ROAD_POINTS = PATH.map((point) => `${point.x},${point.y}`).join(' ');
 
 export interface TowerGameDeps {
     client: RoomClient;
@@ -50,12 +59,9 @@ export interface TowerGameDeps {
     gameSwitch: GameSwitch;
 }
 
-interface Pad {
+interface PadNode {
     button: HTMLButtonElement;
-    lane: number;
-    slot: number;
-    x: number;
-    y: number;
+    index: number;
 }
 
 // setupTowerGame runs the number defense: enemies walk towards a fortress,
@@ -76,9 +82,12 @@ export function setupTowerGame(deps: TowerGameDeps): void {
     let lastCoins = -1;
     let lastTowers = 0;
     let previousEnemies = new Map<number, EnemyView>();
+    let openPad: number | null = null;
+    let menuKey = '';
     const enemyNodes = new Map<number, HTMLElement>();
-    const pads = new Map<string, Pad>();
+    const pads: PadNode[] = [];
     let fortress: HTMLElement | null = null;
+    let menu: HTMLElement | null = null;
 
     const liveMode = (): Mode | null => {
         const current = client.state();
@@ -180,18 +189,11 @@ export function setupTowerGame(deps: TowerGameDeps): void {
         else client.sendJson({ type: 'tower-answer', text });
     };
 
-    const build = (lane: number, slot: number): void => {
+    const build = (pad: number, kind: TowerKind): void => {
         if (state === null || state.phase !== 'playing' || !plays()) return;
-        const standing = state.towers.find((tower) => tower.lane === lane && tower.slot === slot);
-        const cost = standing ? UPGRADE_COST : TOWER_COST;
-        if (state.coins < cost && !(standing && standing.level >= MAX_TOWER_LEVEL)) {
-            feedback = i18n.t('tower.poor');
-            feedbackKind = 'wrong';
-            render();
-            return;
-        }
-        if (mode() === 'solo' || mode() === 'host') host?.build(lane, slot);
-        else client.sendJson({ type: 'tower-build', lane, slot });
+        openPad = null;
+        if (mode() === 'solo' || mode() === 'host') host?.build(pad, kind);
+        else client.sendJson({ type: 'tower-build', pad, kind });
     };
 
     const render = (): void => {
@@ -230,42 +232,47 @@ export function setupTowerGame(deps: TowerGameDeps): void {
         return i18n.t(current === 'solo' ? 'tower.status-solo' : 'tower.status-lobby-player');
     };
 
-    const laneX = (lane: number, lanes: number): number => ((lane + 0.5) / lanes) * PERCENT;
-
-    const ensureScene = (lanes: number): void => {
-        if (view.lanes.dataset.lanes === String(lanes)) return;
-        view.lanes.dataset.lanes = String(lanes);
-        view.lanes.replaceChildren();
-        pads.clear();
-        enemyNodes.clear();
-        previousEnemies = new Map();
-        for (let lane = 0; lane < lanes; lane++) {
-            const path = document.createElement('div');
-            path.className = 'td-path';
-            path.style.setProperty('--x', String(laneX(lane, lanes)));
-            path.style.setProperty('--w', String(PERCENT / lanes - 4));
-            view.lanes.append(path);
-            for (let slot = 0; slot < SLOTS_PER_LANE; slot++) view.lanes.append(createPad(lane, slot, lanes));
-        }
-        fortress = document.createElement('div');
-        fortress.className = 'td-sprite td-fortress';
-        fortress.style.setProperty('--x', String(PERCENT / 2));
-        fortress.style.setProperty('--y', String(PERCENT));
-        fortress.innerHTML = FORTRESS_ART;
-        view.lanes.append(fortress);
+    const place = (node: HTMLElement, point: Point): void => {
+        node.style.setProperty('--x', String((point.x / MAP_WIDTH) * PERCENT));
+        node.style.setProperty('--y', String((point.y / MAP_HEIGHT) * PERCENT));
     };
 
-    const createPad = (lane: number, slot: number, lanes: number): HTMLButtonElement => {
-        const side = slot % 2 === 0 ? -1 : 1;
-        const x = laneX(lane, lanes) + side * (PERCENT / lanes) * PAD_OFFSET_SHARE;
-        const y = SLOT_PROGRESS[slot] * PERCENT;
+    const sprite = (className: string, point: Point, art: string): HTMLElement => {
+        const node = document.createElement('div');
+        node.className = `td-sprite ${className}`;
+        node.innerHTML = art;
+        place(node, point);
+        return node;
+    };
+
+    const ensureScene = (): void => {
+        if (view.lanes.dataset.ready === 'yes') return;
+        view.lanes.dataset.ready = 'yes';
+        view.lanes.replaceChildren();
+        pads.length = 0;
+        enemyNodes.clear();
+        previousEnemies = new Map();
+        view.lanes.insertAdjacentHTML(
+            'beforeend',
+            `<svg class="td-road" viewBox="0 0 ${MAP_WIDTH} ${MAP_HEIGHT}" preserveAspectRatio="none" aria-hidden="true"><polyline class="td-road-edge" points="${ROAD_POINTS}"/><polyline class="td-road-fill" points="${ROAD_POINTS}"/></svg>`,
+        );
+        TREES.forEach((point) => view.lanes.append(sprite('td-tree', point, treeSprite())));
+        fortress = sprite('td-fortress', FORTRESS_POSITION, fortressSprite());
+        view.lanes.append(fortress);
+        PADS.forEach((point, index) => view.lanes.append(createPad(index, point)));
+    };
+
+    const createPad = (index: number, point: Point): HTMLButtonElement => {
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'td-sprite td-pad is-empty';
-        button.style.setProperty('--x', String(x));
-        button.style.setProperty('--y', String(y));
-        button.addEventListener('click', () => build(lane, slot));
-        pads.set(`${lane}:${slot}`, { button, lane, slot, x, y });
+        button.setAttribute('aria-haspopup', 'true');
+        place(button, point);
+        button.addEventListener('click', () => {
+            openPad = openPad === index ? null : index;
+            if (state !== null) renderMenu(state);
+        });
+        pads.push({ button, index });
         return button;
     };
 
@@ -279,9 +286,10 @@ export function setupTowerGame(deps: TowerGameDeps): void {
         view.baseMeter.setAttribute('aria-label', i18n.t('tower.base'));
         view.baseMeter.setAttribute('aria-valuemax', String(message.maxBaseHp));
         view.baseMeter.setAttribute('aria-valuenow', String(message.baseHp));
-        ensureScene(message.lanes);
+        ensureScene();
         renderTowers(message);
         renderEnemies(message);
+        renderMenu(message);
         playShots(message);
     };
 
@@ -292,27 +300,76 @@ export function setupTowerGame(deps: TowerGameDeps): void {
     };
 
     const renderTowers = (message: StateMessage): void => {
-        for (const pad of pads.values()) {
-            const tower = message.towers.find((entry) => entry.lane === pad.lane && entry.slot === pad.slot);
-            updatePad(pad, tower, message.coins);
+        for (const pad of pads) {
+            const tower = message.towers.find((entry) => entry.pad === pad.index);
+            updatePad(pad, tower);
         }
         if (message.towers.length > lastTowers && fullMotion()) shakeStage();
         lastTowers = message.towers.length;
     };
 
-    const updatePad = (pad: Pad, tower: TowerView | undefined, coins: number): void => {
-        const side = i18n.t(pad.slot % 2 === 0 ? 'tower.side-left' : 'tower.side-right');
-        const params = { lane: pad.lane + 1, side, cost: tower ? UPGRADE_COST : TOWER_COST };
-        const maxed = tower !== undefined && tower.level >= MAX_TOWER_LEVEL;
-        const key = tower === undefined ? 'tower.pad-free' : maxed ? 'tower.pad-max' : 'tower.pad-upgrade';
-        pad.button.setAttribute('aria-label', i18n.t(key, params));
-        pad.button.title = i18n.t(key, params);
+    const updatePad = (pad: PadNode, tower: TowerView | undefined): void => {
+        const label = tower === undefined ? i18n.t('tower.pad-free') : i18n.t('tower.pad-built', { kind: i18n.t(`tower.kind-${tower.kind}`), level: tower.level });
+        pad.button.setAttribute('aria-label', label);
+        pad.button.title = label;
         pad.button.classList.toggle('is-empty', tower === undefined);
+        pad.button.classList.toggle('is-open', openPad === pad.index);
         pad.button.classList.toggle('is-level-2', tower?.level === MAX_TOWER_LEVEL);
-        pad.button.classList.toggle('is-poor', !maxed && coins < params.cost);
-        const hasArt = pad.button.querySelector('.tower-art') !== null;
-        if (tower !== undefined && !hasArt) pad.button.innerHTML = TOWER_ART;
-        if (tower === undefined && hasArt) pad.button.replaceChildren();
+        const shown = pad.button.dataset.kind ?? '';
+        const wanted = tower?.kind ?? '';
+        if (shown === wanted) return;
+        pad.button.dataset.kind = wanted;
+        pad.button.innerHTML = tower === undefined ? '' : towerSprite(tower.kind);
+    };
+
+    // renderMenu shows the build menu of the open pad. It is only rebuilt when
+    // its content changes, because the state arrives ten times a second.
+    const renderMenu = (message: StateMessage): void => {
+        const standing = openPad === null ? undefined : message.towers.find((entry) => entry.pad === openPad);
+        const affordable = towerKinds.map((kind) => message.coins >= (standing ? towerSpecs[standing.kind].upgradeCost : towerSpecs[kind].cost)).join('');
+        const key = `${openPad}|${standing?.kind ?? ''}|${standing?.level ?? 0}|${affordable}`;
+        if (key === menuKey) return;
+        menuKey = key;
+        menu?.remove();
+        menu = null;
+        if (openPad === null || !plays() || message.phase !== 'playing') return;
+        const point = PADS[openPad];
+        menu = document.createElement('div');
+        menu.className = 'td-menu';
+        menu.setAttribute('role', 'group');
+        menu.setAttribute('aria-label', i18n.t('tower.menu'));
+        menu.classList.toggle('is-above', point.y > MENU_FLIP_Y);
+        menu.classList.toggle('is-left', point.x > MENU_FLIP_X);
+        place(menu, point);
+        if (standing === undefined) towerKinds.forEach((kind) => menu?.append(menuButton(kind, openPad as number, message.coins)));
+        else menu.append(upgradeButton(standing, message.coins));
+        view.lanes.append(menu);
+    };
+
+    const menuButton = (kind: TowerKind, pad: number, coins: number): HTMLButtonElement => {
+        const spec = towerSpecs[kind];
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'td-menu-item';
+        button.disabled = coins < spec.cost;
+        button.innerHTML = `${towerSprite(kind)}<span><strong>${i18n.t(`tower.kind-${kind}`)}</strong><small>${i18n.t(`tower.kind-${kind}-info`)}</small></span><b>${spec.cost}</b>`;
+        button.setAttribute('aria-label', i18n.t('tower.build-option', { kind: i18n.t(`tower.kind-${kind}`), cost: spec.cost }));
+        button.addEventListener('click', () => build(pad, kind));
+        return button;
+    };
+
+    const upgradeButton = (tower: TowerView, coins: number): HTMLButtonElement => {
+        const spec = towerSpecs[tower.kind];
+        const maxed = tower.level >= MAX_TOWER_LEVEL;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'td-menu-item';
+        button.disabled = maxed || coins < spec.upgradeCost;
+        const text = maxed ? i18n.t('tower.maxed') : i18n.t('tower.upgrade');
+        button.innerHTML = `${towerSprite(tower.kind)}<span><strong>${i18n.t(`tower.kind-${tower.kind}`)}</strong><small>${text}</small></span>${maxed ? '' : `<b>${spec.upgradeCost}</b>`}`;
+        button.setAttribute('aria-label', maxed ? i18n.t('tower.maxed') : i18n.t('tower.upgrade-option', { kind: i18n.t(`tower.kind-${tower.kind}`), cost: spec.upgradeCost }));
+        button.addEventListener('click', () => build(tower.pad, tower.kind));
+        return button;
     };
 
     const renderEnemies = (message: StateMessage): void => {
@@ -327,17 +384,14 @@ export function setupTowerGame(deps: TowerGameDeps): void {
         for (const enemy of message.enemies) {
             let node = enemyNodes.get(enemy.id);
             if (node === undefined) {
-                node = document.createElement('div');
-                node.className = 'td-sprite td-enemy';
-                node.dataset.lane = String(enemy.lane);
-                node.insertAdjacentHTML('afterbegin', ENEMY_ART);
+                node = sprite(`td-enemy is-${enemy.kind}`, pointAt(enemy.progress), enemySprite(enemy.kind));
                 node.insertAdjacentHTML('beforeend', '<span class="td-hp"><i></i></span>');
-                node.style.setProperty('--x', String(laneX(enemy.lane, message.lanes)));
                 view.lanes.append(node);
                 enemyNodes.set(enemy.id, node);
             }
-            node.style.setProperty('--y', String(enemy.progress * PERCENT));
+            place(node, pointAt(enemy.progress));
             node.style.setProperty('--hp', String(enemy.hp / enemy.maxHp));
+            node.classList.toggle('is-slowed', enemy.slowed);
         }
         previousEnemies = new Map(message.enemies.map((enemy) => [enemy.id, enemy]));
     };
@@ -350,17 +404,13 @@ export function setupTowerGame(deps: TowerGameDeps): void {
             if (fullMotion()) shakeStage();
             return;
         }
-        if (!fullMotion()) return;
-        spawnEffect('td-boom', laneXOf(enemy.lane), enemy.progress * PERCENT);
+        if (fullMotion()) spawnEffect('td-boom', pointAt(enemy.progress));
     };
 
-    const laneXOf = (lane: number): number => laneX(lane, state?.lanes ?? LANES);
-
-    const spawnEffect = (className: string, x: number, y: number): HTMLElement => {
+    const spawnEffect = (className: string, point: Point): HTMLElement => {
         const node = document.createElement('div');
         node.className = `td-sprite ${className}`;
-        node.style.setProperty('--x', String(x));
-        node.style.setProperty('--y', String(y));
+        place(node, point);
         view.lanes.append(node);
         window.setTimeout(() => node.remove(), EFFECT_MS);
         return node;
@@ -369,19 +419,19 @@ export function setupTowerGame(deps: TowerGameDeps): void {
     const playShots = (message: StateMessage): void => {
         if (!fullMotion()) return;
         for (const shot of message.shots) {
-            const pad = pads.get(`${shot.lane}:${shot.slot}`);
-            if (pad === undefined) continue;
             const target = message.enemies.find((enemy) => enemy.id === shot.enemy) ?? previousEnemies.get(shot.enemy);
-            const endX = laneX(shot.lane, message.lanes);
-            const endY = (target?.progress ?? SLOT_PROGRESS[shot.slot]) * PERCENT;
-            const bolt = spawnEffect('td-bolt', pad.x, pad.y);
+            if (target === undefined) continue;
+            const from = PADS[shot.pad];
+            const to = pointAt(target.progress);
+            const bolt = spawnEffect(`td-bolt is-${shot.kind}`, from);
             bolt.animate(
                 [
-                    { left: `${pad.x}%`, top: `${pad.y}%` },
-                    { left: `${endX}%`, top: `${endY}%` },
+                    { left: `${(from.x / MAP_WIDTH) * PERCENT}%`, top: `${(from.y / MAP_HEIGHT) * PERCENT}%` },
+                    { left: `${(to.x / MAP_WIDTH) * PERCENT}%`, top: `${(to.y / MAP_HEIGHT) * PERCENT}%` },
                 ],
                 { duration: SHOT_MS, easing: 'ease-in' },
             );
+            if (shot.kind === 'cannon') window.setTimeout(() => spawnEffect('td-boom', to), SHOT_MS);
         }
     };
 
@@ -412,17 +462,19 @@ export function setupTowerGame(deps: TowerGameDeps): void {
     const setupFromForm = (): TowerSetup => ({
         selection: presetForGrade(Number(view.grade.value)),
         waves: Number(view.waves.value),
-        lanes: LANES,
         baseHp: BASE_HP,
         pace: Number(view.pace.value),
     });
 
     const resetField = (): void => {
         view.lanes.replaceChildren();
-        delete view.lanes.dataset.lanes;
-        pads.clear();
+        delete view.lanes.dataset.ready;
+        pads.length = 0;
         enemyNodes.clear();
         previousEnemies = new Map();
+        openPad = null;
+        menu = null;
+        menuKey = '';
         lastCoins = -1;
         lastTowers = 0;
         taskText = '';
@@ -464,7 +516,7 @@ export function setupTowerGame(deps: TowerGameDeps): void {
             if (typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'hello') host?.hello(from);
             const message = parseTowerPlayerMessage(value);
             if (message?.type === 'tower-answer') host?.answer(from, message.text);
-            else if (message?.type === 'tower-build') host?.build(message.lane, message.slot);
+            else if (message?.type === 'tower-build') host?.build(message.pad, message.kind);
             return;
         }
         const message = parseTowerHostMessage(value);
@@ -516,5 +568,17 @@ export function setupTowerGame(deps: TowerGameDeps): void {
     view.form.addEventListener('submit', (event) => {
         event.preventDefault();
         submit();
+        view.answer.focus();
+    });
+    view.lanes.addEventListener('click', (event) => {
+        const target = event.target as HTMLElement;
+        if (openPad === null || target.closest('.td-pad, .td-menu') !== null) return;
+        openPad = null;
+        if (state !== null) renderMenu(state);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key !== ESCAPE_KEY || openPad === null) return;
+        openPad = null;
+        if (state !== null) renderMenu(state);
     });
 }
