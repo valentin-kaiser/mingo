@@ -532,6 +532,57 @@ dialog {
     margin-top: var(--app-space-4);
 }
 
+.group {
+    display: grid;
+    gap: var(--app-space-3);
+    margin: 0;
+    padding: var(--app-space-3) var(--app-space-4) var(--app-space-4);
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-md);
+}
+
+.group legend {
+    padding: 0 var(--app-space-2);
+    font-weight: var(--app-weight-bold);
+}
+
+.field {
+    min-width: 9rem;
+}
+
+.group input[type="range"] {
+    width: var(--app-size-range);
+}
+
+.notice {
+    padding: var(--app-space-3) var(--app-space-4);
+    border: 1px solid var(--app-color-outline);
+    border-left: 6px solid var(--app-color-accent-2);
+    border-radius: var(--app-radius-md);
+}
+
+.preset-list {
+    display: grid;
+    gap: var(--app-space-3);
+    margin: var(--app-space-4) 0;
+}
+
+.preset {
+    display: grid;
+    gap: var(--app-space-1);
+    text-align: left;
+    font-weight: normal;
+}
+
+.preset[aria-pressed="true"] {
+    border-color: var(--app-color-accent);
+    border-width: 3px;
+}
+
+.preset[aria-pressed="true"] strong::before {
+    content: "✓ ";
+}
+
 .rounds-list {
     margin-top: var(--app-space-2);
     max-height: var(--app-size-rounds-list);

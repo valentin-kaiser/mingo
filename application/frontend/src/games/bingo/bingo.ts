@@ -1,7 +1,7 @@
 import type { I18n } from "../../core/i18n";
 import { randomSeed, createRng, type Rng } from "../../core/rng";
 import { createDefaultSettings, type Settings } from "../../core/settings";
-import { createStorage } from "../../core/storage";
+import type { Storage } from "../../core/storage";
 import type { Exercise } from "../../problems/exercise";
 import { elements, showExercise, showPlaceholder } from "../../ui/dom";
 import { readSettingsForm, writeSettingsForm } from "../../ui/settings-form";
@@ -9,11 +9,16 @@ import { Round } from "./round";
 import { generateSheet, type GridSize } from "./sheet";
 
 var instance: Mingo | null = null;
-const storage = createStorage(localStorage);
 
 // Boot returns the Mingo singleton instance.
-export function Boot(i18n: I18n): Mingo {
-    return instance ?? (instance = new Mingo(i18n));
+export interface BingoDeps {
+    i18n: I18n;
+    storage: Storage;
+    celebration: { play(): void };
+}
+
+export function Boot(deps: BingoDeps): Mingo {
+    return instance ?? (instance = new Mingo(deps));
 }
 
 class Mingo {
@@ -23,9 +28,13 @@ class Mingo {
     rng: Rng = createRng(randomSeed());
 
     i18n: I18n;
+    storage: Storage;
+    celebration: { play(): void };
 
-    constructor(i18n: I18n) {
-        this.i18n = i18n;
+    constructor(deps: BingoDeps) {
+        this.i18n = deps.i18n;
+        this.storage = deps.storage;
+        this.celebration = deps.celebration;
         this.setup();
     }
 
@@ -61,7 +70,7 @@ class Mingo {
         elements.settings.save.addEventListener('click', () => {
             if (!confirm(this.i18n.t('settings.confirm-save'))) return;
             this.settings = readSettingsForm();
-            storage.saveSettings(this.settings);
+            this.storage.saveSettings(this.settings);
             this.current = Round.create(this.settings, this.rng);
             this.updateBingoButton();
             this.updateProgress();
@@ -86,17 +95,17 @@ class Mingo {
 
     // Load state from localStorage.
     load() {
-        this.settings = storage.loadSettings();
-        this.current = storage.loadCurrentRound() ?? Round.create(this.settings, this.rng);
-        this.rounds = storage.loadRounds();
+        this.settings = this.storage.loadSettings();
+        this.current = this.storage.loadCurrentRound() ?? Round.create(this.settings, this.rng);
+        this.rounds = this.storage.loadRounds();
         writeSettingsForm(this.settings);
     }
 
     // Save state to localStorage.
     save() {
-        storage.saveCurrentRound(this.current);
-        storage.saveRounds(this.rounds);
-        storage.saveSettings(this.settings);
+        this.storage.saveCurrentRound(this.current);
+        this.storage.saveRounds(this.rounds);
+        this.storage.saveSettings(this.settings);
     }
 
     // Show the latest exercise of the current round.
@@ -160,7 +169,7 @@ class Mingo {
         elements.next.hidden = true;
         elements.new.hidden = false;
         elements.continue.hidden = false;
-        this.celebrate();
+        this.celebration.play();
         this.save();
     }
 
@@ -209,31 +218,6 @@ class Mingo {
         this.save();
     }
 
-    // Show a balloon celebration animation.
-    celebrate(count: number = 32): void {
-        elements.celebration.innerHTML = '';
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const W = window.innerWidth;
-        for (let i = 0; i < count; i++) {
-            const b = document.createElement('span');
-            b.className = 'balloon';
-            b.textContent = '🎈';
-            const startX = Math.random() * W;
-            const drift = (Math.random() * 2 - 1) * (W * 0.35);
-            const dur = (1 + Math.random() * 3).toFixed(2) + 's';
-            const delay = (Math.random() * 0.8).toFixed(2) + 's';
-            (b.style as CSSStyleDeclaration).left = startX + 'px';
-            b.style.setProperty('--rise-duration', dur);
-            b.style.setProperty('--rise-x', drift + 'px');
-            (b.style as CSSStyleDeclaration).animationDelay = delay;
-            elements.celebration.appendChild(b);
-        }
-        elements.board.classList.add('winner-glow');
-        setTimeout(() => elements.board.classList.remove('winner-glow'), 1300);
-        setTimeout(() => elements.celebration.innerHTML = '', 9000);
-        if (navigator.vibrate) navigator.vibrate([30, 40, 30]);
-    }
-
     // Reset the entire application state, clearing localStorage and reloading the page.
     reset() {
         if (!confirm(this.i18n.t('confirm.reset'))) return;
@@ -242,9 +226,9 @@ class Mingo {
         this.rounds = [];
         writeSettingsForm(this.settings);
         this.list();
-        storage.saveCurrentRound(this.current);
-        storage.saveRounds(this.rounds);
-        storage.saveSettings(this.settings);
+        this.storage.saveCurrentRound(this.current);
+        this.storage.saveRounds(this.rounds);
+        this.storage.saveSettings(this.settings);
         location.reload();
     }
 

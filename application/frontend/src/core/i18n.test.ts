@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import de from '../locales/de.json';
 import en from '../locales/en.json';
-import bingoSource from '../games/bingo/bingo.ts?raw';
 import pageSource from '../../index.html?raw';
 import { createI18n, defaultLocale, detectLocale } from './i18n';
 
+const sources = import.meta.glob<string>('../**/*.ts', { query: '?raw', import: 'default', eager: true });
 const placeholderPattern = /\{(\w+)\}/g;
 
 function placeholders(text: string): string[] {
@@ -31,7 +31,9 @@ describe('locale files', () => {
     it('contain every key the page and the game use', () => {
         const used = [
             ...pageSource.matchAll(/data-i18n(?:-[a-z-]+)?="([^"]+)"/g),
-            ...bingoSource.matchAll(/\bt\('([^']+)'/g),
+            ...Object.entries(sources)
+                .filter(([path]) => !path.endsWith('.test.ts'))
+                .flatMap(([, code]) => [...code.matchAll(/\bt\('([^']+)'/g)]),
         ].map((match) => match[1]);
         expect(used.length).toBeGreaterThan(0);
         for (const key of used) {

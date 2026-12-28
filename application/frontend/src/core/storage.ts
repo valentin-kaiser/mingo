@@ -1,14 +1,22 @@
 import { Round } from '../games/bingo/round';
+import { normalizeEffects, type EffectsConfig } from '../a11y/effects';
+import type { Locale } from './i18n';
 import { normalizeSettings, type Settings } from './settings';
 
 const STORAGE_CURRENT_ROUND_KEY = 'mingo_current_round';
 const STORAGE_SETTINGS_KEY = 'mingo_settings';
 const STORAGE_ROUNDS_KEY = 'mingo_rounds';
+const STORAGE_EFFECTS_KEY = 'mingo_effects';
+const STORAGE_FIRST_RUN_KEY = 'mingo_first_run';
+const STORAGE_LOCALE_KEY = 'mingo_locale';
 const CORRUPT_SUFFIX = '.corrupt';
 
 // Version 1 wraps the data in an envelope. Data written before the envelope
 // existed is the bare value and counts as version 0.
 export const STORAGE_VERSION = 1;
+
+export type LocalePreference = Locale | 'auto';
+const localePreferences: readonly LocalePreference[] = ['auto', 'de', 'en'];
 
 export interface KeyValueStore {
     getItem(key: string): string | null;
@@ -41,6 +49,27 @@ export function createStorage(store: KeyValueStore) {
         },
         saveCurrentRound(round: Round | null): void {
             write(STORAGE_CURRENT_ROUND_KEY, round ? round.toData() : null);
+        },
+        // loadEffects returns the stored effects, or the fallback for missing or invalid values.
+        loadEffects(fallback: EffectsConfig): EffectsConfig {
+            return normalizeEffects(read(STORAGE_EFFECTS_KEY), fallback);
+        },
+        saveEffects(config: EffectsConfig): void {
+            write(STORAGE_EFFECTS_KEY, config);
+        },
+        // The welcome dialog is shown until the player has seen it once.
+        loadFirstRunDone(): boolean {
+            return read(STORAGE_FIRST_RUN_KEY) === true;
+        },
+        saveFirstRunDone(): void {
+            write(STORAGE_FIRST_RUN_KEY, true);
+        },
+        loadLocalePreference(): LocalePreference {
+            const value = read(STORAGE_LOCALE_KEY);
+            return localePreferences.find((preference) => preference === value) ?? 'auto';
+        },
+        saveLocalePreference(preference: LocalePreference): void {
+            write(STORAGE_LOCALE_KEY, preference);
         },
         loadRounds(): Round[] {
             const data = read(STORAGE_ROUNDS_KEY);
