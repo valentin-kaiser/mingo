@@ -1,10 +1,10 @@
 import type { RoomClient } from '../net/room-client';
-import { Role } from '../gen/mingo/api/v1/rooms';
+import { Role, RoomMode } from '../gen/mingo/api/v1/rooms';
 import { elements } from './dom';
 
-export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape';
+export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower' | 'escape' | 'pairs';
 
-const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape'];
+const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower', 'escape', 'pairs'];
 const DEFAULT_GAME: LiveGame = 'bingo';
 
 export interface GameSwitch {
@@ -81,9 +81,28 @@ export function isLiveGame(value: string): value is LiveGame {
     return liveGames.includes(value);
 }
 
-// syncStage shows the board while no game screen is open.
+// hostPlays tells whether the host of the room also plays: in a group room the
+// host is a player, in a room led by a teacher they only run the game.
+export function hostPlays(client: RoomClient): boolean {
+    const state = client.state();
+    const connected = state.status === 'connected' || state.status === 'reconnecting';
+    return connected && state.role === Role.ROLE_HOST && state.mode === RoomMode.ROOM_MODE_GROUP;
+}
+
+let boardOpen = false;
+
+// showBoard opens or closes the board of the teacher, the bingo caller screen.
+export function showBoard(open: boolean): void {
+    boardOpen = open;
+    syncStage();
+}
+
+// syncStage shows the menu while nothing else is open, and the board when the teacher asked for it.
 export function syncStage(): void {
-    elements.stage.hidden = gameRoots().some((root) => !root.hidden);
+    const gameOpen = gameRoots().some((root) => !root.hidden);
+    elements.stage.hidden = gameOpen || !boardOpen;
+    elements.hub.root.hidden = gameOpen || boardOpen;
+    elements.footer.hidden = elements.stage.hidden;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

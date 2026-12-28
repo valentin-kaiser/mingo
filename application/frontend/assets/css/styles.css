@@ -1344,7 +1344,7 @@ dialog {
 
 .tower-field {
     position: relative;
-    height: min(26rem, 55vh);
+    height: min(32rem, 62vh);
     border: 1px solid var(--app-color-outline);
     border-radius: var(--app-radius-md);
     background: var(--app-color-bg);

@@ -1,12 +1,19 @@
 import type { I18n } from '../core/i18n';
 import { createRng, randomSeed } from '../core/rng';
 import { createPairProblems, PairBoard } from '../games/pairs/board';
+import { parseRaceHostMessage, parseRacePlayerMessage, type RaceState } from '../games/pairs/protocol';
+import { PairsRace } from '../games/pairs/race';
+import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { formatAnswer } from '../problems/problem';
 import { MAX_GRADE, MIN_GRADE, presetForGrade } from '../problems/skills';
 import { elements } from './dom';
-import { otherGameOpen, syncStage } from './game-switch';
+import { hostPlays, isLiveGame, otherGameOpen, syncStage, type GameSwitch } from './game-switch';
+import { participantName } from './participant-name';
 
+type Mode = 'solo' | 'host' | 'player' | 'board';
+
+const SOLO_ID = 'me';
 const DEFAULT_GRADE = 3;
 const SMALL_BOARD_MAX_GRADE = 3;
 const MEDIUM_BOARD_MAX_GRADE = 6;
@@ -18,6 +25,7 @@ export interface PairsGameDeps {
     client: RoomClient;
     i18n: I18n;
     celebration: { play(): void };
+    gameSwitch: GameSwitch;
 }
 
 function pairCount(grade: number): number {
@@ -25,15 +33,42 @@ function pairCount(grade: number): number {
     return grade <= MEDIUM_BOARD_MAX_GRADE ? MEDIUM_PAIRS : LARGE_PAIRS;
 }
 
-// setupPairsGame runs the number puzzle on one device: connect every task
-// with its result. There is no clock; fewer moves just mean a better round.
+// setupPairsGame runs the number puzzle: connect every task with its result.
+// Alone there is no clock; in a room everybody gets the same board from a
+// shared seed and the fewest moves win.
 export function setupPairsGame(deps: PairsGameDeps): void {
-    const { client, i18n, celebration } = deps;
+    const { client, i18n, celebration, gameSwitch } = deps;
     const view = elements.pairs;
 
-    let active = false;
+    let soloActive = false;
     let board: PairBoard | null = null;
     let buttons: HTMLButtonElement[] = [];
+    let race: PairsRace | null = null;
+    let raceState: RaceState | null = null;
+    let boardSeed = -1;
+
+    const liveMode = (): Mode | null => {
+        const current = client.state();
+        if (current.status !== 'connected' && current.status !== 'reconnecting') return null;
+        if (current.role === Role.ROLE_HOST) return 'host';
+        return current.role === Role.ROLE_PLAYER ? 'player' : 'board';
+    };
+    const mode = (): Mode | null => (soloActive ? 'solo' : liveMode());
+    const isVisible = (): boolean => soloActive || (liveMode() !== null && gameSwitch.current() === 'pairs');
+    const isLeader = (): boolean => mode() === 'solo' || mode() === 'host';
+    const plays = (): boolean => mode() === 'solo' || mode() === 'player' || hostPlays(client);
+    const ownId = (): string => (mode() === 'solo' ? SOLO_ID : client.state().participantId);
+
+    const applyVisibility = (): void => {
+        view.root.hidden = !isVisible();
+        syncStage();
+        render();
+    };
+
+    const nameOf = (id: string): string => {
+        const known = client.state().roster.find((entry) => entry.id === id);
+        return known ? participantName(known, i18n) : i18n.t('rhythm.unknown-player');
+    };
 
     const tileText = (index: number): string => {
         const tile = board?.tiles[index];
@@ -43,47 +78,10 @@ export function setupPairsGame(deps: PairsGameDeps): void {
         return i18n.t(problem.prompt.key, problem.prompt.params);
     };
 
-    const render = (): void => {
-        view.root.hidden = !active;
-        syncStage();
-        if (!active) return;
-        const playing = board !== null;
-        view.setup.hidden = playing && !board?.isWon();
-        view.play.hidden = !playing;
-        view.status.textContent = i18n.t(playing ? 'pairs.status-playing' : 'pairs.status-idle');
-        if (board === null) return;
-        const found = board.problems.filter((_, pair) => board?.tiles.some((tile, index) => tile.pair === pair && board?.isMatched(index))).length;
-        view.moves.textContent = i18n.t('pairs.moves', { moves: board.getMoves(), found, total: board.problems.length });
-        buttons.forEach((button, index) => {
-            button.disabled = board?.isMatched(index) === true;
-            button.classList.toggle('is-matched', board?.isMatched(index) === true);
-            button.classList.toggle('is-selected', board?.getSelected() === index);
-            button.setAttribute('aria-pressed', String(board?.getSelected() === index));
-        });
-        view.result.hidden = !board.isWon();
-        view.result.textContent = board.isWon() ? i18n.t('pairs.won', { moves: board.getMoves(), best: board.problems.length }) : '';
-    };
-
-    const pick = (index: number): void => {
-        if (board === null) return;
-        const first = board.getSelected();
-        const result = board.select(index);
-        view.explanation.hidden = result !== 'match';
-        view.feedback.dataset.kind = result === 'match' ? 'hit' : result === 'mismatch' ? 'wrong' : '';
-        view.feedback.textContent = result === 'match' ? i18n.t('pairs.match') : result === 'mismatch' ? i18n.t('pairs.mismatch') : '';
-        if (result === 'match') {
-            const problem = board.problems[board.tiles[index].pair];
-            view.explanation.textContent = i18n.t(problem.explanation.key, problem.explanation.params);
-        }
-        if (result === 'match' && board.isWon()) celebration.play();
-        if (first === -1 && result === 'selected') view.feedback.textContent = '';
-        render();
-    };
-
-    const startRound = (): void => {
-        const grade = Number(view.grade.value);
-        const rng = createRng(randomSeed());
+    const buildBoard = (seed: number, grade: number): void => {
+        const rng = createRng(seed);
         board = new PairBoard(createPairProblems(presetForGrade(grade), pairCount(grade), rng), rng);
+        boardSeed = seed;
         view.feedback.textContent = '';
         view.explanation.hidden = true;
         buttons = board.tiles.map((tile, index) => {
@@ -96,8 +94,143 @@ export function setupPairsGame(deps: PairsGameDeps): void {
             return button;
         });
         view.grid.replaceChildren(...buttons);
+    };
+
+    const render = (): void => {
+        const current = mode();
+        if (current === null || !isVisible()) return;
+        const racing = raceState?.phase === 'playing';
+        view.roomOpen.hidden = current === 'solo';
+        view.kind.hidden = current !== 'host';
+        view.kind.value = gameSwitch.current();
+        view.leave.textContent = i18n.t(current === 'solo' ? 'game.leave' : 'game.leave-room');
+        view.setup.hidden = !(isLeader() && !racing && !(current === 'solo' && board !== null && !board.isWon()));
+        view.play.hidden = board === null || !plays();
+        view.status.textContent = statusText(current);
+        if (board !== null && plays()) renderBoard(board);
+        renderStandings();
+    };
+
+    const statusText = (current: Mode): string => {
+        if (client.state().status === 'reconnecting') return i18n.t('room.status-reconnecting');
+        if (board !== null && plays()) return i18n.t('pairs.status-playing');
+        if (current === 'host') return i18n.t('pairs.status-lobby-host', { count: client.state().roster.filter((entry) => entry.role === Role.ROLE_PLAYER).length });
+        if (current === 'solo') return i18n.t('pairs.status-idle');
+        return i18n.t(current === 'player' ? 'pairs.status-lobby-player' : 'pairs.status-watch');
+    };
+
+    const renderBoard = (active: PairBoard): void => {
+        view.moves.textContent = i18n.t('pairs.moves', { moves: active.getMoves(), found: active.getFound(), total: active.problems.length });
+        buttons.forEach((button, index) => {
+            button.disabled = active.isMatched(index);
+            button.classList.toggle('is-matched', active.isMatched(index));
+            button.classList.toggle('is-selected', active.getSelected() === index);
+            button.setAttribute('aria-pressed', String(active.getSelected() === index));
+        });
+        view.result.hidden = !active.isWon();
+        view.result.textContent = active.isWon() ? i18n.t('pairs.won', { moves: active.getMoves(), best: active.problems.length }) : '';
+    };
+
+    const renderStandings = (): void => {
+        const entries = raceState?.entries ?? [];
+        view.standingsWrap.hidden = entries.length === 0 || mode() === 'solo';
+        const items = entries.map((entry, index) => {
+            const item = document.createElement('li');
+            const own = entry.id === ownId() ? ` (${i18n.t('rhythm.you')})` : '';
+            const progress = entry.done ? i18n.t('pairs.standing-done', { moves: entry.moves }) : i18n.t('pairs.standing-progress', { found: entry.found, total: raceState?.total ?? 0 });
+            item.textContent = `${index + 1}. ${nameOf(entry.id)}${own} \u2013 ${progress}`;
+            return item;
+        });
+        view.standings.replaceChildren(...items);
+    };
+
+    const reportProgress = (active: PairBoard): void => {
+        if (mode() === 'host') race?.report(ownId(), active.getFound(), active.getMoves(), active.isWon());
+        else if (mode() === 'player') client.sendJson({ type: 'pairs-progress', found: active.getFound(), moves: active.getMoves(), done: active.isWon() });
+    };
+
+    const pick = (index: number): void => {
+        if (board === null) return;
+        const result = board.select(index);
+        view.explanation.hidden = result !== 'match';
+        view.feedback.dataset.kind = result === 'match' ? 'hit' : result === 'mismatch' ? 'wrong' : '';
+        view.feedback.textContent = result === 'match' ? i18n.t('pairs.match') : result === 'mismatch' ? i18n.t('pairs.mismatch') : '';
+        if (result === 'match') {
+            const problem = board.problems[board.tiles[index].pair];
+            view.explanation.textContent = i18n.t(problem.explanation.key, problem.explanation.params);
+            if (board.isWon()) celebration.play();
+        }
+        if (result === 'match' || result === 'mismatch') reportProgress(board);
         render();
     };
+
+    const sendFromHost = (to: string | null, message: RaceState): void => {
+        raceState = message;
+        client.sendJson(message, to ?? '');
+        render();
+    };
+
+    const startRound = (): void => {
+        const grade = Number(view.grade.value);
+        const seed = randomSeed();
+        if (mode() === 'solo') {
+            buildBoard(seed, grade);
+            render();
+            return;
+        }
+        if (race === null) return;
+        if (hostPlays(client)) {
+            race.join(ownId());
+            buildBoard(seed, grade);
+        }
+        race.start(seed, grade, pairCount(grade));
+    };
+
+    const receive = (state: RaceState): void => {
+        raceState = state;
+        if (state.phase === 'playing' && mode() === 'player' && state.seed !== boardSeed) buildBoard(state.seed, state.grade);
+        render();
+    };
+
+    const leaveSolo = (): void => {
+        soloActive = false;
+        board = null;
+        render();
+        applyVisibility();
+    };
+
+    client.onMessage((from, value) => {
+        if (liveMode() === 'host') {
+            if (typeof value === 'object' && value !== null && (value as { type?: unknown }).type === 'hello') {
+                race?.join(from);
+                race?.hello(from);
+            }
+            const message = parseRacePlayerMessage(value);
+            if (message !== null) race?.report(from, message.found, message.moves, message.done);
+            return;
+        }
+        const message = parseRaceHostMessage(value);
+        if (message !== null) receive(message);
+    });
+
+    client.subscribe(() => {
+        const current = client.state();
+        if (current.status === 'closed' || current.status === 'idle') {
+            race = null;
+            raceState = null;
+            if (!soloActive) board = null;
+        }
+        if (current.status === 'connected' && current.role === Role.ROLE_HOST) {
+            race ??= new PairsRace(sendFromHost);
+            for (const entry of current.roster) {
+                if (entry.role !== Role.ROLE_PLAYER) continue;
+                if (entry.isConnected) race.join(entry.id);
+                else race.leave(entry.id);
+            }
+        }
+        applyVisibility();
+    });
+    gameSwitch.subscribe(applyVisibility);
 
     for (let grade = MIN_GRADE; grade <= MAX_GRADE; grade++) {
         const option = document.createElement('option');
@@ -108,16 +241,15 @@ export function setupPairsGame(deps: PairsGameDeps): void {
     view.grade.value = String(DEFAULT_GRADE);
 
     view.open.addEventListener('click', () => {
-        const status = client.state().status;
-        if (active || status === 'connected' || status === 'reconnecting' || otherGameOpen(view.root)) return;
-        active = true;
+        if (soloActive || liveMode() !== null || otherGameOpen(view.root)) return;
+        soloActive = true;
         board = null;
-        render();
+        applyVisibility();
     });
-    view.leave.addEventListener('click', () => {
-        active = false;
-        board = null;
-        render();
+    view.leave.addEventListener('click', () => (mode() === 'solo' ? leaveSolo() : client.leave()));
+    view.roomOpen.addEventListener('click', () => elements.room.dialog.showModal());
+    view.kind.addEventListener('change', () => {
+        if (isLiveGame(view.kind.value)) gameSwitch.choose(view.kind.value);
     });
     view.start.addEventListener('click', startRound);
 }

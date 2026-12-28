@@ -1,0 +1,275 @@
+/* Start screen with game cards */
+.hub {
+    width: min(72rem, calc(100% - 2 * var(--app-gutter)));
+    margin: 0 auto;
+    padding-block: var(--app-space-4) var(--app-space-7);
+    display: grid;
+    align-content: start;
+    gap: var(--app-space-6);
+}
+
+.hub-hero h2 {
+    margin: 0;
+    font-size: clamp(1.75rem, 5vw, 3rem);
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+
+.hub-hero p {
+    margin: var(--app-space-2) 0 0;
+    color: var(--app-color-muted);
+}
+
+.hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+    gap: var(--app-space-5);
+}
+
+.game-card {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    border: 1px solid var(--app-fx-edge);
+    border-radius: var(--app-radius-lg);
+    background: var(--app-fx-panel);
+    overflow: hidden;
+    box-shadow: 0 8px 0 var(--app-fx-drop), 0 16px 32px var(--app-fx-drop);
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg));
+    transition: transform var(--app-duration-fast) ease, box-shadow var(--app-duration-normal) ease;
+}
+
+.game-card:hover {
+    box-shadow: 0 8px 0 var(--app-fx-drop), 0 0 28px color-mix(in srgb, var(--app-color-accent) 40%, transparent);
+}
+
+.card-art {
+    padding: var(--app-space-4) var(--app-space-4) 0;
+    background:
+        radial-gradient(ellipse at 50% 120%, color-mix(in srgb, var(--app-color-accent-3) 35%, transparent), transparent 70%),
+        linear-gradient(180deg, color-mix(in srgb, var(--app-color-accent-2) 14%, var(--app-color-bg)), var(--app-color-bg));
+}
+
+.card-art svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 10rem;
+    filter: drop-shadow(0 8px 10px var(--app-fx-drop));
+}
+
+.card-body {
+    padding: var(--app-space-4);
+}
+
+.card-body h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.card-body p {
+    margin: var(--app-space-2) 0 0;
+    color: var(--app-color-muted);
+}
+
+.card-modes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+    padding: 0 var(--app-space-4) var(--app-space-4);
+}
+
+.card-mode {
+    flex: 1 1 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--app-space-2);
+    min-height: var(--app-size-target);
+    padding: var(--app-space-2) var(--app-space-4);
+    border: 1px solid var(--app-fx-edge);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-surface);
+    color: var(--app-color-text);
+    font: inherit;
+    font-weight: var(--app-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    cursor: pointer;
+    box-shadow: 0 4px 0 var(--app-fx-drop);
+}
+
+.card-mode.is-live {
+    background: linear-gradient(135deg, var(--app-color-accent), var(--app-color-accent-dark));
+    color: var(--app-color-on-accent);
+    border-color: transparent;
+}
+
+.card-mode:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px 0 var(--app-fx-drop);
+}
+
+.card-tool {
+    position: absolute;
+    inset-block-start: var(--app-space-2);
+    inset-inline-end: var(--app-space-2);
+    background: var(--app-fx-panel);
+    display: grid;
+    place-items: center;
+    width: var(--app-size-target);
+    min-height: var(--app-size-target);
+    border: 1px solid var(--app-fx-edge);
+    border-radius: var(--app-radius-md);
+    color: var(--app-color-text);
+    cursor: pointer;
+}
+
+.card-tool ~ .card-tool {
+    inset-block-start: calc(var(--app-space-2) * 2 + var(--app-size-target));
+}
+
+:root[data-motion="full"] .game-card .card-art svg {
+    animation: card-float 5s ease-in-out infinite;
+}
+
+@keyframes card-float {
+    50% {
+        transform: translateY(-5px);
+    }
+}
+
+/* App bar instead of a web page header */
+header {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    padding-block: var(--app-space-3);
+    backdrop-filter: blur(8px);
+    background: color-mix(in srgb, var(--app-color-bg) 78%, transparent);
+    border-bottom: 1px solid var(--app-fx-edge);
+}
+
+header .subtitle {
+    display: none;
+}
+
+@media (max-width: 40rem) {
+    .toolbar .btn span {
+        display: none;
+    }
+}
+
+/* Graphic game elements */
+.tower-enemy {
+    display: grid;
+    justify-items: center;
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.enemy-art {
+    width: 3.25rem;
+    height: 3.25rem;
+    fill: var(--enemy-color, var(--app-color-accent-3));
+    stroke: var(--app-color-text);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    filter: drop-shadow(0 4px 6px var(--app-fx-drop));
+}
+
+.enemy-eye {
+    fill: var(--app-color-bg);
+    stroke: none;
+}
+
+.enemy-spike {
+    fill: none;
+}
+
+.enemy-term {
+    margin-top: calc(var(--app-space-1) * -1);
+    padding: var(--app-space-1) var(--app-space-3);
+    border-radius: var(--app-radius-pill);
+    background: var(--app-color-bg);
+    border: 2px solid var(--enemy-color, var(--app-color-accent-3));
+    font-size: 1.25rem;
+    font-weight: var(--app-weight-bold);
+}
+
+.tower-enemy[data-lane="0"] {
+    --enemy-color: var(--app-color-accent-3);
+}
+
+.tower-enemy[data-lane="1"] {
+    --enemy-color: var(--app-color-accent-2);
+}
+
+.tower-enemy[data-lane="2"] {
+    --enemy-color: var(--app-color-accent);
+}
+
+.escape-lock {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: var(--app-space-4);
+}
+
+.escape-lock > :not(.lock-art) {
+    grid-column: 2;
+}
+
+.lock-art {
+    grid-row: 1 / span 4;
+    width: 3.5rem;
+    height: 3.5rem;
+    stroke: var(--app-color-text);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 4px 6px var(--app-fx-drop));
+}
+
+.lock-shackle {
+    fill: none;
+    stroke-width: 4;
+    transition: transform var(--app-duration-normal) ease;
+    transform-origin: 33px 22px;
+}
+
+.lock-body {
+    fill: var(--app-color-accent-2);
+}
+
+.lock-hole {
+    fill: var(--app-color-bg);
+    stroke: none;
+}
+
+.escape-lock.is-open .lock-body {
+    fill: var(--app-color-accent);
+}
+
+.escape-lock.is-open .lock-shackle {
+    transform: rotate(-35deg) translateY(-4px);
+}
+
+.pairs-tile {
+    border-radius: var(--app-radius-lg);
+    border-width: 3px;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--app-color-accent-2) 40%, var(--app-color-surface)), var(--app-color-surface));
+}
+
+.pairs-tile.is-answer {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--app-color-accent-3) 40%, var(--app-color-surface)), var(--app-color-surface));
+}
+
+[hidden] {
+    display: none;
+}

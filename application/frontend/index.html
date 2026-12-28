@@ -12,6 +12,7 @@
 
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/css/arcade.css" />
+  <link rel="stylesheet" href="/assets/css/hub.css" />
 </head>
 
 <body>
@@ -57,22 +58,91 @@
       </div>
     </div>
     <div class="toolbar">
-      <button class="btn ghost" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg> <span data-i18n="toolbar.rounds">Runden</span></button>
-      <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg> <span data-i18n="toolbar.sheet">Zettel</span></button>
-      <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="toolbar.solo">Solo</span></button>
-      <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><svg class="icon" aria-hidden="true"><use href="#i-rhythm"/></svg> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
-      <button class="btn ghost" id="quizOpen" data-i18n-title="toolbar.quiz-title" title="Quiz-Arena spielen"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> <span data-i18n="toolbar.quiz">Quiz</span></button>
-      <button class="btn ghost" id="towerOpen" data-i18n-title="toolbar.tower-title" title="Zahlen-Verteidigung spielen"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> <span data-i18n="toolbar.tower">Verteidigung</span></button>
-      <button class="btn ghost" id="escapeOpen" data-i18n-title="toolbar.escape-title" title="Escape-Rätsel lösen"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg> <span data-i18n="toolbar.escape">Escape</span></button>
-      <button class="btn ghost" id="pairsOpen" data-i18n-title="toolbar.pairs-title" title="Zahlen-Puzzle spielen"><svg class="icon" aria-hidden="true"><use href="#i-puzzle"/></svg> <span data-i18n="toolbar.pairs">Puzzle</span></button>
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span data-i18n="toolbar.settings">Einstellungen</span></button>
-      <button class="btn danger" id="reset" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset-title" title="Alle gespeicherten Aufgaben löschen">Zurücksetzen</button>
     </div>
   </header>
 
-  <main class="stage" aria-live="polite">
+  <section class="hub" id="hub" aria-labelledby="hub-title">
+    <div class="hub-hero">
+      <h2 id="hub-title" data-i18n="hub.title">Wähle dein Spiel</h2>
+      <p data-i18n="hub.tagline">Allein, mit der Klasse oder im Live-Raum.</p>
+    </div>
+    <div class="hub-grid">
+      <article class="game-card" data-game="bingo" data-tilt>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#7a3fe0"/></linearGradient><radialGradient id="a-b2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ff8ad0"/><stop offset="1" stop-color="#b0185f"/></radialGradient></defs><g transform="rotate(-8 60 60)"><rect x="16" y="12" width="92" height="92" rx="12" fill="url(#a-b1)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><rect x="26" y="26" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/><rect x="52" y="26" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="78" y="26" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="26" y="52" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="52" y="52" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/><rect x="78" y="52" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="26" y="78" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="52" y="78" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="78" y="78" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/></g><ellipse cx="120" cy="96" rx="26" ry="5" fill="#000" fill-opacity=".35"/><circle cx="120" cy="64" r="28" fill="url(#a-b2)"/><circle cx="120" cy="64" r="15" fill="#fff"/><text x="120" y="71" text-anchor="middle" font-size="20" font-weight="800" fill="#40104a">7</text></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="hub.bingo-title">Mathe-Bingo</h3>
+          <p data-i18n="hub.bingo-text">Rechne mit und fülle dein Feld.</p>
+        </div>
+        <div class="card-modes">
+          <button class="card-mode" type="button" id="boardOpen" data-i18n-title="hub.board-title" title="Aufgaben an der Tafel ziehen"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="hub.mode-board">Tafel</span></button>
+          <button class="card-mode" type="button" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode is-live" type="button" data-live-game="bingo"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
+          <button class="card-tool" id="sheetOpen" type="button" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren" data-i18n-aria-label="toolbar.sheet-title" aria-label="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg></button>
+          <button class="card-tool" id="roundsOpen" type="button" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen" data-i18n-aria-label="toolbar.rounds-title" aria-label="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg></button>
+        </div>
+      </article>
+      <article class="game-card" data-game="rhythm" data-tilt>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1a7a"/><stop offset="1" stop-color="#0b0f2a"/></linearGradient></defs><polygon points="62,6 98,6 150,106 10,106" fill="url(#a-r1)" stroke="#c77dff" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="106" stroke="#c77dff" stroke-opacity=".5"/><line x1="71" y1="6" x2="45" y2="106" stroke="#c77dff" stroke-opacity=".5"/><line x1="89" y1="6" x2="115" y2="106" stroke="#c77dff" stroke-opacity=".5"/><rect x="60" y="22" width="14" height="6" rx="2.0" fill="#ff4d9d"/><rect x="86" y="34" width="16" height="7" rx="2.3" fill="#4cc9ff"/><rect x="52" y="50" width="22" height="9" rx="3.0" fill="#ffd166"/><rect x="84" y="66" width="26" height="10" rx="3.3" fill="#ff4d9d"/><rect x="46" y="82" width="30" height="12" rx="4.0" fill="#4cc9ff"/><rect x="22" y="94" width="116" height="6" rx="3" fill="#ffd166"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="hub.rhythm-title">Rhythmus-Rechnen</h3>
+          <p data-i18n="hub.rhythm-text">Löse die Aufgaben im Takt.</p>
+        </div>
+        <div class="card-modes">
+          <button class="card-mode" type="button" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode is-live" type="button" data-live-game="rhythm"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
+        </div>
+      </article>
+      <article class="game-card" data-game="quiz" data-tilt>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-q1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient><linearGradient id="a-q2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs><path d="M80 6 126 32v46L80 104 34 78V32Z" fill="url(#a-q1)" stroke="#c77dff" stroke-width="3"/><path d="M88 18 56 62h22l-6 30 34-46H84l4-28Z" fill="url(#a-q2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><circle cx="26" cy="22" r="4" fill="#4cc9ff"/><circle cx="140" cy="86" r="5" fill="#ff4d9d"/><circle cx="136" cy="20" r="3" fill="#ffd166"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="hub.quiz-title">Quiz-Arena</h3>
+          <p data-i18n="hub.quiz-text">Duell, Teams und Boss-Runden.</p>
+        </div>
+        <div class="card-modes">
+          <button class="card-mode" type="button" id="quizOpen" data-i18n-title="toolbar.quiz-title" title="Quiz-Arena spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode is-live" type="button" data-live-game="quiz"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
+        </div>
+      </article>
+      <article class="game-card" data-game="tower" data-tilt>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#2a6fd6"/></linearGradient><linearGradient id="a-t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d9d"/><stop offset="1" stop-color="#7a1f6b"/></linearGradient></defs><rect x="22" y="8" width="26" height="20" rx="6" fill="url(#a-t2)"/><rect x="68" y="30" width="26" height="20" rx="6" fill="url(#a-t2)"/><rect x="114" y="14" width="26" height="20" rx="6" fill="url(#a-t2)"/><g stroke="#ff4d9d" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 5"><line x1="35" y1="30" x2="35" y2="70"/><line x1="81" y1="52" x2="81" y2="70"/><line x1="127" y1="36" x2="127" y2="70"/></g><path d="M80 66 128 80v10c0 8-20 16-48 20-28-4-48-12-48-20V80Z" fill="url(#a-t1)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M80 78v22M66 88h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="hub.tower-title">Zahlen-Verteidigung</h3>
+          <p data-i18n="hub.tower-text">Wehre die Aufgaben ab, bevor sie die Basis erreichen.</p>
+        </div>
+        <div class="card-modes">
+          <button class="card-mode" type="button" id="towerOpen" data-i18n-title="toolbar.tower-title" title="Zahlen-Verteidigung spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode is-live" type="button" data-live-game="tower"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
+        </div>
+      </article>
+      <article class="game-card" data-game="escape" data-tilt>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-e1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#e08a00"/></linearGradient><linearGradient id="a-e2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient></defs><path d="M46 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="#dfe6ff" stroke-width="9" stroke-linecap="round"/><rect x="30" y="50" width="80" height="54" rx="12" fill="url(#a-e2)" stroke="#c77dff" stroke-width="3"/><circle cx="70" cy="74" r="8" fill="#0b0f2a"/><rect x="66" y="76" width="8" height="16" rx="3" fill="#0b0f2a"/><g transform="rotate(-25 124 80)"><circle cx="114" cy="80" r="11" fill="none" stroke="url(#a-e1)" stroke-width="7"/><rect x="124" y="77" width="28" height="7" rx="3" fill="url(#a-e1)"/><rect x="142" y="82" width="5" height="9" rx="2" fill="url(#a-e1)"/></g></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="hub.escape-title">Escape-Rätsel</h3>
+          <p data-i18n="hub.escape-text">Öffnet gemeinsam alle Schlösser.</p>
+        </div>
+        <div class="card-modes">
+          <button class="card-mode" type="button" id="escapeOpen" data-i18n-title="toolbar.escape-title" title="Escape-Rätsel lösen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode is-live" type="button" data-live-game="escape"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
+        </div>
+      </article>
+      <article class="game-card" data-game="pairs" data-tilt>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#2a6fd6"/></linearGradient><linearGradient id="a-p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ad0"/><stop offset="1" stop-color="#b0185f"/></linearGradient></defs><rect x="14" y="26" width="58" height="58" rx="12" fill="url(#a-p1)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><rect x="88" y="26" width="58" height="58" rx="12" fill="url(#a-p2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="43" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">6×7</text><text x="117" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">42</text><path d="M72 55h16" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="55" r="7" fill="#ffd166"/></svg></div>
+        <div class="card-body">
+          <h3 data-i18n="hub.pairs-title">Zahlen-Puzzle</h3>
+          <p data-i18n="hub.pairs-text">Finde zu jeder Aufgabe das Ergebnis.</p>
+        </div>
+        <div class="card-modes">
+          <button class="card-mode" type="button" id="pairsOpen" data-i18n-title="toolbar.pairs-title" title="Zahlen-Puzzle spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode is-live" type="button" data-live-game="pairs"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <main class="stage" aria-live="polite" hidden>
     <section class="board" id="board" data-tilt aria-labelledby="exercise-head">
       <div id="expression" class="expression placeholder">? ? ?</div>
     </section>
@@ -82,6 +152,7 @@
     </section>
 
     <section class="controls" id="controls">
+      <button class="btn ghost" id="boardHome" type="button" data-i18n="hub.back">Zum Menü</button>
       <button class="btn" id="next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg> <span data-i18n="board.next">Weiter</span></button>
       <button class="btn" hidden id="continue"><svg class="icon" aria-hidden="true"><use href="#i-continue"/></svg> <span data-i18n="board.continue">Fortsetzen</span></button>
       <button class="btn primary" hidden id="new"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg> <span data-i18n="board.new-round">Neue Runde</span></button>
@@ -104,6 +175,7 @@
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
           <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+          <option value="pairs" data-i18n="game.kind-pairs">Zahlen-Puzzle</option>
         </select>
         <button class="btn ghost" id="game-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="game-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -162,6 +234,7 @@
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
           <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+          <option value="pairs" data-i18n="game.kind-pairs">Zahlen-Puzzle</option>
         </select>
         <button class="btn ghost" id="rhythm-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="rhythm-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -238,6 +311,7 @@
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
           <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+          <option value="pairs" data-i18n="game.kind-pairs">Zahlen-Puzzle</option>
         </select>
         <button class="btn ghost" id="quiz-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="quiz-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -343,6 +417,7 @@
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
           <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+          <option value="pairs" data-i18n="game.kind-pairs">Zahlen-Puzzle</option>
         </select>
         <button class="btn ghost" id="tower-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="tower-pause" type="button" hidden data-i18n="tower.pause">Pause</button>
@@ -414,6 +489,7 @@
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
           <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
           <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+          <option value="pairs" data-i18n="game.kind-pairs">Zahlen-Puzzle</option>
         </select>
         <button class="btn ghost" id="escape-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="escape-hint" type="button" hidden data-i18n="escape.hint-next">Tipp geben</button>
@@ -457,6 +533,15 @@
     <div class="game-head">
       <h2 id="pairs-title" data-i18n="pairs.title">Zahlen-Puzzle</h2>
       <div class="game-head-actions">
+        <select id="pairs-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
+          <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
+          <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+          <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+          <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+          <option value="escape" data-i18n="game.kind-escape">Escape-Rätsel</option>
+          <option value="pairs" data-i18n="game.kind-pairs">Zahlen-Puzzle</option>
+        </select>
+        <button class="btn ghost" id="pairs-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="pairs-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
       </div>
     </div>
@@ -480,9 +565,14 @@
     </div>
 
     <h3 id="pairs-result" hidden></h3>
+
+    <div id="pairs-standings-wrap" hidden>
+      <h3 data-i18n="pairs.standings">Rangliste</h3>
+      <ol class="rhythm-ranking" id="pairs-standings"></ol>
+    </div>
   </section>
 
-  <footer data-i18n="app.footer">Speichert Aufgaben lokal im Browser. Drücke Enter für „Weiter“.</footer>
+  <footer hidden data-i18n="app.footer">Speichert Aufgaben lokal im Browser. Drücke Enter für „Weiter“.</footer>
 
   <dialog id="settings" aria-labelledby="title">
     <div class="modal">
@@ -510,6 +600,7 @@
       </div>
 
       <div class="modal-actions">
+        <button class="btn danger" id="reset" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset-title" title="Alle gespeicherten Aufgaben löschen">Zurücksetzen</button>
         <button class="btn primary" id="settingsSave" data-i18n="settings.save">OK</button>
       </div>
     </div>

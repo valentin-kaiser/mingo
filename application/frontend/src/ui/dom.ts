@@ -62,6 +62,13 @@ export const elements = {
     done: $button('#welcome-done'),
   },
   stage: $('main.stage'),
+  footer: $('footer'),
+  hub: {
+    root: $('#hub'),
+    boardOpen: $button('#boardOpen'),
+    boardHome: $button('#boardHome'),
+    liveButtons: [...document.querySelectorAll<HTMLButtonElement>('[data-live-game]')],
+  },
   game: {
     root: $('#game'),
     roomOpen: $button('#game-room-open'),
@@ -106,6 +113,8 @@ export const elements = {
   pairs: {
     root: $('#pairs'),
     open: $button('#pairsOpen'),
+    kind: $select('#pairs-kind'),
+    roomOpen: $button('#pairs-room-open'),
     leave: $button('#pairs-leave'),
     status: $('#pairs-status'),
     setup: $('#pairs-setup'),
@@ -117,6 +126,8 @@ export const elements = {
     feedback: $('#pairs-feedback'),
     explanation: $('#pairs-explanation'),
     result: $('#pairs-result'),
+    standingsWrap: $('#pairs-standings-wrap'),
+    standings: $('#pairs-standings'),
   },
   tower: {
     root: $('#tower'),
