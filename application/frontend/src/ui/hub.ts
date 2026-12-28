@@ -1,7 +1,7 @@
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
-import { isLiveGame, showBoard, syncStage, type GameSwitch, type LiveGame } from './game-switch';
+import { isLiveGame, showBingoMenu, showBoard, syncStage, type GameSwitch, type LiveGame } from './game-switch';
 
 // setupHub wires the start screen: every game card has a live button that
 // opens a room for that game, or switches the running room to it.
@@ -10,6 +10,12 @@ export function setupHub(client: RoomClient, gameSwitch: GameSwitch): void {
 
     elements.hub.boardOpen.addEventListener('click', () => showBoard(true));
     elements.hub.boardHome.addEventListener('click', () => showBoard(false));
+    elements.hub.bingoMenuOpen.addEventListener('click', () => showBingoMenu(true));
+    elements.hub.bingoMenuBack.addEventListener('click', () => showBingoMenu(false));
+    elements.hub.bingoSettingsOpen.addEventListener('click', () => {
+        elements.effects.open.click();
+        elements.effects.tabs.find((tab) => tab.dataset.settingsTab === 'games')?.click();
+    });
 
     for (const button of elements.hub.liveButtons) {
         button.addEventListener('click', () => {

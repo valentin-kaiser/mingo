@@ -69,6 +69,10 @@ export const elements = {
   footer: $('footer'),
   hub: {
     root: $('#hub'),
+    bingoMenu: $('#bingo-menu'),
+    bingoMenuOpen: $button('#bingoMenuOpen'),
+    bingoMenuBack: $button('#bingo-menu-back'),
+    bingoSettingsOpen: $button('#bingoSettingsOpen'),
     boardOpen: $button('#boardOpen'),
     boardHome: $button('#boardHome'),
     liveButtons: [...document.querySelectorAll<HTMLButtonElement>('[data-live-game]')],

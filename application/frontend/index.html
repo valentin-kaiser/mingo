@@ -68,11 +68,8 @@
           <p data-i18n="hub.bingo-text">Rechne mit und fülle dein Feld.</p>
         </div>
         <div class="card-modes">
-          <button class="card-mode" type="button" id="boardOpen" data-i18n-title="hub.board-title" title="Aufgaben an der Tafel ziehen"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="hub.mode-board">Tafel</span></button>
-          <button class="card-mode" type="button" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
+          <button class="card-mode" type="button" id="bingoMenuOpen" data-i18n-title="hub.bingo-play-title" title="Spielart und Optionen wählen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-play">Spielen</span></button>
           <button class="card-mode is-live" type="button" data-live-game="bingo"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
-          <button class="card-mode" id="sheetOpen" type="button" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg> <span data-i18n="hub.mode-sheet">Zettel</span></button>
-          <button class="card-mode" id="roundsOpen" type="button" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg> <span data-i18n="hub.mode-rounds">Runden</span></button>
         </div>
       </article>
       <article class="game-card" data-game="rhythm" data-tilt>
@@ -130,6 +127,23 @@
           <button class="card-mode is-live" type="button" data-live-game="pairs"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
         </div>
       </article>
+    </div>
+  </section>
+
+  <section class="game bingo-menu" id="bingo-menu" hidden aria-labelledby="bingo-menu-title">
+    <div class="game-head">
+      <h2 id="bingo-menu-title" data-i18n="game.title">Mathe-Bingo</h2>
+      <div class="game-head-actions">
+        <button class="btn ghost" id="bingo-menu-back" type="button" data-i18n="hub.back">Zum Menü</button>
+      </div>
+    </div>
+    <p class="game-status" data-i18n="bingo.menu-help">Wähle, wie du Bingo spielen möchtest.</p>
+    <div class="menu-options">
+      <button class="menu-option" type="button" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg><strong data-i18n="bingo.menu-solo">Gegen den Computer</strong><span data-i18n="bingo.menu-solo-text">Du bekommst ein Feld und der Computer ruft die Aufgaben.</span></button>
+      <button class="menu-option" type="button" id="boardOpen" data-i18n-title="hub.board-title" title="Aufgaben an der Tafel ziehen"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg><strong data-i18n="bingo.menu-board">Tafel</strong><span data-i18n="bingo.menu-board-text">Aufgaben ziehen und zeigen, alle füllen einen Zettel aus.</span></button>
+      <button class="menu-option" type="button" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg><strong data-i18n="bingo.menu-sheet">Zettel drucken</strong><span data-i18n="bingo.menu-sheet-text">Bingo-Zettel für die Klasse erzeugen.</span></button>
+      <button class="menu-option" type="button" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg><strong data-i18n="bingo.menu-rounds">Gespeicherte Runden</strong><span data-i18n="bingo.menu-rounds-text">Frühere Runden der Tafel ansehen.</span></button>
+      <button class="menu-option" type="button" id="bingoSettingsOpen"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg><strong data-i18n="bingo.menu-settings">Bingo-Einstellungen</strong><span data-i18n="bingo.menu-settings-text">Rechenarten und Zahlenbereich festlegen.</span></button>
     </div>
   </section>
 

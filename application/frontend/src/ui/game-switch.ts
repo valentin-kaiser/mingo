@@ -90,6 +90,13 @@ export function hostPlays(client: RoomClient): boolean {
 }
 
 let boardOpen = false;
+let bingoMenuOpen = false;
+
+// showBingoMenu opens or closes the page where the bingo mode is chosen.
+export function showBingoMenu(open: boolean): void {
+    bingoMenuOpen = open;
+    syncStage();
+}
 
 // showBoard opens or closes the board of the teacher, the bingo caller screen.
 export function showBoard(open: boolean): void {
@@ -101,7 +108,8 @@ export function showBoard(open: boolean): void {
 export function syncStage(): void {
     const gameOpen = gameRoots().some((root) => !root.hidden);
     elements.stage.hidden = gameOpen || !boardOpen;
-    elements.hub.root.hidden = gameOpen || boardOpen;
+    elements.hub.root.hidden = gameOpen || boardOpen || bingoMenuOpen;
+    elements.hub.bingoMenu.hidden = gameOpen || boardOpen || !bingoMenuOpen;
     elements.footer.hidden = elements.stage.hidden;
 }
 

@@ -15,6 +15,7 @@ export function setupMusicTracks(music: Music): void {
         [elements.escape.root, 'escape'],
         [elements.pairs.root, 'pairs'],
         [elements.hub.root, 'menu'],
+        [elements.hub.bingoMenu, 'menu'],
     ];
 
     const update = (): void => {

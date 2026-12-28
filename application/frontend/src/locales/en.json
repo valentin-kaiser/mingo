@@ -527,5 +527,18 @@
   "settings.time-pressure-help": "Applies to rhythm, quiz and defense.",
   "settings.bingo": "Math Bingo",
   "hub.mode-sheet": "Sheet",
-  "hub.mode-rounds": "Rounds"
+  "hub.mode-rounds": "Rounds",
+  "hub.mode-play": "Play",
+  "hub.bingo-play-title": "Choose mode and options",
+  "bingo.menu-help": "Choose how you want to play bingo.",
+  "bingo.menu-solo": "Against the computer",
+  "bingo.menu-solo-text": "You get a card and the computer calls the tasks.",
+  "bingo.menu-board": "Board",
+  "bingo.menu-board-text": "Draw and show tasks while everyone fills in a sheet.",
+  "bingo.menu-sheet": "Print sheets",
+  "bingo.menu-sheet-text": "Create bingo sheets for the class.",
+  "bingo.menu-rounds": "Saved rounds",
+  "bingo.menu-rounds-text": "Look at earlier board rounds.",
+  "bingo.menu-settings": "Bingo settings",
+  "bingo.menu-settings-text": "Choose operations and number range."
 }

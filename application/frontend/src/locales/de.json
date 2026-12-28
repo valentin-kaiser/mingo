@@ -527,5 +527,18 @@
   "settings.time-pressure-help": "Gilt für Rhythmus, Quiz und Verteidigung.",
   "settings.bingo": "Mathe-Bingo",
   "hub.mode-sheet": "Zettel",
-  "hub.mode-rounds": "Runden"
+  "hub.mode-rounds": "Runden",
+  "hub.mode-play": "Spielen",
+  "hub.bingo-play-title": "Spielart und Optionen wählen",
+  "bingo.menu-help": "Wähle, wie du Bingo spielen möchtest.",
+  "bingo.menu-solo": "Gegen den Computer",
+  "bingo.menu-solo-text": "Du bekommst ein Feld und der Computer ruft die Aufgaben.",
+  "bingo.menu-board": "Tafel",
+  "bingo.menu-board-text": "Aufgaben ziehen und zeigen, alle füllen einen Zettel aus.",
+  "bingo.menu-sheet": "Zettel drucken",
+  "bingo.menu-sheet-text": "Bingo-Zettel für die Klasse erzeugen.",
+  "bingo.menu-rounds": "Gespeicherte Runden",
+  "bingo.menu-rounds-text": "Frühere Runden der Tafel ansehen.",
+  "bingo.menu-settings": "Bingo-Einstellungen",
+  "bingo.menu-settings-text": "Rechenarten und Zahlenbereich festlegen."
 }
