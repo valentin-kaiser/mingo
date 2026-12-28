@@ -112,25 +112,6 @@
     box-shadow: 0 1px 0 var(--app-fx-drop);
 }
 
-.card-tool {
-    position: absolute;
-    inset-block-start: var(--app-space-2);
-    inset-inline-end: var(--app-space-2);
-    background: var(--app-fx-panel);
-    display: grid;
-    place-items: center;
-    width: var(--app-size-target);
-    min-height: var(--app-size-target);
-    border: 1px solid var(--app-fx-edge);
-    border-radius: var(--app-radius-md);
-    color: var(--app-color-text);
-    cursor: pointer;
-}
-
-.card-tool ~ .card-tool {
-    inset-block-start: calc(var(--app-space-2) * 2 + var(--app-size-target));
-}
-
 :root[data-motion="full"] .game-card .card-art svg {
     animation: card-float 5s ease-in-out infinite;
 }

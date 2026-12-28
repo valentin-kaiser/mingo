@@ -703,6 +703,7 @@ dialog {
 
 .sheet-number {
     width: var(--app-size-number-input);
+    min-width: 4.5rem;
     background: var(--app-color-bg);
     color: var(--app-color-text);
     border: 1px solid var(--app-color-outline);

@@ -51,7 +51,6 @@
     </div>
     <div class="toolbar">
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="toolbar.room">Live-Raum</span></button>
-      <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span data-i18n="toolbar.settings">Einstellungen</span></button>
     </div>
   </header>
@@ -72,8 +71,8 @@
           <button class="card-mode" type="button" id="boardOpen" data-i18n-title="hub.board-title" title="Aufgaben an der Tafel ziehen"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="hub.mode-board">Tafel</span></button>
           <button class="card-mode" type="button" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="hub.mode-solo">Allein</span></button>
           <button class="card-mode is-live" type="button" data-live-game="bingo"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="hub.mode-live">Live</span></button>
-          <button class="card-tool" id="sheetOpen" type="button" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren" data-i18n-aria-label="toolbar.sheet-title" aria-label="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg></button>
-          <button class="card-tool" id="roundsOpen" type="button" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen" data-i18n-aria-label="toolbar.rounds-title" aria-label="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg></button>
+          <button class="card-mode" id="sheetOpen" type="button" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg> <span data-i18n="hub.mode-sheet">Zettel</span></button>
+          <button class="card-mode" id="roundsOpen" type="button" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg> <span data-i18n="hub.mode-rounds">Runden</span></button>
         </div>
       </article>
       <article class="game-card" data-game="rhythm" data-tilt>
@@ -569,34 +568,150 @@
 
   <footer hidden data-i18n="app.footer">Speichert Aufgaben lokal im Browser. Drücke Enter für „Weiter“.</footer>
 
-  <dialog id="settings" aria-labelledby="title">
-    <div class="modal">
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="modal settings-modal">
       <div class="modal-head">
-        <h3 id="title" class="modal-title" data-i18n="settings.title">Einstellungen</h3>
+        <h3 id="settingsTitle" class="modal-title" data-i18n="settings.title">Einstellungen</h3>
         <button class="btn ghost" id="settingsClose" data-i18n-aria-label="settings.close" aria-label="Einstellungen schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
-      <div class="settings">
-        <div class="row" data-i18n-aria-label="settings.operations" aria-label="Operationen">
-          <label class="chip"><input type="checkbox" id="op-addition" checked> <span data-i18n="settings.addition">Addition (+)</span></label>
-          <label class="chip"><input type="checkbox" id="op-subtraction" checked> <span data-i18n="settings.subtraction">Subtraktion (−)</span></label>
-          <label class="chip"><input type="checkbox" id="op-multiplication" checked> <span data-i18n="settings.multiplication">Multiplikation (×)</span></label>
-          <label class="chip"><input type="checkbox" id="op-division" checked> <span data-i18n="settings.division">Division (÷)</span></label>
-        </div>
-        <div class="row range">
-          <span class="chip"><span data-i18n="settings.range">Zahlenbereich:</span> <strong id="max-range-label">1–10</strong></span>
-          <input type="range" id="max-range" min="5" max="100" step="5" value="10" data-i18n-aria-label="settings.range" aria-label="Zahlenbereich:" />
-        </div>
-        <div class="row">
-          <label class="chip"><input type="checkbox" id="no-negative" checked /> <span data-i18n="settings.no-negative">Keine negativen Ergebnisse</span></label>
-          <label class="chip"><input type="checkbox" id="whole-division" checked /> <span data-i18n="settings.whole-division">Division nur mit ganzzahligem Ergebnis</span></label>
-          <label class="chip"><input type="checkbox" id="allow-duplicates" /> <span data-i18n="settings.duplicates">Doppelte Ergebnisse erlauben</span></label>
-        </div>
+      <div class="tabs" role="tablist" data-i18n-aria-label="settings.sections" aria-label="Bereiche">
+        <button class="tab" type="button" role="tab" id="tab-general" aria-controls="panel-general" aria-selected="true" data-settings-tab="general" data-i18n="settings.tab-general">Allgemein</button>
+        <button class="tab" type="button" role="tab" id="tab-effects" aria-controls="panel-effects" aria-selected="false" tabindex="-1" data-settings-tab="effects" data-i18n="settings.tab-effects">Effekte und Ton</button>
+        <button class="tab" type="button" role="tab" id="tab-games" aria-controls="panel-games" aria-selected="false" tabindex="-1" data-settings-tab="games" data-i18n="settings.tab-games">Spiele</button>
+      </div>
+
+      <div class="settings tab-panel" role="tabpanel" id="panel-general" aria-labelledby="tab-general" data-settings-panel="general">
+        <fieldset class="group">
+          <legend data-i18n="display.language">Sprache</legend>
+          <div class="row">
+            <label class="field" for="fx-language"><span data-i18n="display.language">Sprache</span></label>
+            <select id="fx-language" class="sheet-select">
+              <option value="auto" data-i18n="display.language-auto">Automatisch</option>
+              <option value="de">Deutsch</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+        </fieldset>
+        <fieldset class="group">
+          <legend data-i18n="display.appearance">Aussehen und Lesbarkeit</legend>
+          <div class="row">
+            <label class="field" for="fx-theme"><span data-i18n="display.theme">Farbschema</span></label>
+            <select id="fx-theme" class="sheet-select">
+              <option value="dark" data-i18n="display.theme-dark">Dunkel</option>
+              <option value="light" data-i18n="display.theme-light">Hell</option>
+              <option value="contrast" data-i18n="display.theme-contrast">Hoher Kontrast</option>
+              <option value="colorblind" data-i18n="display.theme-colorblind">Farbenblind-sicher</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="field" for="fx-font-scale"><span data-i18n="display.font-scale">Schriftgröße</span></label>
+            <select id="fx-font-scale" class="sheet-select">
+              <option value="100">100 %</option>
+              <option value="115">115 %</option>
+              <option value="130">130 %</option>
+              <option value="150">150 %</option>
+            </select>
+            <label class="field" for="fx-line-spacing"><span data-i18n="display.line-spacing">Zeilenabstand</span></label>
+            <select id="fx-line-spacing" class="sheet-select">
+              <option value="normal" data-i18n="display.line-spacing-normal">Normal</option>
+              <option value="wide" data-i18n="display.line-spacing-wide">Weit</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="chip"><input type="checkbox" id="fx-readable" /> <span data-i18n="display.readable-font">Gut lesbare Schrift</span></label>
+            <label class="chip"><input type="checkbox" id="fx-large-targets" /> <span data-i18n="display.large-targets">Größere Schaltflächen</span></label>
+          </div>
+        </fieldset>
+
+      </div>
+
+      <div class="settings tab-panel" role="tabpanel" id="panel-effects" aria-labelledby="tab-effects" data-settings-panel="effects" hidden>
+        <fieldset class="group">
+          <legend data-i18n="display.effects">Effekte</legend>
+          <div class="row">
+            <label class="field" for="fx-preset"><span data-i18n="display.preset">Voreinstellung</span></label>
+            <select id="fx-preset" class="sheet-select">
+              <option value="calm" data-i18n="display.preset-calm">Ruhig</option>
+              <option value="balanced" data-i18n="display.preset-balanced">Ausgewogen</option>
+              <option value="full" data-i18n="display.preset-full">Voll Action</option>
+              <option value="off" disabled data-i18n="display.preset-off">Alle aus</option>
+              <option value="custom" disabled data-i18n="display.preset-custom">Angepasst</option>
+            </select>
+            <button class="btn danger" id="fx-all-off" type="button" data-i18n="display.all-off">Alle Effekte aus</button>
+          </div>
+          <div class="row">
+            <label class="field" for="fx-motion"><span data-i18n="display.motion">Bewegung</span></label>
+            <select id="fx-motion" class="sheet-select">
+              <option value="full" data-i18n="display.motion-full">Voll</option>
+              <option value="reduced" data-i18n="display.motion-reduced">Reduziert</option>
+              <option value="off" data-i18n="display.motion-off">Aus</option>
+            </select>
+          </div>
+          <div class="row">
+            <label class="field" for="fx-shake"><span data-i18n="display.shake">Bildschirm wackeln</span></label>
+            <input type="range" id="fx-shake" min="0" max="100" step="10" />
+          </div>
+          <div class="row">
+            <label class="field" for="fx-particles"><span data-i18n="display.particles">Partikel</span></label>
+            <input type="range" id="fx-particles" min="0" max="100" step="10" />
+          </div>
+          <div class="row">
+            <label class="field" for="fx-music"><span data-i18n="display.music">Spielmusik</span></label>
+            <input type="range" id="fx-music" min="0" max="100" step="10" />
+          </div>
+          <div class="row">
+            <label class="chip"><input type="checkbox" id="fx-flashes" /> <span data-i18n="display.flashes">Helle Lichtblitze (max. 2 pro Sekunde)</span></label>
+            <label class="chip"><input type="checkbox" id="fx-background" /> <span data-i18n="display.background">Animierter Hintergrund</span></label>
+            <label class="chip"><input type="checkbox" id="fx-haptics" /> <span data-i18n="display.haptics">Vibration</span></label>
+          </div>
+          <div class="row">
+            <button class="btn ghost" id="fx-preview" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="display.preview">Vorschau</span></button>
+          </div>
+        </fieldset>
+
+      </div>
+
+      <div class="settings tab-panel" role="tabpanel" id="panel-games" aria-labelledby="tab-games" data-settings-panel="games" hidden>
+        <fieldset class="group">
+          <legend data-i18n="settings.game-general">Alle Spiele</legend>
+          <div class="row">
+            <label class="field" for="fx-time-pressure"><span data-i18n="settings.time-pressure">Zeitdruck</span></label>
+            <select id="fx-time-pressure" class="sheet-select">
+              <option value="off" data-i18n="settings.time-pressure-off">Kein Zeitdruck</option>
+              <option value="relaxed" data-i18n="settings.time-pressure-relaxed">Entspannt</option>
+              <option value="normal" data-i18n="settings.time-pressure-normal">Normal</option>
+            </select>
+          </div>
+          <p class="hint" data-i18n="settings.time-pressure-help">Gilt für Rhythmus, Quiz und Verteidigung.</p>
+        </fieldset>
+        <fieldset class="group">
+          <legend data-i18n="settings.bingo">Mathe-Bingo</legend>
+            <div class="row" data-i18n-aria-label="settings.operations" aria-label="Operationen">
+              <label class="chip"><input type="checkbox" id="op-addition" checked> <span data-i18n="settings.addition">Addition (+)</span></label>
+              <label class="chip"><input type="checkbox" id="op-subtraction" checked> <span data-i18n="settings.subtraction">Subtraktion (−)</span></label>
+              <label class="chip"><input type="checkbox" id="op-multiplication" checked> <span data-i18n="settings.multiplication">Multiplikation (×)</span></label>
+              <label class="chip"><input type="checkbox" id="op-division" checked> <span data-i18n="settings.division">Division (÷)</span></label>
+            </div>
+            <div class="row range">
+              <span class="chip"><span data-i18n="settings.range">Zahlenbereich:</span> <strong id="max-range-label">1–10</strong></span>
+              <input type="range" id="max-range" min="5" max="100" step="5" value="10" data-i18n-aria-label="settings.range" aria-label="Zahlenbereich:" />
+            </div>
+            <div class="row">
+              <label class="chip"><input type="checkbox" id="no-negative" checked /> <span data-i18n="settings.no-negative">Keine negativen Ergebnisse</span></label>
+              <label class="chip"><input type="checkbox" id="whole-division" checked /> <span data-i18n="settings.whole-division">Division nur mit ganzzahligem Ergebnis</span></label>
+              <label class="chip"><input type="checkbox" id="allow-duplicates" /> <span data-i18n="settings.duplicates">Doppelte Ergebnisse erlauben</span></label>
+            </div>
+          
+          <div class="row">
+            <button class="btn danger" id="reset" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset-title" title="Alle gespeicherten Aufgaben löschen">Zurücksetzen</button>
+            <button class="btn primary" id="settingsSave" data-i18n="settings.save">OK</button>
+          </div>
+        </fieldset>
       </div>
 
       <div class="modal-actions">
-        <button class="btn danger" id="reset" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset-title" title="Alle gespeicherten Aufgaben löschen">Zurücksetzen</button>
-        <button class="btn primary" id="settingsSave" data-i18n="settings.save">OK</button>
+        <button class="btn primary" id="effectsDone" data-i18n="display.done">Fertig</button>
       </div>
     </div>
   </dialog>
@@ -642,107 +757,6 @@
 
       <div class="modal-actions">
         <button class="btn primary" id="sheetPrint"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i18n="sheet.print">Drucken</span></button>
-      </div>
-    </div>
-  </dialog>
-
-  <dialog id="effectsDialog" aria-labelledby="effectsTitle">
-    <div class="modal">
-      <div class="modal-head">
-        <h3 id="effectsTitle" class="modal-title" data-i18n="display.title">Darstellung und Effekte</h3>
-        <button class="btn ghost" id="effectsClose" data-i18n-aria-label="display.close" aria-label="Darstellung schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
-      </div>
-
-      <div class="settings">
-        <fieldset class="group">
-          <legend data-i18n="display.effects">Effekte</legend>
-          <div class="row">
-            <label class="field" for="fx-preset"><span data-i18n="display.preset">Voreinstellung</span></label>
-            <select id="fx-preset" class="sheet-select">
-              <option value="calm" data-i18n="display.preset-calm">Ruhig</option>
-              <option value="balanced" data-i18n="display.preset-balanced">Ausgewogen</option>
-              <option value="full" data-i18n="display.preset-full">Voll Action</option>
-              <option value="off" disabled data-i18n="display.preset-off">Alle aus</option>
-              <option value="custom" disabled data-i18n="display.preset-custom">Angepasst</option>
-            </select>
-            <button class="btn danger" id="fx-all-off" type="button" data-i18n="display.all-off">Alle Effekte aus</button>
-          </div>
-          <div class="row">
-            <label class="field" for="fx-motion"><span data-i18n="display.motion">Bewegung</span></label>
-            <select id="fx-motion" class="sheet-select">
-              <option value="full" data-i18n="display.motion-full">Voll</option>
-              <option value="reduced" data-i18n="display.motion-reduced">Reduziert</option>
-              <option value="off" data-i18n="display.motion-off">Aus</option>
-            </select>
-          </div>
-          <div class="row">
-            <label class="field" for="fx-shake"><span data-i18n="display.shake">Bildschirm wackeln</span></label>
-            <input type="range" id="fx-shake" min="0" max="100" step="10" />
-          </div>
-          <div class="row">
-            <label class="field" for="fx-particles"><span data-i18n="display.particles">Partikel</span></label>
-            <input type="range" id="fx-particles" min="0" max="100" step="10" />
-          </div>
-          <div class="row">
-            <label class="field" for="fx-music"><span data-i18n="display.music">Spielmusik</span></label>
-            <input type="range" id="fx-music" min="0" max="100" step="10" />
-          </div>
-          <div class="row">
-            <label class="chip"><input type="checkbox" id="fx-flashes" /> <span data-i18n="display.flashes">Helle Lichtblitze (max. 2 pro Sekunde)</span></label>
-            <label class="chip"><input type="checkbox" id="fx-background" /> <span data-i18n="display.background">Animierter Hintergrund</span></label>
-            <label class="chip"><input type="checkbox" id="fx-haptics" /> <span data-i18n="display.haptics">Vibration</span></label>
-          </div>
-          <div class="row">
-            <button class="btn ghost" id="fx-preview" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="display.preview">Vorschau</span></button>
-          </div>
-        </fieldset>
-
-        <fieldset class="group">
-          <legend data-i18n="display.appearance">Aussehen und Lesbarkeit</legend>
-          <div class="row">
-            <label class="field" for="fx-theme"><span data-i18n="display.theme">Farbschema</span></label>
-            <select id="fx-theme" class="sheet-select">
-              <option value="dark" data-i18n="display.theme-dark">Dunkel</option>
-              <option value="light" data-i18n="display.theme-light">Hell</option>
-              <option value="contrast" data-i18n="display.theme-contrast">Hoher Kontrast</option>
-              <option value="colorblind" data-i18n="display.theme-colorblind">Farbenblind-sicher</option>
-            </select>
-          </div>
-          <div class="row">
-            <label class="field" for="fx-font-scale"><span data-i18n="display.font-scale">Schriftgröße</span></label>
-            <select id="fx-font-scale" class="sheet-select">
-              <option value="100">100 %</option>
-              <option value="115">115 %</option>
-              <option value="130">130 %</option>
-              <option value="150">150 %</option>
-            </select>
-            <label class="field" for="fx-line-spacing"><span data-i18n="display.line-spacing">Zeilenabstand</span></label>
-            <select id="fx-line-spacing" class="sheet-select">
-              <option value="normal" data-i18n="display.line-spacing-normal">Normal</option>
-              <option value="wide" data-i18n="display.line-spacing-wide">Weit</option>
-            </select>
-          </div>
-          <div class="row">
-            <label class="chip"><input type="checkbox" id="fx-readable" /> <span data-i18n="display.readable-font">Gut lesbare Schrift</span></label>
-            <label class="chip"><input type="checkbox" id="fx-large-targets" /> <span data-i18n="display.large-targets">Größere Schaltflächen</span></label>
-          </div>
-        </fieldset>
-
-        <fieldset class="group">
-          <legend data-i18n="display.language">Sprache</legend>
-          <div class="row">
-            <label class="field" for="fx-language"><span data-i18n="display.language">Sprache</span></label>
-            <select id="fx-language" class="sheet-select">
-              <option value="auto" data-i18n="display.language-auto">Automatisch</option>
-              <option value="de">Deutsch</option>
-              <option value="en">English</option>
-            </select>
-          </div>
-        </fieldset>
-      </div>
-
-      <div class="modal-actions">
-        <button class="btn primary" id="effectsDone" data-i18n="display.done">Fertig</button>
       </div>
     </div>
   </dialog>

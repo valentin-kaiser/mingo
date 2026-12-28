@@ -34,9 +34,12 @@ export const elements = {
     copies: $input('#sheetCopies'),
   },
   effects: {
-    dialog: $dialog('#effectsDialog'),
-    open: $button('#effectsOpen'),
-    close: $button('#effectsClose'),
+    dialog: $dialog('#settings'),
+    open: $button('#settingsOpen'),
+    close: $button('#settingsClose'),
+    timePressure: $select('#fx-time-pressure'),
+    tabs: Array.from(document.querySelectorAll<HTMLButtonElement>('[data-settings-tab]')),
+    panels: Array.from(document.querySelectorAll<HTMLElement>('[data-settings-panel]')),
     done: $button('#effectsDone'),
     preset: $select('#fx-preset'),
     allOff: $button('#fx-all-off'),
@@ -254,9 +257,6 @@ export const elements = {
     leave: $button('#room-leave'),
   },
   settings: {
-    dialog: $dialog('#settings'),
-    open: $button('#settingsOpen'),
-    close: $button('#settingsClose'),
     save: $button('#settingsSave'),
     inputs: {
       addition: $input('#op-addition'),

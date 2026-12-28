@@ -62,11 +62,7 @@ class Mingo {
         elements.sheet.showLogo.addEventListener('change', () => this.refreshSheetPreview());
         elements.sheet.showInstructions.addEventListener('change', () => this.refreshSheetPreview());
         elements.sheet.copies.addEventListener('change', () => this.refreshSheetPreview());
-        elements.settings.open.addEventListener('click', () => {
-            writeSettingsForm(this.settings);
-            elements.settings.dialog.showModal();
-        });
-        elements.settings.close.addEventListener('click', () => elements.settings.dialog.close());
+        elements.effects.open.addEventListener('click', () => writeSettingsForm(this.settings));
         elements.settings.save.addEventListener('click', () => {
             if (!confirm(this.i18n.t('settings.confirm-save'))) return;
             this.settings = readSettingsForm();
@@ -77,7 +73,7 @@ class Mingo {
             showPlaceholder();
             this.list();
             this.save();
-            elements.settings.dialog.close();
+            elements.effects.dialog.close();
         });
 
         elements.settings.inputs.maxRange.addEventListener('input', (e: Event) => {

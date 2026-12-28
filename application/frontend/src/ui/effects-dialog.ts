@@ -1,4 +1,4 @@
-import { detectPreset, type EffectsController, type FontScale, type LineSpacing, type Motion, type Preset, type Theme } from '../a11y/effects';
+import { detectPreset, type EffectsController, type FontScale, type LineSpacing, type Motion, type Preset, type Theme, type TimePressure } from '../a11y/effects';
 import type { Storage, LocalePreference } from '../core/storage';
 import { elements } from './dom';
 
@@ -11,6 +11,7 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
         const config = effects.get();
         form.preset.value = detectPreset(config);
         form.motion.value = config.motion;
+        form.timePressure.value = config.timePressure;
         form.shake.value = String(config.screenShake);
         form.particles.value = String(config.particles);
         form.music.value = String(config.musicVolume);
@@ -27,6 +28,7 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
     const apply = (): void => {
         effects.update({
             motion: form.motion.value as Motion,
+            timePressure: form.timePressure.value as TimePressure,
             screenShake: Number(form.shake.value),
             particles: Number(form.particles.value),
             musicVolume: Number(form.music.value),
@@ -42,7 +44,7 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
     };
 
     const controls: (HTMLInputElement | HTMLSelectElement)[] = [
-        form.motion, form.shake, form.particles, form.music, form.flashes, form.background, form.haptics,
+        form.motion, form.timePressure, form.shake, form.particles, form.music, form.flashes, form.background, form.haptics,
         form.theme, form.fontScale, form.lineSpacing, form.readable, form.largeTargets,
     ];
     controls.forEach((control) => control.addEventListener('change', apply));
@@ -60,8 +62,28 @@ export function setupEffectsDialog(effects: EffectsController, storage: Storage,
     });
 
     effects.subscribe(show);
+    const selectTab = (name: string): void => {
+        form.tabs.forEach((tab) => {
+            const active = tab.dataset.settingsTab === name;
+            tab.setAttribute('aria-selected', String(active));
+            tab.tabIndex = active ? 0 : -1;
+        });
+        form.panels.forEach((panel) => (panel.hidden = panel.dataset.settingsPanel !== name));
+    };
+    form.tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectTab(tab.dataset.settingsTab ?? ''));
+        tab.addEventListener('keydown', (event) => {
+            const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+            if (step === 0) return;
+            const next = form.tabs[(index + step + form.tabs.length) % form.tabs.length];
+            next.focus();
+            selectTab(next.dataset.settingsTab ?? '');
+        });
+    });
+
     form.open.addEventListener('click', () => {
         show();
+        selectTab(form.tabs[0].dataset.settingsTab ?? '');
         form.dialog.showModal();
     });
     form.close.addEventListener('click', () => form.dialog.close());

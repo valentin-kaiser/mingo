@@ -85,8 +85,7 @@ h1 {
 .btn,
 .btn.ghost,
 .chip,
-.card-mode,
-.card-tool {
+.card-mode {
     border: var(--pixel-edge) solid var(--app-color-border);
     border-radius: var(--app-radius-md);
     background: var(--app-color-surface);
