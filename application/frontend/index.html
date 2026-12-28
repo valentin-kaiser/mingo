@@ -26,6 +26,7 @@
       <button class="btn ghost" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><span aria-hidden="true">📚</span> <span data-i18n="toolbar.rounds">Runden</span></button>
       <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><span aria-hidden="true">🖨️</span> <span data-i18n="toolbar.sheet">Zettel</span></button>
       <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><span aria-hidden="true">🎮</span> <span data-i18n="toolbar.solo">Solo</span></button>
+      <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><span aria-hidden="true">🎵</span> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><span aria-hidden="true">📡</span> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><span aria-hidden="true">🎛️</span> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙️</span> <span data-i18n="toolbar.settings">Einstellungen</span></button>
@@ -59,6 +60,10 @@
     <div class="game-head">
       <h2 id="game-title" data-i18n="game.title">Mingo Bingo</h2>
       <div class="game-head-actions">
+        <select id="game-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
+          <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
+          <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+        </select>
         <button class="btn ghost" id="game-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="game-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
       </div>
@@ -104,6 +109,79 @@
     </div>
 
     <ol class="called-list" id="game-called" data-i18n-aria-label="game.called" aria-label="Bisherige Aufgaben" reversed></ol>
+  </section>
+
+  <section class="game" id="rhythm" hidden aria-labelledby="rhythm-title">
+    <div class="game-head">
+      <h2 id="rhythm-title" data-i18n="rhythm.title">Rhythmus-Rechnen</h2>
+      <div class="game-head-actions">
+        <select id="rhythm-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
+          <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
+          <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+        </select>
+        <button class="btn ghost" id="rhythm-room-open" type="button" hidden data-i18n="game.room">Raum</button>
+        <button class="btn ghost" id="rhythm-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
+      </div>
+    </div>
+
+    <p class="game-status" id="rhythm-status" role="status"></p>
+
+    <fieldset class="group game-controls" id="rhythm-setup">
+      <legend data-i18n="rhythm.setup">Runde einstellen</legend>
+      <div class="row">
+        <label class="field" for="rhythm-grade"><span data-i18n="rhythm.grade">Klassenstufe</span></label>
+        <select id="rhythm-grade" class="sheet-select"></select>
+        <label class="field" for="rhythm-notes"><span data-i18n="rhythm.notes">Aufgaben</span></label>
+        <select id="rhythm-notes" class="sheet-select">
+          <option value="10">10</option>
+          <option value="20" selected>20</option>
+          <option value="30">30</option>
+          <option value="40">40</option>
+        </select>
+        <label class="field" for="rhythm-tempo" id="rhythm-tempo-label"><span data-i18n="rhythm.tempo">Tempo</span></label>
+        <select id="rhythm-tempo" class="sheet-select">
+          <option value="relaxed" data-i18n="rhythm.tempo-relaxed">Ruhig</option>
+          <option value="normal" data-i18n="rhythm.tempo-normal">Normal</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="rhythm-start" type="button" data-i18n="rhythm.start">Runde starten</button>
+        <button class="btn" id="rhythm-end" type="button" data-i18n="rhythm.end">Runde beenden</button>
+        <button class="btn" id="rhythm-new-round" type="button" data-i18n="game.new-round">Neue Runde</button>
+      </div>
+    </fieldset>
+
+    <div id="rhythm-play" hidden>
+      <div class="rhythm-score" aria-live="off">
+        <span><span data-i18n="rhythm.score">Punkte</span>: <strong id="rhythm-score">0</strong></span>
+        <span><span data-i18n="rhythm.combo">Serie</span>: <strong id="rhythm-combo">0</strong></span>
+        <span><span data-i18n="rhythm.left">Offen</span>: <strong id="rhythm-left">0</strong></span>
+      </div>
+      <div class="rhythm-field" id="rhythm-field" data-i18n-aria-label="rhythm.field" aria-label="Spielfeld">
+        <div class="rhythm-lane"></div><div class="rhythm-lane"></div><div class="rhythm-lane"></div>
+        <div class="rhythm-line" aria-hidden="true"></div>
+      </div>
+      <form class="rhythm-form" id="rhythm-form" autocomplete="off">
+        <label class="field" for="rhythm-answer"><span data-i18n="rhythm.answer">Antwort</span></label>
+        <input id="rhythm-answer" type="text" inputmode="text" autocomplete="off" />
+        <button class="btn primary" type="submit" data-i18n="rhythm.send">Prüfen</button>
+        <button class="btn" id="rhythm-skip" type="button" data-i18n="rhythm.skip">Überspringen</button>
+      </form>
+      <div class="rhythm-pad" id="rhythm-pad" hidden role="group" data-i18n-aria-label="rhythm.pad" aria-label="Zahlenfeld"></div>
+      <p class="game-feedback" id="rhythm-feedback" role="status"></p>
+    </div>
+
+    <div id="rhythm-result" hidden>
+      <h3 data-i18n="rhythm.result">Ergebnis</h3>
+      <p id="rhythm-summary"></p>
+      <h4 id="rhythm-review-title" data-i18n="rhythm.review">Zum Nachrechnen</h4>
+      <ul class="rhythm-review" id="rhythm-review"></ul>
+    </div>
+
+    <div id="rhythm-board-wrap" hidden>
+      <h3 data-i18n="rhythm.ranking">Rangliste</h3>
+      <ol class="rhythm-ranking" id="rhythm-ranking"></ol>
+    </div>
   </section>
 
   <footer data-i18n="app.footer">Speichert Aufgaben lokal im Browser. Drücke Enter für „Weiter“.</footer>
