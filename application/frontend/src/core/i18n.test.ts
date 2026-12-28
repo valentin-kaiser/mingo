@@ -59,6 +59,12 @@ describe('t', () => {
         expect(createI18n('en').t('rounds.heading', { number: 3 })).toBe('Round 3');
     });
 
+    it('writes numbers the way the language does', () => {
+        expect(createI18n('de').t('rounds.heading', { number: 1.5 })).toBe('Runde 1,5');
+        expect(createI18n('en').t('rounds.heading', { number: 1.5 })).toBe('Round 1.5');
+        expect(createI18n('de').t('rounds.heading', { number: 1000000 })).toBe('Runde 1000000');
+    });
+
     it('keeps unknown placeholders and returns unknown keys', () => {
         const i18n = createI18n('de');
         expect(i18n.t('rounds.heading')).toBe('Runde {number}');

@@ -8,6 +8,7 @@ export const defaultLocale: Locale = 'de';
 
 const catalogs: Record<Locale, Record<string, string>> = { de, en };
 const dateLocales: Record<Locale, string> = { de: 'de-DE', en: 'en-GB' };
+const MAX_FRACTION_DIGITS = 6;
 const TEXT_ATTRIBUTE = 'data-i18n';
 const ARIA_LABEL_ATTRIBUTE = 'data-i18n-aria-label';
 const TITLE_ATTRIBUTE = 'data-i18n-title';
@@ -25,8 +26,10 @@ export interface I18n {
     readonly locale: Locale;
     // dateLocale is the locale tag for date and number formatting.
     readonly dateLocale: string;
-    // t returns the text of a key with {name} placeholders replaced.
-    // An unknown key returns the key itself so a gap is visible.
+    // t returns the text of a key with {name} placeholders replaced. Numbers
+    // are written the way the language does (decimal comma in German) and
+    // without thousands separators. An unknown key returns the key itself so a
+    // gap is visible.
     t(key: string, params?: Params): string;
     // apply translates every element marked with data-i18n, data-i18n-aria-label
     // or data-i18n-title below the root, the document title and the language.
@@ -35,11 +38,13 @@ export interface I18n {
 
 export function createI18n(locale: Locale): I18n {
     const catalog = catalogs[locale];
+    const numbers = new Intl.NumberFormat(dateLocales[locale], { useGrouping: false, maximumFractionDigits: MAX_FRACTION_DIGITS });
+    const format = (value: string | number): string => (typeof value === 'number' ? numbers.format(value) : value);
 
     const t = (key: string, params: Params = {}): string => {
         const text = catalog[key];
         if (text === undefined) return key;
-        return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? String(params[name]) : match));
+        return text.replace(/\{(\w+)\}/g, (match, name: string) => (name in params ? format(params[name]) : match));
     };
 
     return {
