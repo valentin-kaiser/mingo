@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { createDefaultEffects } from '../a11y/effects';
 import { createRng } from './rng';
 import { createDefaultSettings } from './settings';
 import { createStorage, STORAGE_VERSION, type KeyValueStore } from './storage';
@@ -105,5 +106,45 @@ describe('round storage', () => {
         const store = new MemoryStore();
         store.setItem(roundsKey, JSON.stringify({ not: 'a list' }));
         expect(createStorage(store).loadRounds()).toEqual([]);
+    });
+});
+
+describe('display storage', () => {
+    const fallback = createDefaultEffects(false);
+
+    it('returns the fallback when no effects are stored', () => {
+        expect(createStorage(new MemoryStore()).loadEffects(fallback)).toEqual(fallback);
+    });
+
+    it('round-trips effects', () => {
+        const storage = createStorage(new MemoryStore());
+        const config = { ...fallback, theme: 'contrast' as const, fontScale: 130 as const, particles: 20 };
+        storage.saveEffects(config);
+        expect(storage.loadEffects(fallback)).toEqual(config);
+    });
+
+    it('repairs invalid stored effects with the fallback', () => {
+        const store = new MemoryStore();
+        store.setItem('mingo_effects', JSON.stringify({ version: STORAGE_VERSION, data: { theme: 'neon', particles: 999 } }));
+        const config = createStorage(store).loadEffects(fallback);
+        expect(config.theme).toBe(fallback.theme);
+        expect(config.particles).toBe(100);
+    });
+
+    it('remembers that the welcome dialog was seen', () => {
+        const storage = createStorage(new MemoryStore());
+        expect(storage.loadFirstRunDone()).toBe(false);
+        storage.saveFirstRunDone();
+        expect(storage.loadFirstRunDone()).toBe(true);
+    });
+
+    it('defaults the language to automatic and ignores unknown values', () => {
+        const store = new MemoryStore();
+        const storage = createStorage(store);
+        expect(storage.loadLocalePreference()).toBe('auto');
+        storage.saveLocalePreference('en');
+        expect(storage.loadLocalePreference()).toBe('en');
+        store.setItem('mingo_locale', JSON.stringify({ version: STORAGE_VERSION, data: 'fr' }));
+        expect(storage.loadLocalePreference()).toBe('auto');
     });
 });
