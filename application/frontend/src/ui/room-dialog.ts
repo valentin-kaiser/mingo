@@ -2,6 +2,7 @@ import type { I18n } from '../core/i18n';
 import { Role, RoomMode, type Participant } from '../gen/mingo/api/v1/rooms';
 import { CODE_CONNECTION_FAILED, RoomError, type RoomClient } from '../net/room-client';
 import { elements } from './dom';
+import { participantName } from './participant-name';
 
 const ROOM_QUERY_PARAMETER = 'room';
 const CODE_LENGTH = 6;
@@ -58,12 +59,6 @@ export function setupRoomDialog(client: RoomClient, i18n: I18n): void {
         return 'room.status-player';
     };
 
-    const displayName = (entry: Participant): string => {
-        if (entry.role === Role.ROLE_HOST) return i18n.t('room.host');
-        if (entry.role === Role.ROLE_BOARD) return i18n.t('room.board');
-        return entry.nickname !== '' ? entry.nickname : i18n.t('room.player-number', { number: entry.number });
-    };
-
     const renderRoster = (roster: Participant[], ownId: string, isHost: boolean): void => {
         const items = roster.map((entry) => rosterItem(entry, entry.id === ownId, isHost));
         form.roster.replaceChildren(...items);
@@ -81,7 +76,7 @@ export function setupRoomDialog(client: RoomClient, i18n: I18n): void {
 
         const name = document.createElement('span');
         name.className = 'roster-name';
-        name.textContent = isOwn ? `${displayName(entry)} ${i18n.t('room.you')}` : displayName(entry);
+        name.textContent = isOwn ? `${participantName(entry, i18n)} ${i18n.t('room.you')}` : participantName(entry, i18n);
         item.append(name);
 
         if (!entry.isConnected) {
