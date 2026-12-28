@@ -426,7 +426,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     effects.subscribe(showPad);
 
     view.open.addEventListener('click', () => {
-        if (soloActive || liveMode() !== null || !elements.game.root.hidden || !elements.quiz.root.hidden) return;
+        if (soloActive || liveMode() !== null || !elements.game.root.hidden || !elements.quiz.root.hidden || !elements.tower.root.hidden) return;
         soloActive = true;
         engine = null;
         finished = false;

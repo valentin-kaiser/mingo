@@ -10,6 +10,7 @@ import { setupBingoGame } from "./ui/bingo-game";
 import { createGameSwitch } from "./ui/game-switch";
 import { setupQuizGame } from "./ui/quiz-game";
 import { setupRhythmGame } from "./ui/rhythm-game";
+import { setupTowerGame } from "./ui/tower-game";
 import { setupEffectsDialog } from "./ui/effects-dialog";
 import { setupRoomDialog } from "./ui/room-dialog";
 import { setupTilt } from "./ui/tilt";
@@ -56,6 +57,7 @@ try {
     setupBingoGame({ client: rooms, i18n, storage, effects, celebration, gameSwitch });
     setupRhythmGame({ client: rooms, i18n, effects, celebration, gameSwitch });
     setupQuizGame({ client: rooms, i18n, effects, celebration, gameSwitch });
+    setupTowerGame({ client: rooms, i18n, effects, celebration, gameSwitch });
     // Set the room client to the window for debugging purposes
     (window as any).mingoRooms = rooms;
 

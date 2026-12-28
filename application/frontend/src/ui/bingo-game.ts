@@ -274,7 +274,7 @@ export function setupBingoGame(deps: BingoGameDeps): void {
     };
 
     const startSolo = (): void => {
-        if (mode !== null || !elements.rhythm.root.hidden || !elements.quiz.root.hidden) return;
+        if (mode !== null || !elements.rhythm.root.hidden || !elements.quiz.root.hidden || !elements.tower.root.hidden) return;
         open('solo');
         host = createHost(storage.loadSettings(), createRng(randomSeed()));
         if (host === null) {

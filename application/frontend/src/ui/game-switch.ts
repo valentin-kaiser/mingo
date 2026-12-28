@@ -2,9 +2,9 @@ import type { RoomClient } from '../net/room-client';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import { elements } from './dom';
 
-export type LiveGame = 'bingo' | 'rhythm' | 'quiz';
+export type LiveGame = 'bingo' | 'rhythm' | 'quiz' | 'tower';
 
-const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz'];
+const liveGames: readonly string[] = ['bingo', 'rhythm', 'quiz', 'tower'];
 const DEFAULT_GAME: LiveGame = 'bingo';
 
 export interface GameSwitch {
@@ -74,7 +74,7 @@ export function isLiveGame(value: string): value is LiveGame {
 
 // syncStage shows the board while no game screen is open.
 export function syncStage(): void {
-    elements.stage.hidden = !elements.game.root.hidden || !elements.rhythm.root.hidden || !elements.quiz.root.hidden;
+    elements.stage.hidden = !elements.game.root.hidden || !elements.rhythm.root.hidden || !elements.quiz.root.hidden || !elements.tower.root.hidden;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

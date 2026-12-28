@@ -31,6 +31,7 @@
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
     <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" fill="currentColor"/></symbol>
   </svg>
     <header>
@@ -59,6 +60,7 @@
       <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="toolbar.solo">Solo</span></button>
       <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><svg class="icon" aria-hidden="true"><use href="#i-rhythm"/></svg> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
       <button class="btn ghost" id="quizOpen" data-i18n-title="toolbar.quiz-title" title="Quiz-Arena spielen"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> <span data-i18n="toolbar.quiz">Quiz</span></button>
+      <button class="btn ghost" id="towerOpen" data-i18n-title="toolbar.tower-title" title="Zahlen-Verteidigung spielen"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> <span data-i18n="toolbar.tower">Verteidigung</span></button>
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span data-i18n="toolbar.settings">Einstellungen</span></button>
@@ -96,6 +98,7 @@
           <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+          <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
         </select>
         <button class="btn ghost" id="game-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="game-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -152,6 +155,7 @@
           <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+          <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
         </select>
         <button class="btn ghost" id="rhythm-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="rhythm-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -226,6 +230,7 @@
           <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
           <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+          <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
         </select>
         <button class="btn ghost" id="quiz-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="quiz-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -318,6 +323,76 @@
     <div id="quiz-scores-wrap" hidden>
       <h3 data-i18n="rhythm.ranking">Rangliste</h3>
       <ol class="rhythm-ranking" id="quiz-scores"></ol>
+    </div>
+  </section>
+
+  <section class="game tower" id="tower" hidden aria-labelledby="tower-title">
+    <div class="game-head">
+      <h2 id="tower-title" data-i18n="tower.title">Zahlen-Verteidigung</h2>
+      <div class="game-head-actions">
+        <select id="tower-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
+          <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
+          <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+          <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+          <option value="tower" data-i18n="game.kind-tower">Zahlen-Verteidigung</option>
+        </select>
+        <button class="btn ghost" id="tower-room-open" type="button" hidden data-i18n="game.room">Raum</button>
+        <button class="btn ghost" id="tower-pause" type="button" hidden data-i18n="tower.pause">Pause</button>
+        <button class="btn ghost" id="tower-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
+      </div>
+    </div>
+
+    <p class="game-status" id="tower-status" role="status"></p>
+
+    <fieldset class="group game-controls" id="tower-setup">
+      <legend data-i18n="tower.setup">Runde einstellen</legend>
+      <div class="row">
+        <label class="field" for="tower-grade"><span data-i18n="rhythm.grade">Klassenstufe</span></label>
+        <select id="tower-grade" class="sheet-select"></select>
+        <label class="field" for="tower-waves"><span data-i18n="tower.waves">Wellen</span></label>
+        <select id="tower-waves" class="sheet-select">
+          <option value="3">3</option>
+          <option value="5" selected>5</option>
+          <option value="8">8</option>
+        </select>
+        <label class="field" for="tower-pace"><span data-i18n="tower.pace">Tempo</span></label>
+        <select id="tower-pace" class="sheet-select">
+          <option value="0.5" data-i18n="tower.pace-calm">Ruhig</option>
+          <option value="0.75" data-i18n="tower.pace-relaxed">Gemütlich</option>
+          <option value="1" data-i18n="tower.pace-normal">Normal</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="tower-start" type="button" data-i18n="rhythm.start">Runde starten</button>
+      </div>
+    </fieldset>
+
+    <div id="tower-hud" hidden>
+      <div class="tower-hud">
+        <span id="tower-wave"></span>
+        <div class="boss-meter"><span data-i18n="tower.base">Basis</span><div class="meter" role="meter" id="tower-base-meter" aria-valuemin="0"><div class="meter-fill" id="tower-base-fill"></div></div></div>
+        <span id="tower-score"></span>
+      </div>
+      <div class="tower-field" id="tower-field" data-tilt>
+        <div class="tower-lanes" id="tower-lanes" role="list" data-i18n-aria-label="tower.field" aria-label="Spielfeld"></div>
+        <div class="tower-base" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></div>
+      </div>
+      <form class="rhythm-form" id="tower-form" autocomplete="off" hidden>
+        <label class="field" for="tower-answer"><span data-i18n="rhythm.answer">Antwort</span></label>
+        <input id="tower-answer" type="text" inputmode="text" autocomplete="off" maxlength="40" />
+        <button class="btn primary" type="submit" data-i18n="tower.fire">Abwehren</button>
+      </form>
+      <p class="game-feedback" id="tower-feedback" role="status"></p>
+      <div class="quiz-reveal" id="tower-miss" hidden>
+        <p id="tower-miss-text"></p>
+      </div>
+    </div>
+
+    <h3 id="tower-result" hidden></h3>
+
+    <div id="tower-scores-wrap" hidden>
+      <h3 data-i18n="tower.defenders">Verteidiger</h3>
+      <ol class="rhythm-ranking" id="tower-scores"></ol>
     </div>
   </section>
 

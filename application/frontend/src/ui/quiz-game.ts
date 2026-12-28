@@ -405,7 +405,7 @@ export function setupQuizGame(deps: QuizGameDeps): void {
     view.grade.value = String(DEFAULT_GRADE);
 
     view.open.addEventListener('click', () => {
-        const busy = !elements.game.root.hidden || !elements.rhythm.root.hidden;
+        const busy = !elements.game.root.hidden || !elements.rhythm.root.hidden || !elements.tower.root.hidden;
         if (soloActive || liveMode() !== null || busy) return;
         soloActive = true;
         state = null;

@@ -1333,3 +1333,58 @@ dialog {
     padding: var(--app-space-3) var(--app-space-4);
     border-left: 6px solid var(--app-color-accent);
 }
+
+/* Number defense */
+.tower-hud {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--app-space-4);
+}
+
+.tower-field {
+    position: relative;
+    height: min(26rem, 55vh);
+    border: 1px solid var(--app-color-outline);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-bg);
+    overflow: hidden;
+}
+
+.tower-lanes {
+    position: absolute;
+    inset: 0 0 3rem 0;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+}
+
+.tower-lane {
+    position: relative;
+    border-inline: 1px dashed var(--app-color-outline);
+}
+
+.tower-enemy {
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: calc(var(--progress, 0) * 100%);
+    transform: translate(-50%, calc(var(--progress, 0) * -100%));
+    transition: inset-block-start 120ms linear, transform 120ms linear;
+    padding: var(--app-space-2) var(--app-space-3);
+    border: 2px solid var(--app-color-accent-3);
+    border-radius: var(--app-radius-sm);
+    background: var(--app-color-surface);
+    font-weight: var(--app-weight-bold);
+    white-space: nowrap;
+}
+
+.tower-base {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    height: 3rem;
+    display: grid;
+    place-items: center;
+    border-block-start: 3px solid var(--app-color-accent);
+    color: var(--app-color-accent);
+}
