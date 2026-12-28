@@ -54,7 +54,7 @@ function launchBalloons(container: HTMLElement, count: number): void {
     for (let i = 0; i < count; i++) {
         const balloon = document.createElement('span');
         balloon.className = 'balloon';
-        balloon.textContent = '🎈';
+        balloon.append(createStar());
         // The position and speed differ per balloon, so they are set at runtime.
         balloon.style.left = Math.random() * width + 'px';
         balloon.style.animationDelay = (Math.random() * MAX_DELAY_S).toFixed(2) + 's';
@@ -63,6 +63,20 @@ function launchBalloons(container: HTMLElement, count: number): void {
         container.appendChild(balloon);
     }
     setTimeout(() => (container.innerHTML = ''), CLEAR_AFTER_MS);
+}
+
+const SVG_NAMESPACE = 'http://www.w3.org/2000/svg';
+const STAR_COLORS = 4;
+
+// createStar draws one confetti star from the icon sprite.
+function createStar(): SVGSVGElement {
+    const svg = document.createElementNS(SVG_NAMESPACE, 'svg');
+    svg.setAttribute('class', `icon star-${Math.floor(Math.random() * STAR_COLORS)}`);
+    svg.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS(SVG_NAMESPACE, 'use');
+    use.setAttribute('href', '#i-star');
+    svg.append(use);
+    return svg;
 }
 
 function glow(board: HTMLElement): void {

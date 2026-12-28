@@ -11,31 +11,61 @@
   <link rel="shortcut icon" href="/assets/icon/favicon.ico" />
 
   <link rel="stylesheet" href="/assets/css/styles.css" />
+  <link rel="stylesheet" href="/assets/css/arcade.css" />
 </head>
 
 <body>
-  <header>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <symbol id="i-rounds" viewBox="0 0 24 24"><path d="M12 3 3 8l9 5 9-5-9-5Z"/><path d="M3 12.5l9 5 9-5"/><path d="M3 16.5l9 5 9-5"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 9V3h10v6"/><path d="M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/><path d="M7 14h10v7H7z"/></symbol>
+    <symbol id="i-solo" viewBox="0 0 24 24"><path d="M6 8h12a4 4 0 0 1 4 4v2a3 3 0 0 1-5.4 1.8L15 14H9l-1.6 1.8A3 3 0 0 1 2 14v-2a4 4 0 0 1 4-4Z"/><path d="M7 10.5v3M5.5 12h3"/><path d="M16 11.5h.01M18 13h.01"/></symbol>
+    <symbol id="i-rhythm" viewBox="0 0 24 24"><path d="M4 14v-4M8 19V5M12 16V8M16 21V3M20 14v-4"/></symbol>
+    <symbol id="i-room" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M4.9 4.9a10 10 0 0 0 0 14.2M19.1 4.9a10 10 0 0 1 0 14.2"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/><circle cx="12" cy="12" r="6.5"/></symbol>
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-continue" viewBox="0 0 24 24"><path d="M4 5l8 7-8 7ZM13 5l8 7-8 7Z" fill="currentColor"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" fill="currentColor"/></symbol>
+  </svg>
+    <header>
     <div class="brand">
-      <div class="logo" aria-hidden="true"><span>M</span></div>
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 64 64">
+          <defs>
+            <linearGradient id="logo-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#c77dff"/></linearGradient>
+            <linearGradient id="logo-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6fd6"/><stop offset="1" stop-color="#3a1a8a"/></linearGradient>
+            <linearGradient id="logo-right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3fe0"/><stop offset="1" stop-color="#25106a"/></linearGradient>
+          </defs>
+          <path d="M32 4 56 18v8L32 40 8 26v-8Z" fill="url(#logo-top)"/>
+          <path d="M8 26 32 40v20L8 46Z" fill="url(#logo-left)"/>
+          <path d="M56 26 32 40v20l24-14Z" fill="url(#logo-right)"/>
+          <path d="M20 29V15l12 7 12-7v14" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 2)"/>
+        </svg>
+      </div>
       <div>
         <h1>Mingo</h1>
         <div class="subtitle" data-i18n="app.subtitle">Bingo – Kleines Einmaleins & Grundrechenarten</div>
       </div>
     </div>
     <div class="toolbar">
-      <button class="btn ghost" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><span aria-hidden="true">📚</span> <span data-i18n="toolbar.rounds">Runden</span></button>
-      <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><span aria-hidden="true">🖨️</span> <span data-i18n="toolbar.sheet">Zettel</span></button>
-      <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><span aria-hidden="true">🎮</span> <span data-i18n="toolbar.solo">Solo</span></button>
-      <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><span aria-hidden="true">🎵</span> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
-      <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><span aria-hidden="true">📡</span> <span data-i18n="toolbar.room">Live-Raum</span></button>
-      <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><span aria-hidden="true">🎛️</span> <span data-i18n="toolbar.display">Darstellung</span></button>
-      <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙️</span> <span data-i18n="toolbar.settings">Einstellungen</span></button>
+      <button class="btn ghost" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><svg class="icon" aria-hidden="true"><use href="#i-rounds"/></svg> <span data-i18n="toolbar.rounds">Runden</span></button>
+      <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg> <span data-i18n="toolbar.sheet">Zettel</span></button>
+      <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="toolbar.solo">Solo</span></button>
+      <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><svg class="icon" aria-hidden="true"><use href="#i-rhythm"/></svg> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
+      <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="toolbar.room">Live-Raum</span></button>
+      <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="toolbar.display">Darstellung</span></button>
+      <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span data-i18n="toolbar.settings">Einstellungen</span></button>
       <button class="btn danger" id="reset" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset-title" title="Alle gespeicherten Aufgaben löschen">Zurücksetzen</button>
     </div>
   </header>
 
   <main class="stage" aria-live="polite">
-    <section class="board" id="board" aria-labelledby="exercise-head">
+    <section class="board" id="board" data-tilt aria-labelledby="exercise-head">
       <div id="expression" class="expression placeholder">? ? ?</div>
     </section>
 
@@ -44,9 +74,9 @@
     </section>
 
     <section class="controls" id="controls">
-      <button class="btn" id="next" data-i18n="board.next">Weiter ➜</button>
-      <button class="btn" hidden id="continue" data-i18n="board.continue">Fortsetzen ⏩</button>
-      <button class="btn primary" hidden id="new" data-i18n="board.new-round">Neue Runde ⟳</button>
+      <button class="btn" id="next"><svg class="icon" aria-hidden="true"><use href="#i-next"/></svg> <span data-i18n="board.next">Weiter</span></button>
+      <button class="btn" hidden id="continue"><svg class="icon" aria-hidden="true"><use href="#i-continue"/></svg> <span data-i18n="board.continue">Fortsetzen</span></button>
+      <button class="btn primary" hidden id="new"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg> <span data-i18n="board.new-round">Neue Runde</span></button>
     </section>
     <div id="progress" class="progress" aria-live="polite" aria-atomic="true">0 / 0</div>
 
@@ -101,7 +131,7 @@
     </fieldset>
 
     <div id="game-card-wrap" class="game-card-wrap" hidden>
-      <div class="card-grid" id="game-card" role="group" data-i18n-aria-label="game.card" aria-label="Dein Bingo-Feld"></div>
+      <div class="card-grid" id="game-card" data-tilt role="group" data-i18n-aria-label="game.card" aria-label="Dein Bingo-Feld"></div>
       <div class="row">
         <button class="buzzer game-bingo" id="game-bingo" type="button" data-i18n="board.bingo">BINGO!</button>
       </div>
@@ -157,7 +187,7 @@
         <span><span data-i18n="rhythm.combo">Serie</span>: <strong id="rhythm-combo">0</strong></span>
         <span><span data-i18n="rhythm.left">Offen</span>: <strong id="rhythm-left">0</strong></span>
       </div>
-      <div class="rhythm-field" id="rhythm-field" data-i18n-aria-label="rhythm.field" aria-label="Spielfeld">
+      <div class="rhythm-field" id="rhythm-field" data-tilt data-i18n-aria-label="rhythm.field" aria-label="Spielfeld">
         <div class="rhythm-lane"></div><div class="rhythm-lane"></div><div class="rhythm-lane"></div>
         <div class="rhythm-line" aria-hidden="true"></div>
       </div>
@@ -190,7 +220,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="title" class="modal-title" data-i18n="settings.title">Einstellungen</h3>
-        <button class="btn ghost" id="settingsClose" data-i18n-aria-label="settings.close" aria-label="Einstellungen schließen">✖</button>
+        <button class="btn ghost" id="settingsClose" data-i18n-aria-label="settings.close" aria-label="Einstellungen schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <div class="settings">
@@ -221,7 +251,7 @@
     <div class="modal large">
       <div class="modal-head">
         <h3 id="roundsTitle" class="modal-title" data-i18n="rounds.title">Bisherige Runden</h3>
-        <button class="btn ghost" id="roundsClose" data-i18n-aria-label="rounds.close" aria-label="Runden anzeigen schließen">✖</button>
+        <button class="btn ghost" id="roundsClose" data-i18n-aria-label="rounds.close" aria-label="Runden anzeigen schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <div id="roundsList" class="rounds-list"></div>
@@ -232,7 +262,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="sheetTitle" class="modal-title" data-i18n="sheet.title">Bingo-Zettel</h3>
-        <button class="btn ghost" id="sheetClose" data-i18n-aria-label="sheet.close" aria-label="Zettel schließen">✖</button>
+        <button class="btn ghost" id="sheetClose" data-i18n-aria-label="sheet.close" aria-label="Zettel schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <div class="sheet-config">
@@ -250,14 +280,14 @@
           <span data-i18n="sheet.copies">Exemplare:</span>
           <input type="number" id="sheetCopies" class="sheet-number" min="1" max="35" value="10" />
         </label>
-        <button class="btn ghost" id="sheetRegenerate"><span aria-hidden="true">⟳</span> <span data-i18n="sheet.regenerate">Neu generieren</span></button>
+        <button class="btn ghost" id="sheetRegenerate"><svg class="icon" aria-hidden="true"><use href="#i-new"/></svg> <span data-i18n="sheet.regenerate">Neu generieren</span></button>
       </div>
 
       <div id="sheetError" class="sheet-error" hidden></div>
       <div id="sheetPreview" class="sheet-preview-wrap"></div>
 
       <div class="modal-actions">
-        <button class="btn primary" id="sheetPrint"><span aria-hidden="true">🖨️</span> <span data-i18n="sheet.print">Drucken</span></button>
+        <button class="btn primary" id="sheetPrint"><svg class="icon" aria-hidden="true"><use href="#i-print"/></svg> <span data-i18n="sheet.print">Drucken</span></button>
       </div>
     </div>
   </dialog>
@@ -266,7 +296,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="effectsTitle" class="modal-title" data-i18n="display.title">Darstellung und Effekte</h3>
-        <button class="btn ghost" id="effectsClose" data-i18n-aria-label="display.close" aria-label="Darstellung schließen">✖</button>
+        <button class="btn ghost" id="effectsClose" data-i18n-aria-label="display.close" aria-label="Darstellung schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <div class="settings">
@@ -305,7 +335,7 @@
             <label class="chip"><input type="checkbox" id="fx-haptics" /> <span data-i18n="display.haptics">Vibration</span></label>
           </div>
           <div class="row">
-            <button class="btn ghost" id="fx-preview" type="button"><span aria-hidden="true">▶</span> <span data-i18n="display.preview">Vorschau</span></button>
+            <button class="btn ghost" id="fx-preview" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="display.preview">Vorschau</span></button>
           </div>
         </fieldset>
 
@@ -363,7 +393,7 @@
     <div class="modal">
       <div class="modal-head">
         <h3 id="roomTitle" class="modal-title" data-i18n="room.title">Live-Raum</h3>
-        <button class="btn ghost" id="roomClose" data-i18n-aria-label="room.close" aria-label="Live-Raum schließen">✖</button>
+        <button class="btn ghost" id="roomClose" data-i18n-aria-label="room.close" aria-label="Live-Raum schließen"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
       </div>
 
       <p class="notice" id="roomError" role="alert" hidden></p>
@@ -430,7 +460,7 @@
 
       <div class="modal-actions">
         <button class="btn danger" id="welcome-all-off" type="button" data-i18n="display.all-off">Alle Effekte aus</button>
-        <button class="btn ghost" id="welcome-preview" type="button"><span aria-hidden="true">▶</span> <span data-i18n="display.preview">Vorschau</span></button>
+        <button class="btn ghost" id="welcome-preview" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> <span data-i18n="display.preview">Vorschau</span></button>
         <button class="btn primary" id="welcome-done" type="button" data-i18n="welcome.done">Los geht's</button>
       </div>
     </div>

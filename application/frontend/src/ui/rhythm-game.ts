@@ -57,6 +57,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     let publishTimer = 0;
     let board: BoardMessage | null = null;
     let feedback = '';
+    let feedbackKind = '';
     let noteViews = new Map<number, HTMLElement>();
     let shownMisses = 0;
 
@@ -126,6 +127,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         if (misses.length === shownMisses) return;
         shownMisses = misses.length;
         const problem = misses[misses.length - 1];
+        feedbackKind = 'missed';
         feedback = i18n.t('rhythm.missed', { prompt: promptText(problem), answer: formatAnswer(problem.answer, i18n.dateLocale) });
     };
 
@@ -161,6 +163,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         view.answer.value = '';
         if (outcome.kind === 'empty') return;
         feedback = outcomeText(outcome);
+        feedbackKind = outcome.kind;
         if (outcome.kind === 'hit' && effects.get().haptics && 'vibrate' in navigator) navigator.vibrate(HIT_VIBRATION_MS);
         afterInput();
     };
@@ -246,6 +249,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         view.result.hidden = !(plays() && finished);
         view.boardWrap.hidden = current === 'solo' || board === null;
         view.feedback.textContent = feedback;
+        view.feedback.dataset.kind = feedback === '' ? '' : feedbackKind;
         view.status.textContent = statusText(current);
         if (finished) renderResult();
         renderRanking();
@@ -452,6 +456,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     view.answer.addEventListener('input', () => {
         feedback = '';
         view.feedback.textContent = '';
+        view.feedback.dataset.kind = '';
     });
 }
 

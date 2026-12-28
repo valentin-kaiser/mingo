@@ -171,8 +171,8 @@ export function setupBingoGame(deps: BingoGameDeps): void {
         button.classList.toggle('is-wrong', isWrong);
         button.disabled = phase !== 'running';
         button.setAttribute('aria-pressed', String(isMarked));
-        // The state is written as a symbol and in the label, never by color alone.
-        button.textContent = isWrong ? `${value} ✗` : isMarked ? `${value} ✓` : String(value);
+        // The state is drawn as a badge by the stylesheet and written in the label, never by color alone.
+        button.textContent = String(value);
         button.setAttribute('aria-label', i18n.t(isWrong ? 'game.cell-wrong' : isMarked ? 'game.cell-marked' : 'game.cell-open', { number: value }));
         button.addEventListener('click', () => toggle(index));
         return button;
