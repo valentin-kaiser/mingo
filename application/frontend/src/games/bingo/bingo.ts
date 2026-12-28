@@ -1,3 +1,4 @@
+import type { I18n } from "../../core/i18n";
 import { randomSeed, createRng, type Rng } from "../../core/rng";
 import { createDefaultSettings, type Settings } from "../../core/settings";
 import { createStorage } from "../../core/storage";
@@ -11,8 +12,8 @@ var instance: Mingo | null = null;
 const storage = createStorage(localStorage);
 
 // Boot returns the Mingo singleton instance.
-export function Boot(): Mingo {
-    return instance ?? (instance = new Mingo());
+export function Boot(i18n: I18n): Mingo {
+    return instance ?? (instance = new Mingo(i18n));
 }
 
 class Mingo {
@@ -21,7 +22,10 @@ class Mingo {
     settings: Settings = createDefaultSettings();
     rng: Rng = createRng(randomSeed());
 
-    constructor() {
+    i18n: I18n;
+
+    constructor(i18n: I18n) {
+        this.i18n = i18n;
         this.setup();
     }
 
@@ -30,7 +34,7 @@ class Mingo {
         this.updateBingoButton();
         this.updateProgress();
         if (this.current) {
-            this.current.bingo ? this.bingo() : showExercise(this.current.last());
+            this.current.bingo ? this.bingo() : this.showLast();
             this.list();
         }
 
@@ -55,7 +59,7 @@ class Mingo {
         });
         elements.settings.close.addEventListener('click', () => elements.settings.dialog.close());
         elements.settings.save.addEventListener('click', () => {
-            if (!confirm('Einstellungen speichern? Die laufende Runde wird zurückgesetzt.')) return;
+            if (!confirm(this.i18n.t('settings.confirm-save'))) return;
             this.settings = readSettingsForm();
             storage.saveSettings(this.settings);
             this.current = Round.create(this.settings, this.rng);
@@ -95,11 +99,17 @@ class Mingo {
         storage.saveSettings(this.settings);
     }
 
+    // Show the latest exercise of the current round.
+    showLast() {
+        showExercise(this.current?.last() ?? null);
+        elements.note.textContent = this.i18n.t('note.hint');
+    }
+
     // Generate and show the next exercise.
     next() {
         let exercise = this.current?.new();
         if (!exercise) {
-            elements.note.textContent = 'Keine weiteren Aufgaben verfügbar. Drücke „Bingo!“, um die Runde zu beenden.';
+            elements.note.textContent = this.i18n.t('note.deck-empty');
             elements.board.style.display = 'none';
             elements.bingo.style.display = 'block';
             elements.next.style.display = 'none';
@@ -110,7 +120,7 @@ class Mingo {
             this.save();
             return;
         }
-        showExercise(exercise!);
+        this.showLast();
         this.list();
         this.updateBingoButton();
         this.updateProgress();
@@ -122,7 +132,7 @@ class Mingo {
         if (!this.current) return;
         if (!this.current.length()) {
             elements.list.style.display = 'none';
-            elements.note.textContent = 'Noch keine Aufgaben. Klicke „Weiter“, um die erste zu erstellen.';
+            elements.note.textContent = this.i18n.t('note.empty');
             return;
         }
 
@@ -144,7 +154,7 @@ class Mingo {
         if (!this.current) return;
         this.current.bingo = true;
         this.list(true);
-        elements.note.textContent = '🎉 Bingo! Alle Lösungen unten sichtbar.';
+        elements.note.textContent = this.i18n.t('note.bingo');
         elements.board.style.display = 'none';
         elements.bingo.style.display = 'none';
         elements.next.style.display = 'none';
@@ -158,8 +168,7 @@ class Mingo {
     continue() {
         if (!this.current) return;
         this.current.bingo = false;
-        showExercise(this.current.last());
-        elements.note.textContent = 'Auf „Bingo!“ drücken, wenn ihr fertig seid – oder „Weiter“ für die nächste Aufgabe.';
+        this.showLast();
         elements.board.style.display = 'block';
         elements.bingo.style.display = 'block';
         elements.next.style.display = 'block';
@@ -187,7 +196,7 @@ class Mingo {
         if (!this.current) return null;
         this.rounds.push(this.current);
         this.current = Round.create(this.settings, this.rng);
-        elements.note.textContent = 'Auf „Bingo!“ drücken, wenn ihr fertig seid – oder „Weiter“ für die nächste Aufgabe.';
+        elements.note.textContent = this.i18n.t('note.hint');
         elements.board.style.display = 'block';
         elements.bingo.style.display = 'block';
         elements.next.style.display = 'block';
@@ -226,7 +235,7 @@ class Mingo {
 
     // Reset the entire application state, clearing localStorage and reloading the page.
     reset() {
-        if (!confirm('Alle gespeicherten Runden und Einstellungen löschen?')) return;
+        if (!confirm(this.i18n.t('confirm.reset'))) return;
         this.settings = createDefaultSettings();
         this.current = Round.create(this.settings, this.rng);
         this.rounds = [];
@@ -249,6 +258,7 @@ class Mingo {
         const result = generateSheet(gridSize, this.settings, this.rng);
         if (!result.ok) return null;
 
+        const t = this.i18n.t;
         const showLogo = elements.sheet.showLogo.checked;
         const showInstructions = elements.sheet.showInstructions.checked;
 
@@ -256,17 +266,17 @@ class Mingo {
             ? `<div class="sheet-doc-header">
                 <div class="sheet-doc-logo">M</div>
                 <div>
-                    <p class="sheet-doc-title">Mathe-Bingo</p>
-                    <p class="sheet-doc-subtitle">Mingo &ndash; Kleines Einmaleins &amp; Grundrechenarten</p>
+                    <p class="sheet-doc-title">${t('sheet.doc-title')}</p>
+                    <p class="sheet-doc-subtitle">${t('sheet.doc-subtitle')}</p>
                 </div>
                </div>`
             : '';
 
         const instructionsHtml = showInstructions
             ? `<ol class="sheet-instructions">
-                <li>Löse die angezeigte Aufgabe im Kopf.</li>
-                <li>Findest du das Ergebnis auf deinem Zettel? Kreise es ein.</li>
-                <li>Eine volle Reihe (waagerecht, senkrecht oder diagonal)? Ruf laut: <strong>BINGO!</strong></li>
+                <li>${t('sheet.instruction-1')}</li>
+                <li>${t('sheet.instruction-2')}</li>
+                <li>${t('sheet.instruction-3')} <strong>${t('sheet.instruction-3-call')}</strong></li>
                </ol>`
             : '';
 
@@ -288,7 +298,7 @@ class Mingo {
         // Validate pool size with a dry run
         const probe = generateSheet(gridSize, this.settings, this.rng);
         if (!probe.ok) {
-            elements.sheet.error.textContent = `Nicht genug einzigartige Ergebnisse für ein ${probe.gridSize}×${probe.gridSize}-Blatt. Gefunden: ${probe.found}, benötigt: ${probe.needed}. Bitte Einstellungen anpassen (z. B. größeren Zahlenbereich oder mehr Operationen).`;
+            elements.sheet.error.textContent = this.i18n.t('sheet.error-pool', { size: probe.gridSize, found: probe.found, needed: probe.needed });
             elements.sheet.error.classList.remove('hidden');
             elements.sheet.preview.innerHTML = '';
             elements.sheet.print.disabled = true;
@@ -305,7 +315,7 @@ class Mingo {
             const html = this.buildSheetHtml(gridSize);
             if (!html) break;
             const label = copies > 1
-                ? `<p class="sheet-copies-badge">Version ${i + 1} von ${copies}</p>`
+                ? `<p class="sheet-copies-badge">${this.i18n.t('sheet.copy-badge', { number: i + 1, total: copies })}</p>`
                 : '';
             pages.push(`<div class="sheet-preview-page">${label}${html}</div>`);
         }
@@ -364,8 +374,8 @@ class Mingo {
         `;
 
         const fullHtml = `<!DOCTYPE html>
-<html lang="de">
-<head><meta charset="UTF-8"><title>Bingo-Zettel</title>
+<html lang="${this.i18n.locale}">
+<head><meta charset="UTF-8"><title>${this.i18n.t('sheet.title')}</title>
 <style>${printCss}</style>
 </head>
 <body>${pages.join('')}</body>
@@ -385,12 +395,12 @@ class Mingo {
         elements.rounds.dialog.showModal()
 
         if (!this.rounds.length) {
-            elements.rounds.list.innerHTML = '<p>Noch keine gespeicherten Runden.</p>';
+            elements.rounds.list.innerHTML = `<p>${this.i18n.t('rounds.empty')}</p>`;
             return;
         }
 
         const roundsHtml = this.rounds.map((round, index) => {
-            const date = round.name();
+            const date = round.name(this.i18n.dateLocale);
             const exercisesHtml = round.list().map((e, i) =>
                 `<tr>
                 <td style="width:42px; opacity:.7">${i + 1}</td>
@@ -400,7 +410,7 @@ class Mingo {
                 </tr>`
             ).join('');
             return `<div class="round">
-                <h3>Runde ${index + 1} <small>(${date})</small></h3>
+                <h3>${this.i18n.t('rounds.heading', { number: index + 1 })} <small>(${date})</small></h3>
                 <table><tbody>${exercisesHtml}</tbody></table>
             </div>`;
         }).join('<hr/>');

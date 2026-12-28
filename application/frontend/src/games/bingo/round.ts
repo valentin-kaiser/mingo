@@ -51,8 +51,8 @@ export class Round {
         };
     }
 
-    name(): string {
-        return this.timestamp.toLocaleString('de-DE', {
+    name(dateLocale: string): string {
+        return this.timestamp.toLocaleString(dateLocale, {
             year: '2-digit',
             month: '2-digit',
             day: '2-digit',

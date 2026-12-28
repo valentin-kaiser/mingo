@@ -60,7 +60,6 @@ export function showExercise(exercise: Exercise | null) {
   elements.expression.textContent = exercise.expression;
   elements.expression.dataset.answer = exercise.answer.toString();
   elements.expression.classList.remove('placeholder');
-  elements.note.textContent = 'Auf „Bingo!“ drücken, wenn ihr fertig seid – oder „Weiter“ für die nächste Aufgabe.';
 }
 
 export function showPlaceholder() {
