@@ -1,0 +1,344 @@
+/* Pixel skin: flat colours, hard edges and offset shadows instead of glow,
+   gradients and blur. It is linked last and overrides the arcade skin. */
+:root {
+    --app-radius-sm: 0;
+    --app-radius-md: 0;
+    --app-radius-lg: 0;
+    --app-radius-pill: 0;
+    --app-font-display-family: "Lucida Console", "Courier New", ui-monospace, monospace;
+    --app-font-family: "Lucida Console", "Courier New", ui-monospace, monospace;
+    --app-heading-spacing: .06em;
+    --app-fx-depth: var(--app-color-border);
+    --app-fx-drop: color-mix(in srgb, var(--app-color-border) 28%, transparent);
+    --app-fx-shine: transparent;
+    --app-fx-field: var(--app-color-surface);
+    --app-fx-panel: var(--app-color-surface);
+    --pixel-edge: 3px;
+    --pixel-step: 4px;
+}
+
+:root[data-readable-font="on"] {
+    --app-font-family: var(--app-font-family-readable);
+    --app-font-display-family: var(--app-font-family-readable);
+}
+
+html::before,
+html::after {
+    display: none;
+}
+
+body {
+    background:
+        radial-gradient(circle, var(--app-fx-grid) 2px, transparent 2.5px) 0 0 / 24px 24px,
+        var(--app-color-bg);
+    font-weight: 700;
+}
+
+header {
+    background: var(--app-color-surface);
+    backdrop-filter: none;
+    border-bottom: var(--pixel-edge) solid var(--app-color-border);
+    box-shadow: 0 var(--pixel-step) 0 var(--app-fx-drop);
+}
+
+h1 {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--app-color-text);
+}
+
+.logo svg,
+.card-art svg,
+.td-enemy .enemy-art,
+.tower-art {
+    filter: none;
+    shape-rendering: crispEdges;
+    image-rendering: pixelated;
+}
+
+:root[data-motion="full"] .logo svg {
+    animation: none;
+}
+
+.btn,
+.btn.ghost,
+.chip,
+.card-mode,
+.card-tool {
+    border: var(--pixel-edge) solid var(--app-color-border);
+    border-radius: 0;
+    background: var(--app-color-surface);
+    backdrop-filter: none;
+    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-border);
+    color: var(--app-color-text);
+    transition: none;
+}
+
+.btn:hover:not(:disabled),
+.card-mode:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    border-color: var(--app-color-border);
+    background: var(--app-color-surface-head);
+    box-shadow: 6px 6px 0 var(--app-color-border);
+}
+
+.btn:active:not(:disabled),
+.card-mode:active:not(:disabled) {
+    transform: translate(var(--pixel-step), var(--pixel-step));
+    box-shadow: 0 0 0 var(--app-color-border);
+}
+
+.btn.primary,
+.card-mode.is-live {
+    background: var(--app-color-accent);
+    color: var(--app-color-on-accent);
+    border-color: var(--app-color-border);
+    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-border);
+}
+
+.btn.danger {
+    background: var(--app-color-danger);
+    color: var(--app-color-on-danger);
+    border-color: var(--app-color-border);
+    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-border);
+}
+
+.btn.is-live {
+    box-shadow: var(--pixel-step) var(--pixel-step) 0 var(--app-color-accent);
+}
+
+input[type="text"],
+input[type="number"],
+input:not([type]),
+select,
+.sheet-select,
+.sheet-number,
+textarea {
+    border: var(--pixel-edge) solid var(--app-color-border);
+    border-radius: 0;
+    box-shadow: inset var(--pixel-step) var(--pixel-step) 0 var(--app-fx-drop);
+    background-color: var(--app-color-surface);
+}
+
+input[type="text"]:focus,
+input[type="number"]:focus,
+input:not([type]):focus,
+select:focus,
+.sheet-select:focus,
+.sheet-number:focus,
+textarea:focus {
+    border-color: var(--app-color-accent-2);
+    box-shadow: 0 0 0 var(--pixel-edge) var(--app-color-accent-2);
+}
+
+input[type="checkbox"] {
+    border-radius: 0;
+    border-width: var(--pixel-edge);
+    box-shadow: none;
+}
+
+input[type="checkbox"]:checked {
+    background: var(--app-color-accent);
+    box-shadow: none;
+}
+
+input[type="range"] {
+    border-radius: 0;
+    background: var(--app-color-border-soft);
+    border: var(--pixel-edge) solid var(--app-color-border);
+    box-shadow: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+    border-radius: 0;
+    background: var(--app-color-accent);
+    border: var(--pixel-edge) solid var(--app-color-border);
+    box-shadow: none;
+}
+
+input[type="range"]::-moz-range-thumb {
+    border-radius: 0;
+    background: var(--app-color-accent);
+    border: var(--pixel-edge) solid var(--app-color-border);
+    box-shadow: none;
+}
+
+.board,
+.modal,
+.group,
+.game-card,
+.notice,
+.td-task,
+.td-stage {
+    border: var(--pixel-edge) solid var(--app-color-border);
+    border-radius: 0;
+    background: var(--app-color-surface);
+    backdrop-filter: none;
+    box-shadow: 6px 6px 0 var(--app-color-border);
+    transform: none;
+}
+
+dialog::backdrop {
+    backdrop-filter: none;
+}
+
+.game-card:hover {
+    box-shadow: 8px 8px 0 var(--app-color-accent);
+}
+
+:root[data-motion="full"] .game-card {
+    animation: none;
+}
+
+.card-art {
+    background: var(--card-sky, var(--app-color-surface-head));
+    border-bottom: var(--pixel-edge) solid var(--app-color-border);
+}
+
+.game-card:nth-child(6n + 1) { --card-sky: #cfe6ff; }
+.game-card:nth-child(6n + 2) { --card-sky: #ffe2b8; }
+.game-card:nth-child(6n + 3) { --card-sky: #e0d4ff; }
+.game-card:nth-child(6n + 4) { --card-sky: #d4f0c8; }
+.game-card:nth-child(6n + 5) { --card-sky: #ffd6dc; }
+.game-card:nth-child(6n + 6) { --card-sky: #fff0a8; }
+
+:root[data-theme="dark"] .card-art {
+    background: color-mix(in srgb, var(--card-sky) 22%, var(--app-color-bg));
+}
+
+.td-stage {
+    background: linear-gradient(180deg, #9bd1ff 0 38%, #7fc46a 38% 100%);
+}
+
+.td-board {
+    border-radius: 0;
+    border: var(--pixel-edge) solid var(--app-color-border);
+    box-shadow: none;
+    background:
+        repeating-linear-gradient(0deg, transparent 0 47px, rgba(29, 36, 51, .14) 47px 48px),
+        repeating-linear-gradient(90deg, transparent 0 47px, rgba(29, 36, 51, .14) 47px 48px),
+        #8ed07a;
+}
+
+.td-path {
+    background: #d9b779;
+    border-inline: var(--pixel-edge) solid #8a6a3a;
+}
+
+.td-pad.is-empty::before {
+    border-radius: 0;
+    border: var(--pixel-edge) dashed var(--app-color-border);
+    background: #fffdf5;
+    color: var(--app-color-border);
+}
+
+.td-bolt,
+.td-boom {
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.td-hp {
+    border-radius: 0;
+    border: 2px solid var(--app-color-border);
+}
+
+.meter,
+.meter-fill,
+.boss-meter .meter {
+    border-radius: 0;
+}
+
+[hidden] {
+    display: none;
+}
+
+/* Win animations, one per game. Squares that fall, burst or rise. */
+.win-bit {
+    position: fixed;
+    inset-inline-start: var(--x);
+    inset-block-start: var(--y, 0);
+    width: .85rem;
+    height: .85rem;
+    border: 2px solid var(--app-color-border);
+    pointer-events: none;
+    z-index: 30;
+    animation-delay: var(--delay, 0s);
+    animation-duration: var(--dur, 1.6s);
+    animation-fill-mode: both;
+}
+
+.win-color-0 { background: #ffd43b; }
+.win-color-1 { background: #51cf66; }
+.win-color-2 { background: #4dabf7; }
+.win-color-3 { background: #ff6b8b; }
+
+.win-fireworks {
+    animation-name: win-burst;
+    animation-timing-function: cubic-bezier(.1, .8, .3, 1);
+}
+
+@keyframes win-burst {
+    from { transform: translate(0, 0); opacity: 1; }
+    80% { opacity: 1; }
+    to { transform: translate(var(--dx), calc(var(--dy) + 60px)); opacity: 0; }
+}
+
+.win-coins {
+    inset-block-start: -2rem;
+    width: 1.4rem;
+    height: 1.4rem;
+    border-radius: 50%;
+    background: #ffd43b;
+    animation-name: win-fall;
+    animation-timing-function: linear;
+}
+
+@keyframes win-fall {
+    from { transform: translateY(0) scaleX(1); opacity: 1; }
+    50% { transform: translateY(55vh) scaleX(.2); }
+    to { transform: translateY(110vh) scaleX(1); opacity: 1; }
+}
+
+.win-equalizer {
+    inset-block: auto 0;
+    width: 4%;
+    height: var(--height);
+    transform-origin: 50% 100%;
+    animation-name: win-bars;
+    animation-iteration-count: 3;
+    animation-timing-function: steps(6, end);
+}
+
+@keyframes win-bars {
+    from { transform: scaleY(.05); }
+    50% { transform: scaleY(1); }
+    to { transform: scaleY(.1); }
+}
+
+.win-sparkles {
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    border: 0;
+    width: 1.6rem;
+    height: 1.6rem;
+    animation-name: win-twinkle;
+    animation-timing-function: steps(5, end);
+}
+
+@keyframes win-twinkle {
+    0%, 100% { transform: scale(0) rotate(0); }
+    50% { transform: scale(1.4) rotate(90deg); }
+}
+
+.win-cards {
+    inset-block-start: -3rem;
+    width: 1.6rem;
+    height: 2.2rem;
+    animation-name: win-flip;
+    animation-timing-function: linear;
+}
+
+@keyframes win-flip {
+    from { transform: translateY(0) rotateY(0); }
+    to { transform: translateY(112vh) rotateY(900deg); }
+}
