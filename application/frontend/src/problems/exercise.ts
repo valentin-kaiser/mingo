@@ -1,0 +1,58 @@
+import type { Settings } from '../core/settings';
+
+export type Operator = '+' | '-' | '*' | '/';
+
+export interface Exercise {
+    expression: string;
+    operation: Operator;
+    answer: number;
+    a: number;
+    b: number;
+}
+
+const decimalPrecision = 100;
+
+const operatorSymbols: Record<Operator, string> = {
+    '+': '+',
+    '-': '-',
+    '*': '×',
+    '/': '÷',
+};
+
+// enumerateExercises returns every exercise the settings allow, ordered by a, b
+// and operator. It is the single source for decks and bingo sheets.
+export function enumerateExercises(settings: Settings): Exercise[] {
+    const all: Exercise[] = [];
+    for (let a = 1; a <= settings.maxRange; a++) {
+        for (let b = 1; b <= settings.maxRange; b++) {
+            for (const operation of settings.operations) {
+                const answer = solve(operation, a, b, settings);
+                if (answer === undefined) continue;
+                all.push({
+                    expression: `${a} ${operatorSymbols[operation]} ${b}`,
+                    operation,
+                    answer,
+                    a,
+                    b,
+                });
+            }
+        }
+    }
+    return all;
+}
+
+// solve returns the result, or undefined when the settings exclude the exercise.
+function solve(operation: Operator, a: number, b: number, settings: Settings): number | undefined {
+    switch (operation) {
+        case '+':
+            return a + b;
+        case '-':
+            if (settings.noNegative && b > a) return undefined;
+            return a - b;
+        case '*':
+            return a * b;
+        case '/':
+            if (settings.wholeDivision && a % b !== 0) return undefined;
+            return Math.round((a / b) * decimalPrecision) / decimalPrecision;
+    }
+}

@@ -1,4 +1,4 @@
-import { Exercise } from "./exercise";
+import type { Exercise } from "../problems/exercise";
 
 export const elements = {
   expression: $('#expression'),

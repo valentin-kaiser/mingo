@@ -1,9 +1,11 @@
-import { elements, showExercise, showPlaceholder } from "./dom";
-import { Exercise } from "./exercise";
-import { Round } from "./rounds";
-import { settings, Settings } from "./settings";
-import { generateSheet, GridSize } from "./sheet";
-import * as storage from "./storage";
+import { randomSeed, createRng, type Rng } from "../../core/rng";
+import { createDefaultSettings, type Settings } from "../../core/settings";
+import * as storage from "../../core/storage";
+import type { Exercise } from "../../problems/exercise";
+import { elements, showExercise, showPlaceholder } from "../../ui/dom";
+import { readSettingsForm, writeSettingsForm } from "../../ui/settings-form";
+import { Round } from "./round";
+import { generateSheet, type GridSize } from "./sheet";
 
 var instance: Mingo | null = null;
 
@@ -15,7 +17,8 @@ export function Boot(): Mingo {
 class Mingo {
     current: Round | null = null;
     rounds: Round[] = [];
-    settings: Settings = settings;
+    settings: Settings = createDefaultSettings();
+    rng: Rng = createRng(randomSeed());
 
     constructor() {
         this.setup();
@@ -45,12 +48,16 @@ class Mingo {
         elements.sheet.showLogo.addEventListener('change', () => this.refreshSheetPreview());
         elements.sheet.showInstructions.addEventListener('change', () => this.refreshSheetPreview());
         elements.sheet.copies.addEventListener('change', () => this.refreshSheetPreview());
-        elements.settings.open.addEventListener('click', () => elements.settings.dialog.showModal());
+        elements.settings.open.addEventListener('click', () => {
+            writeSettingsForm(this.settings);
+            elements.settings.dialog.showModal();
+        });
         elements.settings.close.addEventListener('click', () => elements.settings.dialog.close());
         elements.settings.save.addEventListener('click', () => {
             if (!confirm('Einstellungen speichern? Die laufende Runde wird zurückgesetzt.')) return;
+            this.settings = readSettingsForm();
             storage.saveSettings(this.settings);
-            this.current = new Round();
+            this.current = Round.create(this.settings, this.rng);
             this.updateBingoButton();
             this.updateProgress();
             showPlaceholder();
@@ -63,7 +70,6 @@ class Mingo {
             const target = e.currentTarget as HTMLInputElement;
             elements.settings.labels.maxRange.textContent = `1–${target.value}`;
         });
-        elements.settings.labels.maxRange.textContent = `1–${elements.settings.inputs.maxRange.value}`;
 
         window.addEventListener('keydown', (e: KeyboardEvent) => {
             if (e.key === ' ' || e.key === 'Enter') {
@@ -75,17 +81,10 @@ class Mingo {
 
     // Load state from localStorage.
     load() {
-        this.current = storage.loadCurrentRound();
+        this.settings = storage.loadSettings();
+        this.current = storage.loadCurrentRound() ?? Round.create(this.settings, this.rng);
         this.rounds = storage.loadRounds();
-        // Apply saved settings to the DOM via the singleton setters so that both
-        // the game (which reads settings.* directly) and the sheet generator see
-        // the correct values. Keep this.settings pointing at the live singleton.
-        const saved = storage.loadSettings();
-        settings.operations  = saved.operations;
-        settings.maxRange    = saved.maxRange;
-        settings.noNegative  = saved.noNegative;
-        settings.wholeDivision = saved.wholeDivision;
-        settings.duplicates  = saved.duplicates;
+        writeSettingsForm(this.settings);
     }
 
     // Save state to localStorage.
@@ -186,7 +185,7 @@ class Mingo {
     new() {
         if (!this.current) return null;
         this.rounds.push(this.current);
-        this.current = new Round();
+        this.current = Round.create(this.settings, this.rng);
         elements.note.textContent = 'Auf „Bingo!“ drücken, wenn ihr fertig seid – oder „Weiter“ für die nächste Aufgabe.';
         elements.board.style.display = 'block';
         elements.bingo.style.display = 'block';
@@ -227,13 +226,10 @@ class Mingo {
     // Reset the entire application state, clearing localStorage and reloading the page.
     reset() {
         if (!confirm('Alle gespeicherten Runden und Einstellungen löschen?')) return;
-        this.current = new Round();
+        this.settings = createDefaultSettings();
+        this.current = Round.create(this.settings, this.rng);
         this.rounds = [];
-        settings.operations    = ['+', '-', '*', '/'];
-        settings.maxRange      = 10;
-        settings.noNegative    = true;
-        settings.wholeDivision = true;
-        settings.duplicates    = false;
+        writeSettingsForm(this.settings);
         this.list();
         storage.saveCurrentRound(this.current);
         storage.saveRounds(this.rounds);
@@ -249,7 +245,7 @@ class Mingo {
     // Builds the HTML for a single bingo sheet document (header + instructions + grid).
     // Returns null if the answer pool is too small.
     private buildSheetHtml(gridSize: GridSize): string | null {
-        const result = generateSheet(gridSize, this.settings);
+        const result = generateSheet(gridSize, this.settings, this.rng);
         if (!result.ok) return null;
 
         const showLogo = elements.sheet.showLogo.checked;
@@ -289,9 +285,9 @@ class Mingo {
         const gridSize = parseInt(elements.sheet.gridSize.value) as GridSize;
 
         // Validate pool size with a dry run
-        const probe = generateSheet(gridSize, this.settings);
+        const probe = generateSheet(gridSize, this.settings, this.rng);
         if (!probe.ok) {
-            elements.sheet.error.textContent = probe.error;
+            elements.sheet.error.textContent = `Nicht genug einzigartige Ergebnisse für ein ${probe.gridSize}×${probe.gridSize}-Blatt. Gefunden: ${probe.found}, benötigt: ${probe.needed}. Bitte Einstellungen anpassen (z. B. größeren Zahlenbereich oder mehr Operationen).`;
             elements.sheet.error.classList.remove('hidden');
             elements.sheet.preview.innerHTML = '';
             elements.sheet.print.disabled = true;

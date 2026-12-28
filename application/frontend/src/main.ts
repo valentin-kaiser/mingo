@@ -1,4 +1,4 @@
-import { Boot } from "./mingo/mingo";
+import { Boot } from "./games/bingo/bingo";
 
 try {
     let m = Boot();

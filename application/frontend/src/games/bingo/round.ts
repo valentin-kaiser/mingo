@@ -1,16 +1,24 @@
-import { Deck, Exercise } from "./exercise";
+import type { Rng } from '../../core/rng';
+import type { Settings } from '../../core/settings';
+import type { Exercise } from '../../problems/exercise';
+import { Deck } from './deck';
 
 export class Round {
     private timestamp: Date;
-    private exercises: Exercise[] = [];
+    private exercises: Exercise[];
     private deck: Deck;
-    bingo: boolean = false;
+    bingo: boolean;
 
-    constructor(timestamp: Date = new Date(), exercises: Exercise[] = [], deck: Deck = new Deck(), bingo: boolean = false) {
+    constructor(timestamp: Date, exercises: Exercise[], deck: Deck, bingo: boolean) {
         this.timestamp = timestamp;
         this.exercises = exercises;
         this.deck = deck;
         this.bingo = bingo;
+    }
+
+    // create starts a new round with a freshly built deck.
+    static create(settings: Settings, rng: Rng): Round {
+        return new Round(new Date(), [], Deck.build(settings, rng), false);
     }
 
     name(): string {
@@ -24,7 +32,7 @@ export class Round {
     }
 
     new(): Exercise | null {
-        let exercise = this.deck.next();
+        const exercise = this.deck.next();
         if (!exercise) {
             return null;
         }
