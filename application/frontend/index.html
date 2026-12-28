@@ -48,7 +48,7 @@
 
     <div id="note" class="note" data-i18n="note.empty">Noch keine Aufgaben. Klicke „Weiter“, um die erste zu erstellen.</div>
 
-    <section class="list" id="list" data-i18n-aria-label="board.list-label" aria-label="Aufgabenliste">
+    <section class="list" id="list" hidden data-i18n-aria-label="board.list-label" aria-label="Aufgabenliste">
     </section>
   </main>
 
@@ -56,12 +56,12 @@
 
   <dialog id="settings" aria-labelledby="title">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <h3 id="title" style="margin:0;" data-i18n="settings.title">Einstellungen</h3>
+      <div class="modal-head">
+        <h3 id="title" class="modal-title" data-i18n="settings.title">Einstellungen</h3>
         <button class="btn ghost" id="settingsClose" data-i18n-aria-label="settings.close" aria-label="Einstellungen schließen">✖</button>
       </div>
 
-      <div class="settings" style="margin-top:8px;">
+      <div class="settings">
         <div class="row" data-i18n-aria-label="settings.operations" aria-label="Operationen">
           <label class="chip"><input type="checkbox" id="op-addition" checked> <span data-i18n="settings.addition">Addition (+)</span></label>
           <label class="chip"><input type="checkbox" id="op-subtraction" checked> <span data-i18n="settings.subtraction">Subtraktion (−)</span></label>
@@ -79,7 +79,7 @@
         </div>
       </div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <div class="modal-actions">
         <button class="btn primary" id="settingsSave" data-i18n="settings.save">OK</button>
       </div>
     </div>
@@ -87,19 +87,19 @@
 
   <dialog id="roundsDialog" aria-labelledby="roundsTitle">
     <div class="modal large">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <h3 id="roundsTitle" style="margin:0;" data-i18n="rounds.title">Bisherige Runden</h3>
+      <div class="modal-head">
+        <h3 id="roundsTitle" class="modal-title" data-i18n="rounds.title">Bisherige Runden</h3>
         <button class="btn ghost" id="roundsClose" data-i18n-aria-label="rounds.close" aria-label="Runden anzeigen schließen">✖</button>
       </div>
 
-      <div id="roundsList" style="margin-top:8px; max-height:60vh; overflow:auto;"></div>
+      <div id="roundsList" class="rounds-list"></div>
     </div>
   </dialog>
 
   <dialog id="sheetDialog" aria-labelledby="sheetTitle">
     <div class="modal">
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-        <h3 id="sheetTitle" style="margin:0;" data-i18n="sheet.title">Bingo-Zettel</h3>
+      <div class="modal-head">
+        <h3 id="sheetTitle" class="modal-title" data-i18n="sheet.title">Bingo-Zettel</h3>
         <button class="btn ghost" id="sheetClose" data-i18n-aria-label="sheet.close" aria-label="Zettel schließen">✖</button>
       </div>
 
@@ -121,10 +121,10 @@
         <button class="btn ghost" id="sheetRegenerate"><span aria-hidden="true">⟳</span> <span data-i18n="sheet.regenerate">Neu generieren</span></button>
       </div>
 
-      <div id="sheetError" class="sheet-error hidden"></div>
+      <div id="sheetError" class="sheet-error" hidden></div>
       <div id="sheetPreview" class="sheet-preview-wrap"></div>
 
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
+      <div class="modal-actions">
         <button class="btn primary" id="sheetPrint"><span aria-hidden="true">🖨️</span> <span data-i18n="sheet.print">Drucken</span></button>
       </div>
     </div>

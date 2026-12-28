@@ -1,124 +1,218 @@
-﻿:root {
-    --bg: #0b1221;
-    --bg-2: #0f172a;
-    --card: #0e1629;
-    --soft: #1f2a44;
-    --muted: #94a3b8;
-    --text: #e5e7eb;
-    --accent: #22c55e;
-    --accent-2: #60a5fa;
-    --danger: #ef4444;
-    --radius: 20px;
-    --shadow: 0 20px 60px rgba(0, 0, 0, .45);
+:root {
+    /* Colors */
+    --app-color-bg: #0b1221;
+    --app-color-bg-2: #0f172a;
+    --app-color-bg-glow-1: #1e293b;
+    --app-color-bg-glow-2: #0b2e4f;
+    --app-color-surface: #0e1629;
+    --app-color-surface-head: #0c1527;
+    --app-color-border: #1f2a44;
+    --app-color-border-soft: #243049;
+    --app-color-muted: #94a3b8;
+    --app-color-text: #e5e7eb;
+    --app-color-accent: #22c55e;
+    --app-color-accent-dark: #25a06b;
+    --app-color-accent-2: #60a5fa;
+    --app-color-danger: #ef4444;
+    --app-color-danger-dark: #b91c1c;
+    --app-color-on-accent: #052013;
+    --app-color-on-danger: #220203;
+    --app-color-on-buzzer: #ffffff;
+    --app-color-backdrop: rgba(3, 6, 12, .6);
+    --app-color-danger-bg: rgba(239, 68, 68, .08);
+    --app-color-danger-border: rgba(239, 68, 68, .35);
+    --app-color-accent-glow: rgba(34, 197, 94, .7);
+    --app-color-accent-glow-off: rgba(34, 197, 94, 0);
+    --app-color-accent-2-ring: rgba(96, 165, 250, .6);
+    --app-color-sheen: rgba(255, 255, 255, .03);
+    --app-color-sheen-faint: rgba(255, 255, 255, .01);
+
+    /* Shadows */
+    --app-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+    --app-shadow-raised: 0 18px 60px rgba(0, 0, 0, .55);
+    --app-shadow-text: 0 8px 40px rgba(0, 0, 0, .35);
+    --app-shadow-balloon: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+    --app-shadow-buzzer:
+        0 15px 30px rgba(0, 0, 0, .45),
+        inset 0 8px 18px rgba(255, 255, 255, .15),
+        inset 0 -12px 18px rgba(0, 0, 0, .25);
+    --app-shadow-buzzer-off:
+        0 8px 18px rgba(0, 0, 0, .35),
+        inset 0 6px 12px rgba(255, 255, 255, .08),
+        inset 0 -8px 12px rgba(0, 0, 0, .18);
+
+    /* Spacing */
+    --app-space-1: 4px;
+    --app-space-2: 8px;
+    --app-space-3: 12px;
+    --app-space-4: 16px;
+    --app-space-5: 20px;
+    --app-space-6: 24px;
+    --app-space-7: 30px;
+    --app-gutter: clamp(16px, 4vw, 40px);
+    --app-gutter-narrow: clamp(12px, 4vw, 40px);
+
+    /* Radius */
+    --app-radius-sm: 8px;
+    --app-radius-md: 12px;
+    --app-radius-lg: 16px;
+    --app-radius-xl: 20px;
+    --app-radius-pill: 999px;
+
+    /* Typography */
+    --app-font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Inter, Ubuntu, Cantarell, "Noto Sans", Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    --app-font-xs: 12px;
+    --app-font-sm: 13px;
+    --app-font-md: 14px;
+    --app-font-lg: 15px;
+    --app-font-heading: 16px;
+    --app-font-logo: 22px;
+    --app-font-title: clamp(22px, 3.5vw, 32px);
+    --app-font-note: clamp(14px, 2.5vw, 18px);
+    --app-font-table: clamp(14px, 2.2vw, 16px);
+    --app-font-buzzer: clamp(16px, 2.8vw, 24px);
+    --app-font-balloon: clamp(18px, 4vw, 42px);
+    --app-font-cell: clamp(14px, 3.5vw, 28px);
+    --app-font-display: clamp(64px, 18vw, 220px);
+    --app-weight-bold: 700;
+    --app-weight-black: 900;
+
+    /* Sizes */
+    --app-size-logo: 54px;
+    --app-size-logo-sm: 32px;
+    --app-size-buzzer: clamp(120px, 20vw, 200px);
+    --app-size-modal: min(760px, 92vw);
+    --app-size-stage: min(1100px, 100%);
+    --app-size-checkbox: 18px;
+    --app-size-range: 220px;
+    --app-size-number-input: 52px;
+    --app-size-index-column: 42px;
+    --app-size-equals-column: 24px;
+    --app-size-preview-page: 560px;
+    --app-size-rounds-list: 60vh;
+
+    /* Motion */
+    --app-duration-fast: .04s;
+    --app-duration-normal: .2s;
+    --app-duration-slow: .35s;
+    --app-opacity-disabled: .55;
 }
 
 * {
-    box-sizing: border-box
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none;
 }
 
 body {
     margin: 0;
-    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Inter, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    font-family: var(--app-font-family);
     background:
-        radial-gradient(1400px 900px at -10% -20%, #1e293b 0%, transparent 60%),
-        radial-gradient(1200px 800px at 120% -10%, #0b2e4f 0%, transparent 55%),
-        linear-gradient(180deg, var(--bg-2), var(--bg));
-    color: var(--text);
+        radial-gradient(1400px 900px at -10% -20%, var(--app-color-bg-glow-1) 0%, transparent 60%),
+        radial-gradient(1200px 800px at 120% -10%, var(--app-color-bg-glow-2) 0%, transparent 55%),
+        linear-gradient(180deg, var(--app-color-bg-2), var(--app-color-bg));
+    color: var(--app-color-text);
     display: grid;
     grid-template-rows: auto 1fr auto;
     min-height: 100dvh;
+}
+
+:focus-visible {
+    outline: 3px solid var(--app-color-accent-2);
+    outline-offset: 2px;
 }
 
 header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 20px clamp(16px, 4vw, 40px);
+    gap: var(--app-space-4);
+    padding: var(--app-space-5) var(--app-gutter);
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: var(--app-space-3);
 }
 
 .logo {
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    background: conic-gradient(from 230deg, var(--accent), var(--accent-2));
+    width: var(--app-size-logo);
+    height: var(--app-size-logo);
+    border-radius: var(--app-radius-md);
+    background: conic-gradient(from 230deg, var(--app-color-accent), var(--app-color-accent-2));
     display: grid;
     place-items: center;
-    box-shadow: var(--shadow);
-    font-weight: 900;
-    color: #052013;
+    box-shadow: var(--app-shadow);
+    font-weight: var(--app-weight-black);
+    color: var(--app-color-on-accent);
     letter-spacing: .5px;
 }
 
 .logo span {
-    font-size: 22px
+    font-size: var(--app-font-logo);
 }
 
 h1 {
     margin: 0;
-    font-size: clamp(22px, 3.5vw, 32px)
+    font-size: var(--app-font-title);
 }
 
 .subtitle {
-    color: var(--muted);
-    font-size: 14px
+    color: var(--app-color-muted);
+    font-size: var(--app-font-md);
 }
 
 .toolbar {
     display: flex;
-    gap: 10px
+    gap: var(--app-space-3);
 }
 
 .btn {
     appearance: none;
-    border: 1px solid var(--soft);
-    background: #0b1221;
-    color: var(--text);
-    padding: 12px 16px;
-    border-radius: 12px;
-    font-weight: 700;
+    border: 1px solid var(--app-color-border);
+    background: var(--app-color-bg);
+    color: var(--app-color-text);
+    padding: var(--app-space-3) var(--app-space-4);
+    border-radius: var(--app-radius-md);
+    font-weight: var(--app-weight-bold);
     cursor: pointer;
-    transition: transform .04s ease, filter .2s ease, background .2s ease, box-shadow .2s ease;
+    transition: transform var(--app-duration-fast) ease, filter var(--app-duration-normal) ease, background var(--app-duration-normal) ease, box-shadow var(--app-duration-normal) ease;
 }
 
 .btn:hover {
-    filter: brightness(1.05)
+    filter: brightness(1.05);
 }
 
 .btn:active {
-    transform: translateY(1px)
+    transform: translateY(1px);
 }
 
 .btn.primary {
-    background: linear-gradient(135deg, var(--accent), #25a06b);
-    color: #02140b;
-    border-color: transparent
+    background: linear-gradient(135deg, var(--app-color-accent), var(--app-color-accent-dark));
+    color: var(--app-color-on-accent);
+    border-color: transparent;
 }
 
 .btn.ghost {
-    background: transparent
+    background: transparent;
 }
 
 .btn.danger {
-    background: linear-gradient(135deg, var(--danger), #b91c1c);
-    color: #220203;
-    border-color: transparent
+    background: linear-gradient(135deg, var(--app-color-danger), var(--app-color-danger-dark));
+    color: var(--app-color-on-danger);
+    border-color: transparent;
 }
 
 /* Main layout */
 .stage {
-    /* display: grid; */
     grid-template-rows: 1fr auto auto;
-    gap: 22px;
-    width: min(1100px, 100%);
+    gap: var(--app-space-6);
+    width: var(--app-size-stage);
     margin: 0 auto;
-    padding: 10px clamp(12px, 4vw, 40px) 24px;
+    padding: var(--app-space-3) var(--app-gutter-narrow) var(--app-space-6);
 }
 
 .board {
@@ -126,30 +220,30 @@ h1 {
     place-items: center;
     text-align: center;
     padding: clamp(16px, 3vw, 28px);
-    background: linear-gradient(180deg, rgba(255, 255, 255, .03), rgba(255, 255, 255, .01));
-    border: 1px solid var(--soft);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
+    background: linear-gradient(180deg, var(--app-color-sheen), var(--app-color-sheen-faint));
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-xl);
+    box-shadow: var(--app-shadow);
     min-height: 36dvh;
 }
 
 .expression {
-    font-size: clamp(64px, 18vw, 220px);
-    font-weight: 900;
+    font-size: var(--app-font-display);
+    font-weight: var(--app-weight-black);
     letter-spacing: 1px;
     line-height: 1.05;
-    text-shadow: 0 8px 40px rgba(0, 0, 0, .35);
+    text-shadow: var(--app-shadow-text);
 }
 
 .expression.placeholder {
     opacity: 0.9;
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    background: linear-gradient(135deg, var(--app-color-accent), var(--app-color-accent-2));
     background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-size: 200% 200%;
     animation: gradient-shift 3s ease-in-out infinite;
-    color: var(--accent);
+    color: var(--app-color-accent);
 }
 
 @supports (background-clip: text) or (-webkit-background-clip: text) {
@@ -171,36 +265,35 @@ h1 {
 }
 
 .note {
-    color: var(--muted);
-    margin-top: 12px;
-    font-size: clamp(14px, 2.5vw, 18px);
+    color: var(--app-color-muted);
+    margin-top: var(--app-space-3);
+    padding: var(--app-space-5);
+    text-align: center;
+    font-size: var(--app-font-note);
 }
 
 .buzzer-wrap {
     display: grid;
-    margin: 30px;
+    margin: var(--app-space-7);
     place-items: center;
 }
 
 .buzzer {
-    width: clamp(120px, 20vw, 200px);
-    height: clamp(120px, 20vw, 200px);
-    border-radius: 999px;
+    width: var(--app-size-buzzer);
+    height: var(--app-size-buzzer);
+    border-radius: var(--app-radius-pill);
     border: none;
     cursor: pointer;
-    background: var(--danger);
-    box-shadow:
-        0 15px 30px rgba(0, 0, 0, .45),
-        inset 0 8px 18px rgba(255, 255, 255, .15),
-        inset 0 -12px 18px rgba(0, 0, 0, .25);
+    background: var(--app-color-danger);
+    box-shadow: var(--app-shadow-buzzer);
     transition: transform .06s ease, filter .15s ease, opacity .15s ease;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #ffffff;
-    font-weight: 900;
+    color: var(--app-color-on-buzzer);
+    font-weight: var(--app-weight-black);
     letter-spacing: 1px;
-    font-size: clamp(16px, 2.8vw, 24px);
+    font-size: var(--app-font-buzzer);
     text-shadow: 0 1px 2px rgba(0, 0, 0, .8);
 }
 
@@ -210,104 +303,82 @@ h1 {
 }
 
 .buzzer[disabled] {
-    opacity: .55;
+    opacity: var(--app-opacity-disabled);
     filter: saturate(.6) brightness(.9);
     cursor: not-allowed;
-    box-shadow:
-        0 8px 18px rgba(0, 0, 0, .35),
-        inset 0 6px 12px rgba(255, 255, 255, .08),
-        inset 0 -8px 12px rgba(0, 0, 0, .18);
+    box-shadow: var(--app-shadow-buzzer-off);
 }
 
 .controls {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: var(--app-space-3);
     flex-wrap: wrap;
 }
 
 .progress {
     display: flex;
     justify-content: center;
-    gap: 10px;
+    gap: var(--app-space-3);
     flex-wrap: wrap;
-    margin-top: 4px;
-    font-size: 12px;
-    color: var(--muted);
+    margin-top: var(--app-space-1);
+    font-size: var(--app-font-xs);
+    color: var(--app-color-muted);
 }
 
 .list {
-    display: none;
-    background: var(--card);
-    border: 1px solid var(--soft);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
+    background: var(--app-color-surface);
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-xl);
+    box-shadow: var(--app-shadow);
+    padding: var(--app-space-3);
     min-height: 22dvh;
     max-height: 42dvh;
     overflow: auto;
     transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
 }
 
-.list table {
+.list table,
+.rounds-list table {
     width: 100%;
     border-collapse: collapse;
-    font-size: clamp(14px, 2.2vw, 16px);
+    font-size: var(--app-font-table);
 }
 
 .list th,
-.list td {
-    padding: 10px 8px;
-    border-bottom: 1px dashed #243049;
+.list td,
+.rounds-list td {
+    padding: var(--app-space-3) var(--app-space-2);
+    border-bottom: 1px dashed var(--app-color-border-soft);
     text-align: left;
 }
 
 .list th {
     position: sticky;
     top: 0;
-    background: #0c1527;
+    background: var(--app-color-surface-head);
     z-index: 1;
 }
 
-.note {
-    color: var(--muted);
-    padding: 20px;
+.col-index {
+    width: var(--app-size-index-column);
+    opacity: .7;
+}
+
+.col-equals {
+    width: var(--app-size-equals-column);
     text-align: center;
-}
-
-/* Highlight der Liste nach Bingo */
-.list.highlight {
-    border-color: var(--accent-2);
-    box-shadow: 0 0 0 2px rgba(96, 165, 250, .6), 0 18px 60px rgba(0, 0, 0, .55);
-    animation: list-pop .35s ease-out;
-    transform: translateY(-2px);
-}
-
-@keyframes list-pop {
-    from {
-        transform: scale(.98);
-        opacity: .98;
-    }
-
-    to {
-        transform: scale(1);
-        opacity: 1;
-    }
-}
-
-.hidden {
-    display: none !important;
 }
 
 footer {
-    padding: 16px clamp(16px, 4vw, 40px);
-    color: var(--muted);
+    padding: var(--app-space-4) var(--app-gutter);
+    color: var(--app-color-muted);
     text-align: center;
-    font-size: 13px;
+    font-size: var(--app-font-sm);
 }
 
 dialog::backdrop {
-    background: rgba(3, 6, 12, .6);
+    background: var(--app-color-backdrop);
 }
 
 dialog {
@@ -317,66 +388,89 @@ dialog {
 }
 
 .modal {
-    width: min(760px, 92vw);
-    background: linear-gradient(180deg, var(--card), var(--bg-2));
-    border: 1px solid var(--soft);
-    border-radius: 16px;
-    box-shadow: var(--shadow);
-    padding: 18px;
+    width: var(--app-size-modal);
+    background: linear-gradient(180deg, var(--app-color-surface), var(--app-color-bg-2));
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-lg);
+    box-shadow: var(--app-shadow);
+    padding: var(--app-space-5);
+    color: var(--app-color-text);
 }
 
-.modal h3 {
-    margin: 6px 0 12px 0;
+.modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--app-space-3);
+}
+
+.modal-title {
+    margin: 0;
+}
+
+.modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--app-space-2);
+    margin-top: var(--app-space-4);
+}
+
+.rounds-list {
+    margin-top: var(--app-space-2);
+    max-height: var(--app-size-rounds-list);
+    overflow: auto;
 }
 
 .settings {
     display: grid;
-    gap: 14px;
+    gap: var(--app-space-4);
+    margin-top: var(--app-space-2);
 }
 
 .row {
     display: flex;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: var(--app-space-3);
     align-items: center;
 }
 
 .chip {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    padding: 10px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--soft);
-    background: #0b1221;
+    gap: var(--app-space-2);
+    padding: var(--app-space-3);
+    border-radius: var(--app-radius-pill);
+    border: 1px solid var(--app-color-border);
+    background: var(--app-color-bg);
 }
 
 .chip input[type="checkbox"] {
-    accent-color: var(--accent);
-    width: 18px;
-    height: 18px;
+    accent-color: var(--app-color-accent);
+    width: var(--app-size-checkbox);
+    height: var(--app-size-checkbox);
 }
 
 .range input[type="range"] {
-    width: 220px;
+    width: var(--app-size-range);
 }
 
+/* Celebration */
 .winner-glow {
     animation: glow 1200ms ease-out 1 forwards;
-    box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+    box-shadow: 0 0 0 var(--app-color-accent-glow-off);
 }
 
 @keyframes glow {
     0% {
-        box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+        box-shadow: 0 0 0 var(--app-color-accent-glow-off);
     }
 
     40% {
-        box-shadow: 0 0 60px rgba(34, 197, 94, .7);
+        box-shadow: 0 0 60px var(--app-color-accent-glow);
     }
 
     100% {
-        box-shadow: 0 0 0 rgba(34, 197, 94, 0);
+        box-shadow: 0 0 0 var(--app-color-accent-glow-off);
     }
 }
 
@@ -391,10 +485,10 @@ dialog {
 .balloon {
     position: absolute;
     bottom: -10vh;
-    font-size: clamp(18px, 4vw, 42px);
+    font-size: var(--app-font-balloon);
     line-height: 1;
     animation: rise var(--rise-duration) ease-in forwards;
-    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .35));
+    filter: var(--app-shadow-balloon);
 }
 
 @keyframes rise {
@@ -404,61 +498,61 @@ dialog {
     }
 }
 
-/* â”€â”€â”€ Bingo Sheet â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
+/* Bingo sheet */
 .sheet-config {
     display: flex;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--app-space-3);
     align-items: center;
-    margin-top: 12px;
+    margin-top: var(--app-space-3);
 }
 
 .sheet-select {
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--soft);
-    border-radius: 8px;
-    padding: 4px 8px;
-    font-size: 14px;
+    background: var(--app-color-bg);
+    color: var(--app-color-text);
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-sm);
+    padding: var(--app-space-1) var(--app-space-2);
+    font-size: var(--app-font-md);
     cursor: pointer;
 }
 
 .sheet-number {
-    width: 52px;
-    background: var(--bg);
-    color: var(--text);
-    border: 1px solid var(--soft);
-    border-radius: 8px;
+    width: var(--app-size-number-input);
+    background: var(--app-color-bg);
+    color: var(--app-color-text);
+    border: 1px solid var(--app-color-border);
+    border-radius: var(--app-radius-sm);
     padding: 2px 6px;
-    font-size: 14px;
+    font-size: var(--app-font-md);
     text-align: center;
 }
 
 .sheet-error {
-    color: var(--danger);
-    font-size: 14px;
-    margin: 12px 0 0;
-    padding: 10px 14px;
-    border: 1px solid rgba(239, 68, 68, .35);
-    border-radius: 10px;
-    background: rgba(239, 68, 68, .08);
+    color: var(--app-color-danger);
+    font-size: var(--app-font-md);
+    margin: var(--app-space-3) 0 0;
+    padding: var(--app-space-3) var(--app-space-4);
+    border: 1px solid var(--app-color-danger-border);
+    border-radius: var(--app-radius-md);
+    background: var(--app-color-danger-bg);
 }
 
 .sheet-preview-wrap {
-    margin-top: 16px;
+    margin-top: var(--app-space-4);
     display: flex;
     flex-direction: column;
     align-items: center;
-    max-height: 60vh;
+    max-height: var(--app-size-rounds-list);
     overflow-y: auto;
 }
 
 .sheet-preview-page {
     width: 100%;
-    max-width: 560px;
-    padding-bottom: 20px;
-    margin-bottom: 20px;
-    border-bottom: 1px dashed var(--soft);
+    max-width: var(--app-size-preview-page);
+    padding-bottom: var(--app-space-5);
+    margin-bottom: var(--app-space-5);
+    border-bottom: 1px dashed var(--app-color-border);
 }
 
 .sheet-preview-page:last-child {
@@ -468,9 +562,9 @@ dialog {
 }
 
 .sheet-copies-badge {
-    font-size: 12px;
-    color: var(--accent-2);
-    margin: 0 0 10px;
+    font-size: var(--app-font-xs);
+    color: var(--app-color-accent-2);
+    margin: 0 0 var(--app-space-3);
     text-align: center;
 }
 
@@ -485,101 +579,142 @@ dialog {
     width: 100%;
 }
 
+.sheet-grid.cols-3 {
+    --cols: 3;
+}
+
+.sheet-grid.cols-4 {
+    --cols: 4;
+}
+
+.sheet-grid.cols-5 {
+    --cols: 5;
+}
+
 .sheet-cell {
     aspect-ratio: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid var(--soft);
+    border: 1px solid var(--app-color-border);
     border-radius: 10px;
-    font-weight: 700;
-    font-size: clamp(14px, 3.5vw, 28px);
-    background: var(--card);
-    color: var(--text);
+    font-weight: var(--app-weight-bold);
+    font-size: var(--app-font-cell);
+    background: var(--app-color-surface);
+    color: var(--app-color-text);
 }
 
 .sheet-doc-header {
     display: flex;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--soft);
+    gap: var(--app-space-3);
+    margin-bottom: var(--app-space-3);
+    padding-bottom: var(--app-space-3);
+    border-bottom: 1px solid var(--app-color-border);
 }
 
 .sheet-doc-logo {
-    width: 32px;
-    height: 32px;
-    border-radius: 8px;
-    background: conic-gradient(from 230deg, var(--accent), var(--accent-2));
+    width: var(--app-size-logo-sm);
+    height: var(--app-size-logo-sm);
+    border-radius: var(--app-radius-sm);
+    background: conic-gradient(from 230deg, var(--app-color-accent), var(--app-color-accent-2));
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 900;
-    color: #052013;
-    font-size: 15px;
+    font-weight: var(--app-weight-black);
+    color: var(--app-color-on-accent);
+    font-size: var(--app-font-lg);
     flex-shrink: 0;
 }
 
 .sheet-doc-title {
-    font-size: 16px;
-    font-weight: 700;
+    font-size: var(--app-font-heading);
+    font-weight: var(--app-weight-bold);
     margin: 0;
-    color: var(--text);
+    color: var(--app-color-text);
 }
 
 .sheet-doc-subtitle {
-    font-size: 12px;
-    color: var(--muted);
+    font-size: var(--app-font-xs);
+    color: var(--app-color-muted);
     margin: 2px 0 0;
 }
 
 .sheet-instructions {
-    font-size: 13px;
-    color: var(--muted);
-    margin: 0 0 14px;
+    font-size: var(--app-font-sm);
+    color: var(--app-color-muted);
+    margin: 0 0 var(--app-space-4);
     padding-left: 18px;
     line-height: 1.7;
 }
 
 .sheet-instructions strong {
-    color: var(--text);
+    color: var(--app-color-text);
 }
 
-/* â”€â”€â”€ Print: show only the bingo sheet â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 .print-only {
     display: none;
 }
 
+/* Reduced motion: no looping or traveling animations */
+@media (prefers-reduced-motion: reduce) {
+    .expression.placeholder {
+        animation: none;
+    }
+
+    .winner-glow {
+        animation: none;
+    }
+
+    .btn,
+    .buzzer,
+    .list {
+        transition: none;
+    }
+}
+
+/* Print: show only the bingo sheets on white paper */
 @media print {
+    :root {
+        --app-paper: #fff;
+        --app-ink: #000;
+        --app-ink-title: #111;
+        --app-ink-soft: #444;
+        --app-ink-faint: #666;
+        --app-ink-line: #999;
+        --app-ink-rule: #ccc;
+        --app-ink-frame: #333;
+        --app-print-gap: 2mm;
+        --app-print-padding: 14mm 16mm;
+        --app-print-font-title: 15pt;
+        --app-print-font-small: 8pt;
+        --app-print-font-text: 9pt;
+        --app-print-font-logo: 14pt;
+        --app-print-font-cell: 18pt;
+    }
+
     @page {
         size: A4;
         margin: 0;
     }
 
     body > * {
-        display: none !important;
-    }
-
-    /* Ensure the open dialog and its backdrop never overlay the print output */
-    dialog, dialog::backdrop {
-        display: none !important;
+        display: none;
     }
 
     #printSheet {
-        display: block !important;
-        background: #fff;
+        display: block;
+        background: var(--app-paper);
     }
 
     #printSheet .sheet-page {
         display: block;
         width: 210mm;
         height: 297mm;
-        padding: 14mm 16mm;
-        background: #fff;
+        padding: var(--app-print-padding);
+        background: var(--app-paper);
         page-break-after: always;
         break-after: page;
-        box-sizing: border-box;
         overflow: hidden;
     }
 
@@ -600,7 +735,7 @@ dialog {
         gap: 8pt;
         margin-bottom: 10pt;
         padding-bottom: 7pt;
-        border-bottom: 0.5pt solid #ccc;
+        border-bottom: 0.5pt solid var(--app-ink-rule);
         flex-shrink: 0;
     }
 
@@ -608,33 +743,26 @@ dialog {
         width: 28pt;
         height: 28pt;
         border-radius: 5pt;
-        border: 1.5pt solid #333;
-        background: none !important;
-        color: #333 !important;
-        font-size: 14pt;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-weight: 900;
-        flex-shrink: 0;
+        border: 1.5pt solid var(--app-ink-frame);
+        background: none;
+        color: var(--app-ink-frame);
+        font-size: var(--app-print-font-logo);
     }
 
     #printSheet .sheet-doc-title {
-        font-size: 15pt;
-        font-weight: 700;
-        margin: 0;
-        color: #111;
+        font-size: var(--app-print-font-title);
+        color: var(--app-ink-title);
     }
 
     #printSheet .sheet-doc-subtitle {
-        font-size: 8pt;
-        color: #666;
+        font-size: var(--app-print-font-small);
+        color: var(--app-ink-faint);
         margin: 2pt 0 0;
     }
 
     #printSheet .sheet-instructions {
-        font-size: 9pt;
-        color: #444;
+        font-size: var(--app-print-font-text);
+        color: var(--app-ink-soft);
         margin: 0 0 10pt;
         padding-left: 14pt;
         line-height: 1.75;
@@ -642,28 +770,25 @@ dialog {
     }
 
     #printSheet .sheet-instructions strong {
-        color: #000;
-        font-weight: 700;
+        color: var(--app-ink);
+        font-weight: var(--app-weight-bold);
     }
 
     #printSheet .sheet-grid {
-        display: grid;
-        grid-template-columns: repeat(var(--cols), 1fr);
         align-content: start;
-        gap: 2mm;
-        width: 100%;
+        gap: var(--app-print-gap);
     }
 
     #printSheet .sheet-cell {
-        aspect-ratio: 1;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 1pt solid #999 !important;
+        border: 1pt solid var(--app-ink-line);
         border-radius: 2pt;
-        background: #fff !important;
-        color: #000 !important;
-        font-weight: 700;
-        font-size: 18pt;
+        background: var(--app-paper);
+        color: var(--app-ink);
+        font-size: var(--app-print-font-cell);
     }
+}
+
+/* Must stay last so it wins over display rules above */
+[hidden] {
+    display: none;
 }

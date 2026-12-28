@@ -110,9 +110,9 @@ class Mingo {
         let exercise = this.current?.new();
         if (!exercise) {
             elements.note.textContent = this.i18n.t('note.deck-empty');
-            elements.board.style.display = 'none';
-            elements.bingo.style.display = 'block';
-            elements.next.style.display = 'none';
+            elements.board.hidden = true;
+            elements.bingo.hidden = false;
+            elements.next.hidden = true;
             elements.new.hidden = false;
             elements.continue.hidden = true;
             this.updateBingoButton();
@@ -131,17 +131,17 @@ class Mingo {
     list(results: boolean = false) {
         if (!this.current) return;
         if (!this.current.length()) {
-            elements.list.style.display = 'none';
+            elements.list.hidden = true;
             elements.note.textContent = this.i18n.t('note.empty');
             return;
         }
 
-        elements.list.style.display = 'block';
+        elements.list.hidden = false;
         const rows = this.current.list().map((e: Exercise, i: number) =>
             `<tr>
-            <td style="width:42px; opacity:.7">${i + 1}</td>
+            <td class="col-index">${i + 1}</td>
             <td>${e.expression}</td>
-            <td style="width:24px; text-align:center">=</td>
+            <td class="col-equals">=</td>
             <td><strong>${results ? e.answer : '✱'}</strong></td>
             </tr>`
         ).slice().reverse().join('');
@@ -155,9 +155,9 @@ class Mingo {
         this.current.bingo = true;
         this.list(true);
         elements.note.textContent = this.i18n.t('note.bingo');
-        elements.board.style.display = 'none';
-        elements.bingo.style.display = 'none';
-        elements.next.style.display = 'none';
+        elements.board.hidden = true;
+        elements.bingo.hidden = true;
+        elements.next.hidden = true;
         elements.new.hidden = false;
         elements.continue.hidden = false;
         this.celebrate();
@@ -169,9 +169,9 @@ class Mingo {
         if (!this.current) return;
         this.current.bingo = false;
         this.showLast();
-        elements.board.style.display = 'block';
-        elements.bingo.style.display = 'block';
-        elements.next.style.display = 'block';
+        elements.board.hidden = false;
+        elements.bingo.hidden = false;
+        elements.next.hidden = false;
         elements.new.hidden = true;
         elements.continue.hidden = true;
         this.updateBingoButton();
@@ -187,7 +187,7 @@ class Mingo {
 
     updateProgress() {
         if (!this.current) return;
-        elements.progress.style.display = this.current.remaining() ? 'grid' : 'none';
+        elements.progress.hidden = !this.current.remaining();
         elements.progress.textContent = `${this.current.length()} / ${this.current.length() + this.current.remaining()}`;
     }
 
@@ -197,9 +197,9 @@ class Mingo {
         this.rounds.push(this.current);
         this.current = Round.create(this.settings, this.rng);
         elements.note.textContent = this.i18n.t('note.hint');
-        elements.board.style.display = 'block';
-        elements.bingo.style.display = 'block';
-        elements.next.style.display = 'block';
+        elements.board.hidden = false;
+        elements.bingo.hidden = false;
+        elements.next.hidden = false;
         elements.new.hidden = true;
         elements.continue.hidden = true;
         showPlaceholder();
@@ -212,6 +212,7 @@ class Mingo {
     // Show a balloon celebration animation.
     celebrate(count: number = 32): void {
         elements.celebration.innerHTML = '';
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
         const W = window.innerWidth;
         for (let i = 0; i < count; i++) {
             const b = document.createElement('span');
@@ -288,7 +289,7 @@ class Mingo {
         return `<div class="sheet-document">
             ${headerHtml}
             ${instructionsHtml}
-            <div class="sheet-grid" style="--cols:${gridSize}">${gridHtml}</div>
+            <div class="sheet-grid cols-${gridSize}">${gridHtml}</div>
         </div>`;
     }
 
@@ -299,13 +300,13 @@ class Mingo {
         const probe = generateSheet(gridSize, this.settings, this.rng);
         if (!probe.ok) {
             elements.sheet.error.textContent = this.i18n.t('sheet.error-pool', { size: probe.gridSize, found: probe.found, needed: probe.needed });
-            elements.sheet.error.classList.remove('hidden');
+            elements.sheet.error.hidden = false;
             elements.sheet.preview.innerHTML = '';
             elements.sheet.print.disabled = true;
             return;
         }
 
-        elements.sheet.error.classList.add('hidden');
+        elements.sheet.error.hidden = true;
         elements.sheet.print.disabled = false;
 
         const copies = Math.max(1, parseInt(elements.sheet.copies.value) || 1);
@@ -334,61 +335,13 @@ class Mingo {
             pages.push(`<div class="sheet-page">${html}</div>`);
         }
 
-        const printCss = `
-            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-            body { font-family: system-ui, -apple-system, sans-serif; background: #fff; color: #000; }
-            @page { size: A4; margin: 12mm 14mm; }
-            .sheet-page { page-break-after: always; break-after: page; }
-            .sheet-page:last-child { page-break-after: avoid; break-after: avoid; }
-            .sheet-document { width: 100%; }
-            .sheet-doc-header {
-                display: flex; align-items: center; gap: 8pt;
-                margin-bottom: 8pt; padding-bottom: 6pt;
-                border-bottom: 0.5pt solid #ccc;
-            }
-            .sheet-doc-logo {
-                width: 26pt; height: 26pt; border-radius: 4pt;
-                border: 1.5pt solid #333; display: flex;
-                align-items: center; justify-content: center;
-                font-weight: 900; font-size: 13pt; flex-shrink: 0;
-            }
-            .sheet-doc-title { font-size: 14pt; font-weight: 700; color: #111; }
-            .sheet-doc-subtitle { font-size: 8pt; color: #666; margin-top: 2pt; }
-            .sheet-instructions {
-                font-size: 9pt; color: #444;
-                margin: 0 0 8pt; padding-left: 14pt; line-height: 1.7;
-            }
-            .sheet-instructions strong { color: #000; font-weight: 700; }
-            .sheet-grid {
-                display: grid;
-                grid-template-columns: repeat(var(--cols), 1fr);
-                gap: 1.5mm;
-                width: 100%;
-            }
-            .sheet-cell {
-                aspect-ratio: 1;
-                display: flex; align-items: center; justify-content: center;
-                border: 1pt solid #888;
-                font-weight: 700; font-size: 16pt; color: #000;
-            }
-        `;
-
-        const fullHtml = `<!DOCTYPE html>
-<html lang="${this.i18n.locale}">
-<head><meta charset="UTF-8"><title>${this.i18n.t('sheet.title')}</title>
-<style>${printCss}</style>
-</head>
-<body>${pages.join('')}</body>
-</html>`;
-
-        const win = window.open('', '_blank');
-        if (!win) return;
-        win.document.open();
-        win.document.write(fullHtml);
-        win.document.close();
-        win.focus();
-        win.print();
-        win.close();
+        // The sheets are printed from the page itself: the print styles show
+        // only #printSheet.
+        elements.sheet.printContainer.innerHTML = pages.join('');
+        window.addEventListener('afterprint', () => {
+            elements.sheet.printContainer.innerHTML = '';
+        }, { once: true });
+        window.print();
     }
 
     history() {
@@ -403,9 +356,9 @@ class Mingo {
             const date = round.name(this.i18n.dateLocale);
             const exercisesHtml = round.list().map((e, i) =>
                 `<tr>
-                <td style="width:42px; opacity:.7">${i + 1}</td>
+                <td class="col-index">${i + 1}</td>
                 <td>${e.expression}</td>
-                <td style="width:24px; text-align:center">=</td>
+                <td class="col-equals">=</td>
                 <td><strong>${e.answer}</strong></td>
                 </tr>`
             ).join('');
