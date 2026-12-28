@@ -658,5 +658,12 @@
   "dive.wrong": "Das passt nicht. Diese Aufgabe bringt keine Punkte.",
   "dive.timeout": "Zeit abgelaufen. Diese Aufgabe bringt keine Punkte.",
   "dive.scored": "Richtig! Seltenheit {rarity} %, +{points} Punkte.",
-  "dive.scored-crowd": "Richtig! Seltenheit {rarity} %, aber schon {others} Mitspielende hatten dasselbe: +{points} Punkte."
+  "dive.scored-crowd": "Richtig! Seltenheit {rarity} %, aber schon {others} Mitspielende hatten dasselbe: +{points} Punkte.",
+  "dive.score": "Punkte",
+  "dive.surface": "Auftauchen",
+  "dive.placeholder": "Eine Antwort eintippen",
+  "dive.prompt-label": "Aufgabe {number} von {total}",
+  "dive.done-title": "Tauchgang beendet",
+  "dive.done-close": "Zur Übersicht",
+  "dive.done-text": "Du bist {meters} m tief getaucht und hast {points} Punkte gesammelt ({zone})."
 }

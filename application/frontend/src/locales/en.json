@@ -658,5 +658,12 @@
   "dive.wrong": "That does not fit. This task earns no points.",
   "dive.timeout": "Time is up. This task earns no points.",
   "dive.scored": "Right! Rarity {rarity}%, +{points} points.",
-  "dive.scored-crowd": "Right! Rarity {rarity}%, but {others} fellow players picked the same: +{points} points."
+  "dive.scored-crowd": "Right! Rarity {rarity}%, but {others} fellow players picked the same: +{points} points.",
+  "dive.score": "Score",
+  "dive.surface": "Surface",
+  "dive.placeholder": "Type one answer",
+  "dive.prompt-label": "Prompt {number} of {total}",
+  "dive.done-title": "Dive finished",
+  "dive.done-close": "Back to overview",
+  "dive.done-text": "You dived {meters} m deep and scored {points} points ({zone})."
 }
