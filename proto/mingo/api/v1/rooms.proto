@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package mingo.api.v1;
+
+option go_package = "github.com/valentin-kaiser/mingo/pkg/proto/api/v1";
+
+// RoomMode tells who leads a room.
+enum RoomMode {
+  ROOM_MODE_UNSPECIFIED = 0;
+  // A player is the host and the game runs cooperatively or competitively.
+  ROOM_MODE_GROUP = 1;
+  // A teacher is the host and controls start, pace and end.
+  ROOM_MODE_TEACHER = 2;
+}
+
+// Role is what a participant may do in a room.
+enum Role {
+  ROLE_UNSPECIFIED = 0;
+  // The host runs the game logic and may moderate the room.
+  ROLE_HOST = 1;
+  // A player talks to the host only.
+  ROLE_PLAYER = 2;
+  // A board only watches, for example on a projector.
+  ROLE_BOARD = 3;
+}
+
+// Participant is one connection slot of a room.
+message Participant {
+  // Identifier of the participant, unique inside the room.
+  string id = 1;
+  // Role of the participant.
+  Role role = 2;
+  // Display name chosen by the participant. Empty when the room assigns names.
+  string nickname = 3;
+  // Join number, used by clients to write a name when the nickname is empty.
+  uint32 number = 4;
+  // Whether the participant is connected right now.
+  bool is_connected = 5;
+}

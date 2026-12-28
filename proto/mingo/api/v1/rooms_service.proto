@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package mingo.api.v1;
+
+import "mingo/api/v1/rooms.proto";
+
+option go_package = "github.com/valentin-kaiser/mingo/pkg/proto/api/v1";
+
+// Rooms creates live rooms and relays messages between their participants.
+// The server keeps nothing but the open rooms in memory.
+service Rooms {
+  // Create opens a room and returns its code and the token of its host.
+  rpc Create(CreateRoomRequest) returns (CreateRoomResponse);
+  // Connect joins a room and relays messages until either side disconnects.
+  // The first message of the client has to be a join.
+  rpc Connect(stream ConnectRequest) returns (stream ConnectResponse);
+}
+
+// CreateRoomRequest opens a new room.
+message CreateRoomRequest {
+  // Who leads the room.
+  RoomMode mode = 1;
+  // Whether the room assigns numbered names instead of accepting nicknames.
+  bool auto_names = 2;
+}
+
+// CreateRoomResponse is the new room.
+message CreateRoomResponse {
+  // Code players enter to join the room.
+  string code = 1;
+  // Secret the host presents on connect to prove it created the room.
+  string host_token = 2;
+}
+
+// ConnectRequest is a message from a client to the server.
+message ConnectRequest {
+  oneof message {
+    // Join enters a room or resumes an earlier connection.
+    JoinRequest join = 1;
+    // Send hands a payload to the server to relay.
+    SendRequest send = 2;
+    // Kick removes a participant. Host only.
+    KickRequest kick = 3;
+    // Rename sets the nickname of a participant. Host only.
+    RenameRequest rename = 4;
+    // Lock opens or closes the room for new players. Host only.
+    LockRequest lock = 5;
+    // Close ends the room for everybody. Host only.
+    CloseRequest close = 6;
+  }
+}
+
+// JoinRequest enters a room.
+message JoinRequest {
+  // Code of the room.
+  string code = 1;
+  // Role the client wants. A host has to present its token.
+  Role role = 2;
+  // Nickname of a player. Ignored when the room assigns names.
+  string nickname = 3;
+  // Token of the host, or the resume token of an earlier connection.
+  string token = 4;
+}
+
+// SendRequest relays a payload.
+message SendRequest {
+  // Participant that receives the payload. Empty from the host means everybody.
+  // A player's payload always goes to the host.
+  string target_id = 1;
+  // Game message. The server never reads it.
+  bytes payload = 2;
+}
+
+// KickRequest removes a participant.
+message KickRequest {
+  // Participant to remove.
+  string participant_id = 1;
+}
+
+// RenameRequest changes a nickname.
+message RenameRequest {
+  // Participant to rename.
+  string participant_id = 1;
+  // New nickname.
+  string nickname = 2;
+}
+
+// LockRequest opens or closes the room for new players.
+message LockRequest {
+  // Whether new players are refused.
+  bool is_locked = 1;
+}
+
+// CloseRequest ends the room.
+message CloseRequest {}
+
+// ConnectResponse is a message from the server to a client.
+message ConnectResponse {
+  oneof message {
+    // Joined confirms a join.
+    JoinedEvent joined = 1;
+    // Roster tells who is in the room.
+    RosterEvent roster = 2;
+    // Relay delivers a payload from another participant.
+    RelayEvent relay = 3;
+    // Error reports a refused request.
+    ErrorEvent error = 4;
+    // Closed tells that the connection ends.
+    ClosedEvent closed = 5;
+  }
+}
+
+// JoinedEvent confirms a join and carries what the client needs to resume.
+message JoinedEvent {
+  // Identifier of the client in this room.
+  string participant_id = 1;
+  // Token that resumes this participant after a lost connection.
+  string token = 2;
+  // Role the client got.
+  Role role = 3;
+  // Code of the room.
+  string code = 4;
+  // Who leads the room.
+  RoomMode mode = 5;
+}
+
+// RosterEvent lists the participants of a room.
+message RosterEvent {
+  // All participants, connected or not.
+  repeated Participant participants = 1;
+  // Whether new players are refused.
+  bool is_locked = 2;
+}
+
+// RelayEvent delivers a payload.
+message RelayEvent {
+  // Participant that sent the payload.
+  string from_id = 1;
+  // Game message.
+  bytes payload = 2;
+}
+
+// ErrorEvent reports a refused request with a code the client translates.
+message ErrorEvent {
+  // Stable code such as room.not-found.
+  string code = 1;
+}
+
+// ClosedEvent announces the end of a connection.
+message ClosedEvent {
+  // Stable code such as room.closed or room.kicked.
+  string code = 1;
+}
