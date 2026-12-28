@@ -1,35 +1,35 @@
 :root {
     /* Colors */
-    --app-color-bg: #070a18;
-    --app-color-bg-2: #0b1030;
-    --app-color-bg-glow-1: #2a1560;
-    --app-color-bg-glow-2: #0a3a66;
-    --app-color-surface: #0e1433;
-    --app-color-surface-head: #121a40;
-    --app-color-border: #2f3b78;
-    --app-color-border-soft: #222c5c;
-    --app-color-outline: #7b88b8;
-    --app-color-muted: #a3adcf;
-    --app-color-text: #eef1ff;
-    --app-color-accent: #2be8a0;
-    --app-color-accent-dark: #14b87a;
-    --app-color-accent-2: #4cc9ff;
-    --app-color-danger: #f43f5e;
-    --app-color-danger-dark: #be123c;
-    --app-color-on-accent: #02140d;
-    --app-color-on-danger: #2a0309;
+    --app-color-bg: #17110b;
+    --app-color-bg-2: #1f1710;
+    --app-color-bg-glow-1: #4a2d0e;
+    --app-color-bg-glow-2: #173a26;
+    --app-color-surface: #271e15;
+    --app-color-surface-head: #30251a;
+    --app-color-border: #7a6048;
+    --app-color-border-soft: #4d3b2a;
+    --app-color-outline: #b09578;
+    --app-color-muted: #d2bea8;
+    --app-color-text: #fff3ea;
+    --app-color-accent: #f5a524;
+    --app-color-accent-dark: #e68c00;
+    --app-color-accent-2: #5fcf8a;
+    --app-color-danger: #ef5b4e;
+    --app-color-danger-dark: #b3261e;
+    --app-color-on-accent: #1d1204;
+    --app-color-on-danger: #2a0709;
     --app-color-on-buzzer: #ffffff;
-    --app-color-accent-3: #c77dff;
-    --app-color-backdrop: rgba(3, 5, 16, .72);
+    --app-color-accent-3: #e8825f;
+    --app-color-backdrop: rgba(12, 8, 4, .74);
     --app-color-danger-bg: rgba(239, 68, 68, .08);
     --app-color-danger-border: rgba(239, 68, 68, .35);
-    --app-color-accent-glow: rgba(43, 232, 160, .7);
-    --app-color-accent-glow-off: rgba(43, 232, 160, 0);
-    --app-color-accent-2-ring: rgba(96, 165, 250, .6);
-    --app-fx-grid: rgba(76, 201, 255, .35);
-    --app-fx-star: rgba(255, 255, 255, .8);
-    --app-fx-glass: rgba(18, 26, 64, .62);
-    --app-fx-edge: rgba(255, 255, 255, .14);
+    --app-color-accent-glow: rgba(245, 165, 36, .6);
+    --app-color-accent-glow-off: rgba(245, 165, 36, 0);
+    --app-color-accent-2-ring: rgba(95, 207, 138, .6);
+    --app-fx-grid: rgba(245, 165, 36, .22);
+    --app-fx-star: rgba(255, 233, 210, .7);
+    --app-fx-glass: rgba(39, 30, 21, .66);
+    --app-fx-edge: rgba(255, 233, 210, .16);
     --app-color-sheen: rgba(255, 255, 255, .03);
     --app-color-sheen-faint: rgba(255, 255, 255, .01);
 
@@ -113,37 +113,37 @@
 /* Themes. Every theme sets the same tokens as the default dark theme. */
 :root[data-theme="light"] {
     color-scheme: light;
-    --app-color-bg: #f8fafc;
-    --app-color-bg-2: #eef2f7;
-    --app-color-bg-glow-1: #e2e8f0;
-    --app-color-bg-glow-2: #dbeafe;
+    --app-color-bg: #fff8f5;
+    --app-color-bg-2: #feeadc;
+    --app-color-bg-glow-1: #feeadc;
+    --app-color-bg-glow-2: #ffe9c2;
     --app-color-surface: #ffffff;
-    --app-color-surface-head: #f1f5f9;
-    --app-color-border: #94a3b8;
-    --app-color-border-soft: #cbd5e1;
-    --app-color-outline: #64748b;
-    --app-color-muted: #475569;
-    --app-color-text: #0f172a;
-    --app-color-accent: #15803d;
-    --app-color-accent-dark: #166534;
-    --app-color-accent-2: #1d4ed8;
-    --app-color-danger: #b91c1c;
-    --app-color-danger-dark: #991b1b;
+    --app-color-surface-head: #fef1e6;
+    --app-color-border: #887361;
+    --app-color-border-soft: #dbc2ad;
+    --app-color-outline: #7a6552;
+    --app-color-muted: #554334;
+    --app-color-text: #231a11;
+    --app-color-accent: #00732a;
+    --app-color-accent-dark: #005c21;
+    --app-color-accent-2: #a65a00;
+    --app-color-danger: #b42318;
+    --app-color-danger-dark: #912018;
     --app-color-on-accent: #ffffff;
     --app-color-on-danger: #ffffff;
     --app-color-on-buzzer: #ffffff;
-    --app-color-backdrop: rgba(15, 23, 42, .5);
-    --app-color-danger-bg: rgba(185, 28, 28, .08);
-    --app-color-danger-border: rgba(185, 28, 28, .45);
-    --app-color-accent-glow: rgba(21, 128, 61, .55);
-    --app-color-accent-glow-off: rgba(21, 128, 61, 0);
-    --app-color-accent-3: #7e22ce;
-    --app-fx-grid: rgba(29, 78, 216, .18);
-    --app-fx-star: rgba(29, 78, 216, .25);
-    --app-fx-glass: rgba(255, 255, 255, .7);
-    --app-fx-edge: rgba(15, 23, 42, .12);
-    --app-color-sheen: rgba(15, 23, 42, .03);
-    --app-color-sheen-faint: rgba(15, 23, 42, .01);
+    --app-color-backdrop: rgba(35, 26, 17, .5);
+    --app-color-danger-bg: rgba(180, 35, 24, .08);
+    --app-color-danger-border: rgba(180, 35, 24, .45);
+    --app-color-accent-glow: rgba(0, 115, 42, .45);
+    --app-color-accent-glow-off: rgba(0, 115, 42, 0);
+    --app-color-accent-3: #9a3412;
+    --app-fx-grid: rgba(166, 90, 0, .16);
+    --app-fx-star: rgba(166, 90, 0, .22);
+    --app-fx-glass: rgba(255, 255, 255, .72);
+    --app-fx-edge: rgba(35, 26, 17, .14);
+    --app-color-sheen: rgba(35, 26, 17, .03);
+    --app-color-sheen-faint: rgba(35, 26, 17, .01);
     --app-shadow: 0 12px 36px rgba(15, 23, 42, .18);
     --app-shadow-text: 0 4px 20px rgba(15, 23, 42, .12);
 }
@@ -1337,56 +1337,9 @@ dialog {
 /* Number defense */
 .tower-hud {
     display: grid;
-    grid-template-columns: auto 1fr auto;
+    grid-template-columns: auto 1fr auto auto;
     align-items: center;
     gap: var(--app-space-4);
-}
-
-.tower-field {
-    position: relative;
-    height: min(32rem, 62vh);
-    border: 1px solid var(--app-color-outline);
-    border-radius: var(--app-radius-md);
-    background: var(--app-color-bg);
-    overflow: hidden;
-}
-
-.tower-lanes {
-    position: absolute;
-    inset: 0 0 3rem 0;
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
-}
-
-.tower-lane {
-    position: relative;
-    border-inline: 1px dashed var(--app-color-outline);
-}
-
-.tower-enemy {
-    position: absolute;
-    inset-inline-start: 50%;
-    inset-block-start: calc(var(--progress, 0) * 100%);
-    transform: translate(-50%, calc(var(--progress, 0) * -100%));
-    transition: inset-block-start 120ms linear, transform 120ms linear;
-    padding: var(--app-space-2) var(--app-space-3);
-    border: 2px solid var(--app-color-accent-3);
-    border-radius: var(--app-radius-sm);
-    background: var(--app-color-surface);
-    font-weight: var(--app-weight-bold);
-    white-space: nowrap;
-}
-
-.tower-base {
-    position: absolute;
-    inset-inline: 0;
-    inset-block-end: 0;
-    height: 3rem;
-    display: grid;
-    place-items: center;
-    border-block-start: 3px solid var(--app-color-accent);
-    color: var(--app-color-accent);
 }
 
 /* Escape puzzle and number puzzle */

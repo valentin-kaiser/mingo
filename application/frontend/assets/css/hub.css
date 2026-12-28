@@ -162,59 +162,6 @@ header .subtitle {
     }
 }
 
-/* Graphic game elements */
-.tower-enemy {
-    display: grid;
-    justify-items: center;
-    gap: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    box-shadow: none;
-}
-
-.enemy-art {
-    width: 3.25rem;
-    height: 3.25rem;
-    fill: var(--enemy-color, var(--app-color-accent-3));
-    stroke: var(--app-color-text);
-    stroke-width: 2;
-    stroke-linejoin: round;
-    stroke-linecap: round;
-    filter: drop-shadow(0 4px 6px var(--app-fx-drop));
-}
-
-.enemy-eye {
-    fill: var(--app-color-bg);
-    stroke: none;
-}
-
-.enemy-spike {
-    fill: none;
-}
-
-.enemy-term {
-    margin-top: calc(var(--app-space-1) * -1);
-    padding: var(--app-space-1) var(--app-space-3);
-    border-radius: var(--app-radius-pill);
-    background: var(--app-color-bg);
-    border: 2px solid var(--enemy-color, var(--app-color-accent-3));
-    font-size: 1.25rem;
-    font-weight: var(--app-weight-bold);
-}
-
-.tower-enemy[data-lane="0"] {
-    --enemy-color: var(--app-color-accent-3);
-}
-
-.tower-enemy[data-lane="1"] {
-    --enemy-color: var(--app-color-accent-2);
-}
-
-.tower-enemy[data-lane="2"] {
-    --enemy-color: var(--app-color-accent);
-}
-
 .escape-lock {
     grid-template-columns: auto 1fr;
     align-items: center;

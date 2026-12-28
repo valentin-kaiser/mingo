@@ -873,28 +873,6 @@ footer {
     border-radius: var(--app-radius-md);
 }
 
-/* Number defense */
-.tower-field {
-    background: linear-gradient(180deg, var(--app-color-bg), color-mix(in srgb, var(--app-color-accent-3) 14%, var(--app-color-bg)));
-    box-shadow: inset 0 0 40px var(--app-fx-drop);
-}
-
-.tower-enemy {
-    background: var(--app-fx-panel);
-    box-shadow: 0 6px 0 var(--app-fx-drop), 0 0 18px color-mix(in srgb, var(--app-color-accent-3) 55%, transparent);
-    font-size: 1.25rem;
-}
-
-.tower-base {
-    background: linear-gradient(0deg, color-mix(in srgb, var(--app-color-accent) 22%, transparent), transparent);
-    box-shadow: 0 -6px 24px color-mix(in srgb, var(--app-color-accent) 40%, transparent);
-}
-
-.tower-base .icon {
-    width: 1.75rem;
-    height: 1.75rem;
-}
-
 /* Escape puzzle and number puzzle */
 .escape-lock {
     background: var(--app-fx-glass);
