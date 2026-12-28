@@ -25,6 +25,7 @@
     <div class="toolbar">
       <button class="btn ghost" id="roundsOpen" data-i18n-title="toolbar.rounds-title" title="Gespeicherte Runden anzeigen"><span aria-hidden="true">📚</span> <span data-i18n="toolbar.rounds">Runden</span></button>
       <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><span aria-hidden="true">🖨️</span> <span data-i18n="toolbar.sheet">Zettel</span></button>
+      <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><span aria-hidden="true">📡</span> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><span aria-hidden="true">🎛️</span> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><span aria-hidden="true">⚙️</span> <span data-i18n="toolbar.settings">Einstellungen</span></button>
       <button class="btn danger" id="reset" data-i18n="toolbar.reset" data-i18n-title="toolbar.reset-title" title="Alle gespeicherten Aufgaben löschen">Zurücksetzen</button>
@@ -224,6 +225,63 @@
 
       <div class="modal-actions">
         <button class="btn primary" id="effectsDone" data-i18n="display.done">Fertig</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="roomDialog" aria-labelledby="roomTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="roomTitle" class="modal-title" data-i18n="room.title">Live-Raum</h3>
+        <button class="btn ghost" id="roomClose" data-i18n-aria-label="room.close" aria-label="Live-Raum schließen">✖</button>
+      </div>
+
+      <p class="notice" id="roomError" role="alert" hidden></p>
+
+      <div id="roomStart" class="settings">
+        <fieldset class="group">
+          <legend data-i18n="room.open-legend">Raum eröffnen</legend>
+          <div class="row">
+            <label class="chip"><input type="checkbox" id="room-auto-names"> <span data-i18n="room.auto-names">Automatische Namen (Spieler 1, Spieler 2, …)</span></label>
+          </div>
+          <div class="row">
+            <button class="btn primary" id="room-create-teacher" type="button" data-i18n="room.create-teacher">Als Lehrkraft leiten</button>
+            <button class="btn" id="room-create-group" type="button" data-i18n="room.create-group">Gruppenraum eröffnen</button>
+          </div>
+        </fieldset>
+
+        <fieldset class="group">
+          <legend data-i18n="room.join-legend">Beitreten</legend>
+          <div class="row">
+            <label class="field" for="room-code"><span data-i18n="room.code">Code</span></label>
+            <input id="room-code" class="sheet-number" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+          </div>
+          <div class="row">
+            <label class="field" for="room-nickname"><span data-i18n="room.nickname">Name</span></label>
+            <input id="room-nickname" class="sheet-number" type="text" maxlength="16" autocomplete="nickname" />
+          </div>
+          <div class="row">
+            <button class="btn primary" id="room-join" type="button" data-i18n="room.join">Beitreten</button>
+            <button class="btn" id="room-watch" type="button" data-i18n="room.watch">Als Board anzeigen</button>
+          </div>
+        </fieldset>
+      </div>
+
+      <div id="roomLobby" class="settings" hidden>
+        <div class="room-code-box">
+          <span data-i18n="room.code">Code</span>
+          <strong class="room-code" id="room-code-display"></strong>
+        </div>
+        <p id="room-status" aria-live="polite"></p>
+        <ul class="roster" id="room-roster" data-i18n-aria-label="room.roster" aria-label="Teilnehmer"></ul>
+        <div class="row" id="room-host-actions" hidden>
+          <label class="chip"><input type="checkbox" id="room-lock"> <span data-i18n="room.lock">Raum sperren</span></label>
+          <button class="btn danger" id="room-close-all" type="button" data-i18n="room.close-all">Raum beenden</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn ghost" id="room-leave" type="button" hidden data-i18n="room.leave">Raum verlassen</button>
       </div>
     </div>
   </dialog>

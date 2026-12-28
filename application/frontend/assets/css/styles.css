@@ -987,3 +987,59 @@ dialog {
 [hidden] {
     display: none;
 }
+
+/* Live room */
+.room-code-box {
+    display: flex;
+    align-items: baseline;
+    gap: var(--app-space-3);
+    color: var(--app-color-muted);
+}
+
+.room-code {
+    font-size: 2.5rem;
+    letter-spacing: .2em;
+    color: var(--app-color-text);
+}
+
+.roster {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.roster-item {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--app-space-2);
+    padding: var(--app-space-2) var(--app-space-3);
+    border: 1px solid var(--app-color-border-soft);
+    border-radius: var(--app-radius-md);
+}
+
+.roster-item.is-offline {
+    color: var(--app-color-muted);
+}
+
+.roster-name {
+    flex: 1;
+    min-width: 8rem;
+}
+
+.roster-state {
+    font-size: .85rem;
+    color: var(--app-color-muted);
+}
+
+.roster-rename {
+    display: flex;
+    flex: 1;
+    gap: var(--app-space-2);
+}
+
+.btn.is-live {
+    border-color: var(--app-color-accent);
+}

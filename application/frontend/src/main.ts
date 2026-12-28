@@ -2,9 +2,12 @@ import { createDefaultEffects, createEffectsController } from "./a11y/effects";
 import { FlashLimiter } from "./a11y/flash-limiter";
 import { createI18n, detectLocale } from "./core/i18n";
 import { createStorage } from "./core/storage";
+import { createResumeStore } from "./net/resume";
+import { createRoomClient } from "./net/room-client";
 import { Boot } from "./games/bingo/bingo";
 import { createCelebration } from "./ui/celebration";
 import { setupEffectsDialog } from "./ui/effects-dialog";
+import { setupRoomDialog } from "./ui/room-dialog";
 import { setupWelcome } from "./ui/welcome";
 
 const storage = createStorage(localStorage);
@@ -31,6 +34,20 @@ try {
     });
     setupEffectsDialog(effects, storage, () => celebration.play());
     setupWelcome(effects, storage, () => celebration.play());
+
+    const rooms = createRoomClient({
+        origin: location.origin,
+        fetch: (input, init) => fetch(input, init),
+        openSocket: (url) => new WebSocket(url),
+        schedule: (run, delayMs) => {
+            const timer = window.setTimeout(run, delayMs);
+            return () => window.clearTimeout(timer);
+        },
+        resume: createResumeStore(sessionStorage),
+    });
+    setupRoomDialog(rooms, i18n);
+    // Set the room client to the window for debugging purposes
+    (window as any).mingoRooms = rooms;
 
     let m = Boot({ i18n, storage, celebration });
     // Set the mingo instance to the window for debugging purposes
