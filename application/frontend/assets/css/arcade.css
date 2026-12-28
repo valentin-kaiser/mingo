@@ -816,3 +816,59 @@ footer {
 [hidden] {
     display: none;
 }
+
+/* Quiz arena */
+.meter {
+    border-color: var(--app-fx-edge);
+    box-shadow: inset 0 2px 5px var(--app-fx-drop);
+}
+
+.meter-fill {
+    box-shadow: 0 0 16px var(--app-color-accent-glow);
+}
+
+.quiz-prompt {
+    font-size: clamp(2.5rem, 10vw, 6rem);
+}
+
+.boss-art {
+    filter: drop-shadow(0 10px 14px var(--app-fx-drop)) drop-shadow(0 0 22px color-mix(in srgb, var(--app-color-accent-3) 60%, transparent));
+}
+
+:root[data-motion="full"] .boss-art {
+    animation: boss-hover 3s ease-in-out infinite;
+}
+
+:root[data-motion="full"] .boss-art.is-hit {
+    animation: boss-hit .5s ease-out 1;
+}
+
+@keyframes boss-hover {
+    50% {
+        transform: translateY(-8px) rotateY(14deg);
+    }
+}
+
+@keyframes boss-hit {
+    20% {
+        transform: translateX(-10px) scale(.94);
+        filter: brightness(2.2);
+    }
+
+    60% {
+        transform: translateX(8px) scale(.97);
+    }
+}
+
+.pip {
+    box-shadow: 0 0 12px var(--app-color-accent-2-ring);
+}
+
+.pip.is-lost {
+    box-shadow: none;
+}
+
+.quiz-reveal {
+    background: var(--app-fx-glass);
+    border-radius: var(--app-radius-md);
+}

@@ -8,6 +8,7 @@ import { Boot } from "./games/bingo/bingo";
 import { createCelebration } from "./ui/celebration";
 import { setupBingoGame } from "./ui/bingo-game";
 import { createGameSwitch } from "./ui/game-switch";
+import { setupQuizGame } from "./ui/quiz-game";
 import { setupRhythmGame } from "./ui/rhythm-game";
 import { setupEffectsDialog } from "./ui/effects-dialog";
 import { setupRoomDialog } from "./ui/room-dialog";
@@ -54,6 +55,7 @@ try {
     const gameSwitch = createGameSwitch(rooms);
     setupBingoGame({ client: rooms, i18n, storage, effects, celebration, gameSwitch });
     setupRhythmGame({ client: rooms, i18n, effects, celebration, gameSwitch });
+    setupQuizGame({ client: rooms, i18n, effects, celebration, gameSwitch });
     // Set the room client to the window for debugging purposes
     (window as any).mingoRooms = rooms;
 

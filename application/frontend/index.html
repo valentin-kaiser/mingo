@@ -30,6 +30,7 @@
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8Z" fill="currentColor"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
     <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5-5.9-3.2-5.9 3.2 1.2-6.5L2.5 9.4l6.6-.9L12 2.5Z" fill="currentColor"/></symbol>
   </svg>
     <header>
@@ -57,6 +58,7 @@
       <button class="btn ghost" id="sheetOpen" data-i18n-title="toolbar.sheet-title" title="Bingo-Zettel generieren"><svg class="icon" aria-hidden="true"><use href="#i-sheet"/></svg> <span data-i18n="toolbar.sheet">Zettel</span></button>
       <button class="btn ghost" id="soloOpen" data-i18n-title="toolbar.solo-title" title="Bingo allein gegen den Computer spielen"><svg class="icon" aria-hidden="true"><use href="#i-solo"/></svg> <span data-i18n="toolbar.solo">Solo</span></button>
       <button class="btn ghost" id="rhythmOpen" data-i18n-title="toolbar.rhythm-title" title="Rhythmus-Rechnen allein spielen"><svg class="icon" aria-hidden="true"><use href="#i-rhythm"/></svg> <span data-i18n="toolbar.rhythm">Rhythmus</span></button>
+      <button class="btn ghost" id="quizOpen" data-i18n-title="toolbar.quiz-title" title="Quiz-Arena spielen"><svg class="icon" aria-hidden="true"><use href="#i-bolt"/></svg> <span data-i18n="toolbar.quiz">Quiz</span></button>
       <button class="btn ghost" id="roomOpen" aria-haspopup="dialog" aria-controls="roomDialog" data-i18n-title="toolbar.room-title" title="Live-Raum"><svg class="icon" aria-hidden="true"><use href="#i-room"/></svg> <span data-i18n="toolbar.room">Live-Raum</span></button>
       <button class="btn ghost" id="effectsOpen" aria-haspopup="dialog" aria-controls="effectsDialog" data-i18n-title="toolbar.display-title" title="Darstellung und Effekte"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg> <span data-i18n="toolbar.display">Darstellung</span></button>
       <button class="btn ghost" id="settingsOpen" aria-haspopup="dialog" aria-controls="settings"><svg class="icon" aria-hidden="true"><use href="#i-settings"/></svg> <span data-i18n="toolbar.settings">Einstellungen</span></button>
@@ -93,6 +95,7 @@
         <select id="game-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
           <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+          <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
         </select>
         <button class="btn ghost" id="game-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="game-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -148,6 +151,7 @@
         <select id="rhythm-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
           <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
           <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+          <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
         </select>
         <button class="btn ghost" id="rhythm-room-open" type="button" hidden data-i18n="game.room">Raum</button>
         <button class="btn ghost" id="rhythm-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
@@ -211,6 +215,109 @@
     <div id="rhythm-board-wrap" hidden>
       <h3 data-i18n="rhythm.ranking">Rangliste</h3>
       <ol class="rhythm-ranking" id="rhythm-ranking"></ol>
+    </div>
+  </section>
+
+  <section class="game quiz" id="quiz" hidden aria-labelledby="quiz-title">
+    <div class="game-head">
+      <h2 id="quiz-title" data-i18n="quiz.title">Quiz-Arena</h2>
+      <div class="game-head-actions">
+        <select id="quiz-kind" class="sheet-select" hidden data-i18n-aria-label="game.kind" aria-label="Spiel">
+          <option value="bingo" data-i18n="game.kind-bingo">Bingo</option>
+          <option value="rhythm" data-i18n="game.kind-rhythm">Rhythmus-Rechnen</option>
+          <option value="quiz" data-i18n="game.kind-quiz">Quiz-Arena</option>
+        </select>
+        <button class="btn ghost" id="quiz-room-open" type="button" hidden data-i18n="game.room">Raum</button>
+        <button class="btn ghost" id="quiz-leave" type="button" data-i18n="game.leave">Zurück zur Tafel</button>
+      </div>
+    </div>
+
+    <p class="game-status" id="quiz-status" role="status"></p>
+
+    <fieldset class="group game-controls" id="quiz-setup">
+      <legend data-i18n="quiz.setup">Runde einstellen</legend>
+      <div class="row">
+        <label class="field" for="quiz-variant"><span data-i18n="quiz.variant">Spielart</span></label>
+        <select id="quiz-variant" class="sheet-select">
+          <option value="arena" data-i18n="quiz.variant-arena">Arena</option>
+          <option value="boss" data-i18n="quiz.variant-boss">Boss-Runde</option>
+        </select>
+        <label class="field" for="quiz-play" id="quiz-play-label"><span data-i18n="quiz.play">Gegner</span></label>
+        <select id="quiz-play" class="sheet-select">
+          <option value="bots" data-i18n="quiz.play-bots">Computer-Gegner</option>
+          <option value="teams" data-i18n="quiz.play-teams">Zwei Teams an einem Gerät</option>
+        </select>
+      </div>
+      <div class="row">
+        <label class="field" for="quiz-grade"><span data-i18n="rhythm.grade">Klassenstufe</span></label>
+        <select id="quiz-grade" class="sheet-select"></select>
+        <label class="field" for="quiz-count"><span data-i18n="quiz.count">Fragen</span></label>
+        <select id="quiz-count" class="sheet-select">
+          <option value="10">10</option>
+          <option value="15" selected>15</option>
+          <option value="20">20</option>
+          <option value="30">30</option>
+        </select>
+        <label class="field" for="quiz-time"><span data-i18n="quiz.time">Zeit pro Frage</span></label>
+        <select id="quiz-time" class="sheet-select">
+          <option value="0" data-i18n="quiz.time-off">Ohne Limit</option>
+          <option value="40" data-i18n="quiz.time-relaxed">40 Sekunden</option>
+          <option value="20" data-i18n="quiz.time-normal">20 Sekunden</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="quiz-start" type="button" data-i18n="rhythm.start">Runde starten</button>
+      </div>
+    </fieldset>
+
+    <div class="quiz-boss" id="quiz-boss" hidden>
+      <svg class="boss-art" id="quiz-boss-art" viewBox="0 0 120 120" role="img" data-i18n-aria-label="quiz.boss-art" aria-label="Der Boss">
+        <defs>
+          <radialGradient id="boss-core" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd0e6"/><stop offset=".45" stop-color="#ff4d9d"/><stop offset="1" stop-color="#5a0f6b"/></radialGradient>
+          <linearGradient id="boss-armor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient>
+        </defs>
+        <path d="M60 4 108 32v56L60 116 12 88V32Z" fill="url(#boss-armor)" stroke="#c77dff" stroke-width="3"/>
+        <path d="M60 18 96 39v42L60 102 24 81V39Z" fill="#0b0f2a" stroke="#4cc9ff" stroke-width="2"/>
+        <circle cx="60" cy="60" r="24" fill="url(#boss-core)"/>
+        <path d="M44 54l12 4M76 54 64 58" stroke="#0b0f2a" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="52" cy="62" r="4" fill="#fff"/><circle cx="68" cy="62" r="4" fill="#fff"/>
+        <path d="M60 4V18M12 32l12 7M108 32 96 39" stroke="#4cc9ff" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+      <div class="boss-meters">
+        <div class="boss-meter"><span data-i18n="quiz.boss-hp">Boss</span><div class="meter" role="meter" id="quiz-boss-meter" aria-valuemin="0"><div class="meter-fill" id="quiz-boss-hp"></div></div></div>
+        <div class="boss-meter"><span data-i18n="quiz.shield">Schild</span><div class="pips" id="quiz-shield"></div></div>
+      </div>
+    </div>
+
+    <div id="quiz-play-area" hidden>
+      <div class="quiz-bar">
+        <span class="quiz-progress" id="quiz-progress"></span>
+        <div class="meter quiz-timer" id="quiz-timer" hidden role="timer"><div class="meter-fill" id="quiz-timer-fill"></div></div>
+      </div>
+      <p class="quiz-turn" id="quiz-turn" hidden></p>
+      <div class="expression game-call quiz-prompt" id="quiz-prompt" aria-live="polite"></div>
+      <form class="rhythm-form" id="quiz-form" autocomplete="off" hidden>
+        <label class="field" for="quiz-answer"><span data-i18n="rhythm.answer">Antwort</span></label>
+        <input id="quiz-answer" type="text" inputmode="text" autocomplete="off" maxlength="40" />
+        <button class="btn primary" type="submit" data-i18n="rhythm.send">Prüfen</button>
+      </form>
+      <p class="game-feedback" id="quiz-feedback" role="status"></p>
+      <div class="quiz-reveal" id="quiz-reveal" hidden>
+        <p id="quiz-answer-text"></p>
+        <p id="quiz-explanation"></p>
+      </div>
+      <div class="row">
+        <button class="btn primary" id="quiz-next" type="button" hidden></button>
+      </div>
+    </div>
+
+    <div id="quiz-result" hidden>
+      <h3 id="quiz-result-title"></h3>
+    </div>
+
+    <div id="quiz-scores-wrap" hidden>
+      <h3 data-i18n="rhythm.ranking">Rangliste</h3>
+      <ol class="rhythm-ranking" id="quiz-scores"></ol>
     </div>
   </section>
 

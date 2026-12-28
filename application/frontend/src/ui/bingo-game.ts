@@ -16,7 +16,7 @@ import type { GridSize } from '../games/bingo/sheet';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
-import { syncStage, type GameSwitch } from './game-switch';
+import { isLiveGame, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 const SOLO_ID = 'me';
@@ -274,7 +274,7 @@ export function setupBingoGame(deps: BingoGameDeps): void {
     };
 
     const startSolo = (): void => {
-        if (mode !== null || !elements.rhythm.root.hidden) return;
+        if (mode !== null || !elements.rhythm.root.hidden || !elements.quiz.root.hidden) return;
         open('solo');
         host = createHost(storage.loadSettings(), createRng(randomSeed()));
         if (host === null) {
@@ -346,7 +346,9 @@ export function setupBingoGame(deps: BingoGameDeps): void {
     });
 
     gameSwitch.subscribe(applyVisibility);
-    view.kind.addEventListener('change', () => gameSwitch.choose(view.kind.value === 'rhythm' ? 'rhythm' : 'bingo'));
+    view.kind.addEventListener('change', () => {
+        if (isLiveGame(view.kind.value)) gameSwitch.choose(view.kind.value);
+    });
     view.solo.addEventListener('click', startSolo);
     view.leave.addEventListener('click', () => {
         if (mode === 'solo') close();

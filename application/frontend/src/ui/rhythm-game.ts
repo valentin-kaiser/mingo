@@ -17,7 +17,7 @@ import { createProblemSource } from '../problems/source';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
-import { syncStage, type GameSwitch } from './game-switch';
+import { isLiveGame, syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 type Mode = 'solo' | 'host' | 'player' | 'board';
@@ -426,7 +426,7 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
     effects.subscribe(showPad);
 
     view.open.addEventListener('click', () => {
-        if (soloActive || liveMode() !== null || !elements.game.root.hidden) return;
+        if (soloActive || liveMode() !== null || !elements.game.root.hidden || !elements.quiz.root.hidden) return;
         soloActive = true;
         engine = null;
         finished = false;
@@ -438,7 +438,9 @@ export function setupRhythmGame(deps: RhythmGameDeps): void {
         else client.leave();
     });
     view.roomOpen.addEventListener('click', () => elements.room.dialog.showModal());
-    view.kind.addEventListener('change', () => gameSwitch.choose(view.kind.value === 'bingo' ? 'bingo' : 'rhythm'));
+    view.kind.addEventListener('change', () => {
+        if (isLiveGame(view.kind.value)) gameSwitch.choose(view.kind.value);
+    });
     view.start.addEventListener('click', () => (mode() === 'host' ? hostStart() : soloStart()));
     view.end.addEventListener('click', () => {
         hostLogic?.end();

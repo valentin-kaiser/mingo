@@ -1250,3 +1250,86 @@ dialog {
     gap: var(--app-space-2);
     padding-inline-start: var(--app-space-5);
 }
+
+/* Quiz arena */
+.meter {
+    height: 14px;
+    border-radius: var(--app-radius-pill);
+    background: var(--app-color-bg);
+    border: 1px solid var(--app-color-outline);
+    overflow: hidden;
+}
+
+.meter-fill {
+    height: 100%;
+    width: calc(var(--meter, 1) * 100%);
+    background: linear-gradient(90deg, var(--app-color-accent), var(--app-color-accent-2));
+    transition: width var(--app-duration-normal) linear;
+}
+
+.quiz-bar {
+    display: grid;
+    gap: var(--app-space-2);
+}
+
+.quiz-boss {
+    display: flex;
+    align-items: center;
+    gap: var(--app-space-5);
+    flex-wrap: wrap;
+}
+
+.boss-art {
+    width: 8rem;
+    height: 8rem;
+}
+
+.boss-meters {
+    display: grid;
+    gap: var(--app-space-3);
+    flex: 1;
+    min-width: 12rem;
+}
+
+.boss-meter {
+    display: grid;
+    gap: var(--app-space-1);
+}
+
+.boss-meter .meter-fill {
+    background: linear-gradient(90deg, var(--app-color-danger), var(--app-color-accent-3));
+}
+
+.pips {
+    display: flex;
+    gap: var(--app-space-2);
+}
+
+.pip {
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: var(--app-radius-sm);
+    background: var(--app-color-accent-2);
+    border: 2px solid var(--app-color-accent-2);
+}
+
+.pip.is-lost {
+    background: transparent;
+    border-style: dashed;
+    border-color: var(--app-color-outline);
+}
+
+.quiz-prompt {
+    min-height: 1.2em;
+}
+
+.quiz-turn {
+    margin: 0;
+    font-weight: var(--app-weight-bold);
+    color: var(--app-color-accent-2);
+}
+
+.quiz-reveal {
+    padding: var(--app-space-3) var(--app-space-4);
+    border-left: 6px solid var(--app-color-accent);
+}
