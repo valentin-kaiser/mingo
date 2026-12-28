@@ -16,6 +16,7 @@ import type { GridSize } from '../games/bingo/sheet';
 import { Role } from '../gen/mingo/api/v1/rooms';
 import type { RoomClient } from '../net/room-client';
 import { elements } from './dom';
+import { syncStage, type GameSwitch } from './game-switch';
 import { participantName } from './participant-name';
 
 const SOLO_ID = 'me';
@@ -33,13 +34,14 @@ export interface BingoGameDeps {
     storage: Storage;
     effects: EffectsController;
     celebration: { play(): void };
+    gameSwitch: GameSwitch;
 }
 
 // setupBingoGame runs bingo on the game screen. The same screen serves a solo
 // game against the computer and the three views of a live room: the host
 // console, the card of a player and the board.
 export function setupBingoGame(deps: BingoGameDeps): void {
-    const { client, i18n, storage, effects, celebration } = deps;
+    const { client, i18n, storage, effects, celebration, gameSwitch } = deps;
     const view = elements.game;
 
     let mode: Mode | null = null;
@@ -84,6 +86,14 @@ export function setupBingoGame(deps: BingoGameDeps): void {
         render();
     };
 
+    // The game screen is shown for a solo game and while the room plays bingo.
+    const applyVisibility = (): void => {
+        const shown = mode !== null && (mode === 'solo' || gameSwitch.current() === 'bingo');
+        view.root.hidden = !shown;
+        if (!shown) stopAuto();
+        syncStage();
+    };
+
     const clearMarks = (): void => {
         marks = new Set();
         wrong = new Set();
@@ -94,6 +104,8 @@ export function setupBingoGame(deps: BingoGameDeps): void {
         if (mode === null) return;
         view.leave.textContent = i18n.t(mode === 'solo' ? 'game.leave' : 'game.leave-room');
         view.roomOpen.hidden = mode === 'solo';
+        view.kind.hidden = mode !== 'host';
+        view.kind.value = gameSwitch.current();
         view.error.hidden = errorText === '';
         view.error.textContent = errorText;
         view.controls.hidden = !isLeader();
@@ -247,8 +259,7 @@ export function setupBingoGame(deps: BingoGameDeps): void {
         winnerId = '';
         cells = [];
         clearMarks();
-        elements.stage.hidden = true;
-        view.root.hidden = false;
+        applyVisibility();
         view.auto.checked = false;
         view.interval.value = String(AUTO_SECONDS[effects.get().timePressure]);
     };
@@ -259,12 +270,11 @@ export function setupBingoGame(deps: BingoGameDeps): void {
         stopListening = [];
         host = null;
         mode = null;
-        view.root.hidden = true;
-        elements.stage.hidden = false;
+        applyVisibility();
     };
 
     const startSolo = (): void => {
-        if (mode !== null) return;
+        if (mode !== null || !elements.rhythm.root.hidden) return;
         open('solo');
         host = createHost(storage.loadSettings(), createRng(randomSeed()));
         if (host === null) {
@@ -335,6 +345,8 @@ export function setupBingoGame(deps: BingoGameDeps): void {
         else if (state.status === 'closed' && mode !== null && mode !== 'solo') close();
     });
 
+    gameSwitch.subscribe(applyVisibility);
+    view.kind.addEventListener('change', () => gameSwitch.choose(view.kind.value === 'rhythm' ? 'rhythm' : 'bingo'));
     view.solo.addEventListener('click', startSolo);
     view.leave.addEventListener('click', () => {
         if (mode === 'solo') close();
