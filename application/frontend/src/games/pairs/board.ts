@@ -67,6 +67,10 @@ export class PairBoard {
         return this.moves;
     }
 
+    getFound(): number {
+        return this.matched.size;
+    }
+
     isMatched(index: number): boolean {
         return this.matched.has(this.tiles[index]?.pair ?? -1);
     }
