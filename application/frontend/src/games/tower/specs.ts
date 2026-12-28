@@ -41,21 +41,26 @@ export const enemySpecs: Record<EnemyKind, EnemySpec> = {
 
 export const SLOW_FACTOR = 0.5;
 
-const GRUNT_HP_WAVES = 2;
-const RUNNER_HP_WAVES = 3;
-const BRUTE_BASE_HP = 3;
-const BOSS_BASE_HP = 12;
-const BOSS_HP_PER_WAVE = 2;
+// One arrow tower deals about three damage while a grunt walks past, so a
+// single tower can never stop a wave and the player has to keep building.
+const GRUNT_BASE_HP = 4;
+const GRUNT_HP_PER_WAVE = 2;
+const RUNNER_BASE_HP = 3;
+const RUNNER_HP_PER_WAVE = 2;
+const BRUTE_BASE_HP = 12;
+const BRUTE_HP_PER_WAVE = 6;
+const BOSS_BASE_HP = 50;
+const BOSS_HP_PER_WAVE = 15;
 const RUNNER_FIRST_WAVE = 2;
 const RUNNER_EVERY = 3;
 const BRUTE_FIRST_WAVE = 3;
 const BRUTE_EVERY = 5;
 
 export function enemyHp(kind: EnemyKind, wave: number): number {
-    if (kind === 'runner') return 1 + Math.floor((wave - 1) / RUNNER_HP_WAVES);
-    if (kind === 'brute') return BRUTE_BASE_HP + wave;
+    if (kind === 'runner') return RUNNER_BASE_HP + RUNNER_HP_PER_WAVE * (wave - 1);
+    if (kind === 'brute') return BRUTE_BASE_HP + BRUTE_HP_PER_WAVE * wave;
     if (kind === 'boss') return BOSS_BASE_HP + BOSS_HP_PER_WAVE * wave;
-    return 1 + Math.floor((wave - 1) / GRUNT_HP_WAVES);
+    return GRUNT_BASE_HP + GRUNT_HP_PER_WAVE * (wave - 1);
 }
 
 // waveEnemies lists the enemies of a wave in the order they appear. Faster and
