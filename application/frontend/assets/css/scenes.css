@@ -1,0 +1,349 @@
+/* Number defense: a tilted battlefield with upright sprites */
+.td-coins {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--app-space-2);
+    font-weight: var(--app-weight-bold);
+}
+
+.td-coins::before {
+    content: "";
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff6a8, #ffb703 55%, #b86e00);
+    box-shadow: 0 0 10px color-mix(in srgb, #ffb703 60%, transparent);
+}
+
+.td-coins.is-bump {
+    animation: coin-bump .4s ease-out;
+}
+
+@keyframes coin-bump {
+    40% {
+        transform: scale(1.3);
+        color: var(--app-color-accent-2);
+    }
+}
+
+.td-stage {
+    --tilt: 58deg;
+    position: relative;
+    height: min(34rem, 66vh);
+    perspective: 760px;
+    perspective-origin: 50% 6%;
+    overflow: hidden;
+    border: 1px solid var(--app-fx-edge);
+    border-radius: var(--app-radius-lg);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--app-color-accent-2) 22%, var(--app-color-bg)) 0%, var(--app-color-bg) 55%);
+    box-shadow: inset 0 0 40px var(--app-fx-drop);
+}
+
+.td-board {
+    position: absolute;
+    inset-inline: 4%;
+    inset-block-end: 3%;
+    height: 135%;
+    transform-origin: 50% 100%;
+    transform: rotateX(var(--tilt));
+    transform-style: preserve-3d;
+    border: 3px solid color-mix(in srgb, var(--app-color-accent-2) 55%, transparent);
+    border-radius: var(--app-radius-md);
+    background:
+        repeating-linear-gradient(0deg, transparent 0 47px, color-mix(in srgb, var(--app-color-accent) 10%, transparent) 47px 48px),
+        repeating-linear-gradient(90deg, transparent 0 47px, color-mix(in srgb, var(--app-color-accent) 10%, transparent) 47px 48px),
+        linear-gradient(180deg, color-mix(in srgb, var(--app-color-accent-3) 16%, var(--app-color-bg)), color-mix(in srgb, var(--app-color-accent) 14%, var(--app-color-bg)));
+    box-shadow: 0 20px 40px var(--app-fx-drop);
+}
+
+.td-path {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: calc((var(--x) - var(--w) / 2) * 1%);
+    width: calc(var(--w) * 1%);
+    background:
+        repeating-linear-gradient(0deg, transparent 0 22px, color-mix(in srgb, var(--app-color-text) 14%, transparent) 22px 28px) center / 4px 100% no-repeat,
+        linear-gradient(90deg, color-mix(in srgb, var(--app-color-surface) 80%, #7a6a55), color-mix(in srgb, var(--app-color-surface) 60%, #a08c70), color-mix(in srgb, var(--app-color-surface) 80%, #7a6a55));
+    border-inline: 3px solid color-mix(in srgb, var(--app-color-text) 22%, transparent);
+}
+
+.td-sprite {
+    position: absolute;
+    inset-inline-start: calc(var(--x) * 1%);
+    inset-block-start: calc(var(--y) * 1%);
+    transform: translate(-50%, -100%) rotateX(calc(var(--tilt) * -1));
+    transform-origin: 50% 100%;
+}
+
+.td-enemy {
+    width: 4rem;
+    transition: inset-block-start 120ms linear;
+    pointer-events: none;
+}
+
+.enemy-art {
+    display: block;
+    width: 100%;
+    fill: var(--enemy-color, var(--app-color-accent-3));
+    stroke: var(--app-color-text);
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    filter: drop-shadow(0 6px 6px var(--app-fx-drop));
+}
+
+.enemy-eye {
+    fill: var(--app-color-bg);
+    stroke: none;
+}
+
+.enemy-spike {
+    fill: none;
+}
+
+.td-enemy[data-lane="0"] {
+    --enemy-color: var(--app-color-accent-3);
+}
+
+.td-enemy[data-lane="1"] {
+    --enemy-color: var(--app-color-accent-2);
+}
+
+.td-enemy[data-lane="2"] {
+    --enemy-color: var(--app-color-accent);
+}
+
+.td-hp {
+    display: block;
+    height: .4rem;
+    margin-top: var(--app-space-1);
+    border-radius: var(--app-radius-pill);
+    background: var(--app-color-bg);
+    border: 1px solid var(--app-fx-edge);
+    overflow: hidden;
+}
+
+.td-hp i {
+    display: block;
+    height: 100%;
+    width: calc(var(--hp, 1) * 100%);
+    background: var(--app-color-danger);
+}
+
+.td-pad {
+    width: 4.25rem;
+    height: 5.5rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: end center;
+    color: var(--app-color-text);
+}
+
+.td-pad.is-empty::before {
+    content: "+";
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 2px dashed var(--app-color-accent);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--app-color-accent) 16%, transparent);
+    color: var(--app-color-accent);
+    font-size: 1.5rem;
+    font-weight: var(--app-weight-bold);
+}
+
+.td-pad.is-poor.is-empty::before,
+.td-pad.is-poor .tower-art {
+    opacity: .55;
+}
+
+.td-pad:focus-visible {
+    outline: 3px solid var(--app-color-accent-2);
+    border-radius: var(--app-radius-md);
+}
+
+.tower-art {
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 6px 6px var(--app-fx-drop));
+    stroke: var(--app-color-text);
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+.tower-stone {
+    fill: color-mix(in srgb, var(--app-color-accent-2) 45%, var(--app-color-surface));
+}
+
+.tower-stone-light {
+    fill: color-mix(in srgb, var(--app-color-accent-2) 70%, var(--app-color-surface));
+}
+
+.tower-roof {
+    fill: var(--app-color-accent-3);
+}
+
+.tower-window {
+    fill: var(--app-color-bg);
+    stroke: none;
+}
+
+.tower-orb {
+    fill: var(--app-color-accent);
+}
+
+.td-pad.is-level-2 .tower-roof {
+    fill: #ffb703;
+}
+
+.td-pad.is-level-2 .tower-orb {
+    fill: #fff6a8;
+}
+
+.td-pad.is-level-2 {
+    filter: drop-shadow(0 0 12px color-mix(in srgb, #ffb703 70%, transparent));
+}
+
+.td-fortress {
+    width: 46%;
+}
+
+.td-fortress svg {
+    display: block;
+    width: 100%;
+    overflow: visible;
+    filter: drop-shadow(0 10px 10px var(--app-fx-drop));
+    stroke: var(--app-color-bg);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
+.fort-wall {
+    fill: color-mix(in srgb, var(--app-color-accent-2) 40%, var(--app-color-surface));
+}
+
+.fort-gate {
+    fill: var(--app-color-bg);
+}
+
+.fort-flag {
+    fill: var(--app-color-accent);
+}
+
+.td-fortress.is-hit svg {
+    animation: fort-hit .5s ease-out;
+}
+
+@keyframes fort-hit {
+    30% {
+        filter: drop-shadow(0 0 22px var(--app-color-danger)) brightness(1.6);
+    }
+}
+
+.td-bolt {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff, var(--app-color-accent-2));
+    box-shadow: 0 0 14px var(--app-color-accent-2);
+    transform: translate(-50%, -50%) rotateX(calc(var(--tilt) * -1));
+    pointer-events: none;
+}
+
+.td-boom {
+    width: 3rem;
+    height: 3rem;
+    margin-block-start: 1.5rem;
+    border: 4px solid var(--app-color-accent-3);
+    border-radius: 50%;
+    box-shadow: 0 0 20px var(--app-color-accent-3);
+    pointer-events: none;
+    animation: boom .55s ease-out forwards;
+}
+
+@keyframes boom {
+    from {
+        opacity: 1;
+        scale: .2;
+    }
+
+    to {
+        opacity: 0;
+        scale: 1.6;
+    }
+}
+
+:root[data-motion="full"] .td-enemy .enemy-art {
+    animation: enemy-bob .7s ease-in-out infinite;
+}
+
+@keyframes enemy-bob {
+    50% {
+        transform: translateY(-5px) rotate(3deg);
+    }
+}
+
+:root[data-motion="full"] .td-stage.is-shaking .td-board {
+    animation: stage-shake .4s ease-out;
+}
+
+@keyframes stage-shake {
+    25% {
+        transform: rotateX(var(--tilt)) translateX(-6px);
+    }
+
+    60% {
+        transform: rotateX(var(--tilt)) translateX(5px);
+    }
+}
+
+:root[data-motion="off"] .td-enemy {
+    transition: none;
+}
+
+.td-task {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--app-space-3);
+    padding: var(--app-space-3) var(--app-space-4);
+    border: 1px solid var(--app-fx-edge);
+    border-radius: var(--app-radius-lg);
+    background: var(--app-fx-panel);
+    box-shadow: 0 6px 0 var(--app-fx-drop);
+}
+
+.td-task[hidden] {
+    display: none;
+}
+
+.td-prompt {
+    display: flex;
+    align-items: baseline;
+    gap: var(--app-space-3);
+    flex: 1 1 12rem;
+}
+
+.td-prompt strong {
+    font-size: 2rem;
+}
+
+.td-task-title {
+    color: var(--app-color-muted);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    font-size: .8rem;
+}
+
+.td-task input {
+    width: 8rem;
+}
+
+.td-help {
+    margin: 0;
+    color: var(--app-color-muted);
+}

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="/assets/css/styles.css" />
   <link rel="stylesheet" href="/assets/css/arcade.css" />
   <link rel="stylesheet" href="/assets/css/hub.css" />
+  <link rel="stylesheet" href="/assets/css/scenes.css" />
 </head>
 
 <body>
@@ -41,15 +42,10 @@
     <div class="brand">
       <div class="logo" aria-hidden="true">
         <svg viewBox="0 0 64 64">
-          <defs>
-            <linearGradient id="logo-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#c77dff"/></linearGradient>
-            <linearGradient id="logo-left" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a6fd6"/><stop offset="1" stop-color="#3a1a8a"/></linearGradient>
-            <linearGradient id="logo-right" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a3fe0"/><stop offset="1" stop-color="#25106a"/></linearGradient>
-          </defs>
-          <path d="M32 4 56 18v8L32 40 8 26v-8Z" fill="url(#logo-top)"/>
-          <path d="M8 26 32 40v20L8 46Z" fill="url(#logo-left)"/>
-          <path d="M56 26 32 40v20l24-14Z" fill="url(#logo-right)"/>
-          <path d="M20 29V15l12 7 12-7v14" fill="none" stroke="#fff" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" transform="translate(0 2)"/>
+          <rect x="5" y="5" width="54" height="54" rx="14" fill="#271e15" stroke="#e68c00" stroke-width="3"/>
+          <path d="M15 19h6v-5h6v5h10v-5h6v5h6" fill="none" stroke="#ffd9a0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="M17 48V27l15 15 15-15v21" fill="none" stroke="#f5a524" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+          <circle cx="32" cy="50" r="2.5" fill="#5fcf8a"/>
         </svg>
       </div>
       <div>
@@ -71,7 +67,7 @@
     </div>
     <div class="hub-grid">
       <article class="game-card" data-game="bingo" data-tilt>
-        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#7a3fe0"/></linearGradient><radialGradient id="a-b2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ff8ad0"/><stop offset="1" stop-color="#b0185f"/></radialGradient></defs><g transform="rotate(-8 60 60)"><rect x="16" y="12" width="92" height="92" rx="12" fill="url(#a-b1)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><rect x="26" y="26" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/><rect x="52" y="26" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="78" y="26" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="26" y="52" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="52" y="52" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/><rect x="78" y="52" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="26" y="78" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="52" y="78" width="22" height="22" rx="5" fill="#0b1030" fill-opacity="0.55"/><rect x="78" y="78" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/></g><ellipse cx="120" cy="96" rx="26" ry="5" fill="#000" fill-opacity=".35"/><circle cx="120" cy="64" r="28" fill="url(#a-b2)"/><circle cx="120" cy="64" r="15" fill="#fff"/><text x="120" y="71" text-anchor="middle" font-size="20" font-weight="800" fill="#40104a">7</text></svg></div>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-b1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fcf8a"/><stop offset="1" stop-color="#a65a00"/></linearGradient><radialGradient id="a-b2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#ffb27a"/><stop offset="1" stop-color="#a3361f"/></radialGradient></defs><g transform="rotate(-8 60 60)"><rect x="16" y="12" width="92" height="92" rx="12" fill="url(#a-b1)" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><rect x="26" y="26" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/><rect x="52" y="26" width="22" height="22" rx="5" fill="#17110b" fill-opacity="0.55"/><rect x="78" y="26" width="22" height="22" rx="5" fill="#17110b" fill-opacity="0.55"/><rect x="26" y="52" width="22" height="22" rx="5" fill="#17110b" fill-opacity="0.55"/><rect x="52" y="52" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/><rect x="78" y="52" width="22" height="22" rx="5" fill="#17110b" fill-opacity="0.55"/><rect x="26" y="78" width="22" height="22" rx="5" fill="#17110b" fill-opacity="0.55"/><rect x="52" y="78" width="22" height="22" rx="5" fill="#17110b" fill-opacity="0.55"/><rect x="78" y="78" width="22" height="22" rx="5" fill="#fff" fill-opacity="1"/></g><ellipse cx="120" cy="96" rx="26" ry="5" fill="#000" fill-opacity=".35"/><circle cx="120" cy="64" r="28" fill="url(#a-b2)"/><circle cx="120" cy="64" r="15" fill="#fff"/><text x="120" y="71" text-anchor="middle" font-size="20" font-weight="800" fill="#3a1608">7</text></svg></div>
         <div class="card-body">
           <h3 data-i18n="hub.bingo-title">Mathe-Bingo</h3>
           <p data-i18n="hub.bingo-text">Rechne mit und fülle dein Feld.</p>
@@ -85,7 +81,7 @@
         </div>
       </article>
       <article class="game-card" data-game="rhythm" data-tilt>
-        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a1a7a"/><stop offset="1" stop-color="#0b0f2a"/></linearGradient></defs><polygon points="62,6 98,6 150,106 10,106" fill="url(#a-r1)" stroke="#c77dff" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="106" stroke="#c77dff" stroke-opacity=".5"/><line x1="71" y1="6" x2="45" y2="106" stroke="#c77dff" stroke-opacity=".5"/><line x1="89" y1="6" x2="115" y2="106" stroke="#c77dff" stroke-opacity=".5"/><rect x="60" y="22" width="14" height="6" rx="2.0" fill="#ff4d9d"/><rect x="86" y="34" width="16" height="7" rx="2.3" fill="#4cc9ff"/><rect x="52" y="50" width="22" height="9" rx="3.0" fill="#ffd166"/><rect x="84" y="66" width="26" height="10" rx="3.3" fill="#ff4d9d"/><rect x="46" y="82" width="30" height="12" rx="4.0" fill="#4cc9ff"/><rect x="22" y="94" width="116" height="6" rx="3" fill="#ffd166"/></svg></div>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-r1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2d0e"/><stop offset="1" stop-color="#17110b"/></linearGradient></defs><polygon points="62,6 98,6 150,106 10,106" fill="url(#a-r1)" stroke="#e8825f" stroke-width="2"/><line x1="80" y1="6" x2="80" y2="106" stroke="#e8825f" stroke-opacity=".5"/><line x1="71" y1="6" x2="45" y2="106" stroke="#e8825f" stroke-opacity=".5"/><line x1="89" y1="6" x2="115" y2="106" stroke="#e8825f" stroke-opacity=".5"/><rect x="60" y="22" width="14" height="6" rx="2.0" fill="#e8825f"/><rect x="86" y="34" width="16" height="7" rx="2.3" fill="#5fcf8a"/><rect x="52" y="50" width="22" height="9" rx="3.0" fill="#ffd166"/><rect x="84" y="66" width="26" height="10" rx="3.3" fill="#e8825f"/><rect x="46" y="82" width="30" height="12" rx="4.0" fill="#5fcf8a"/><rect x="22" y="94" width="116" height="6" rx="3" fill="#ffd166"/></svg></div>
         <div class="card-body">
           <h3 data-i18n="hub.rhythm-title">Rhythmus-Rechnen</h3>
           <p data-i18n="hub.rhythm-text">Löse die Aufgaben im Takt.</p>
@@ -96,7 +92,7 @@
         </div>
       </article>
       <article class="game-card" data-game="quiz" data-tilt>
-        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-q1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient><linearGradient id="a-q2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs><path d="M80 6 126 32v46L80 104 34 78V32Z" fill="url(#a-q1)" stroke="#c77dff" stroke-width="3"/><path d="M88 18 56 62h22l-6 30 34-46H84l4-28Z" fill="url(#a-q2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><circle cx="26" cy="22" r="4" fill="#4cc9ff"/><circle cx="140" cy="86" r="5" fill="#ff4d9d"/><circle cx="136" cy="20" r="3" fill="#ffd166"/></svg></div>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-q1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9803a"/><stop offset="1" stop-color="#4a2d0e"/></linearGradient><linearGradient id="a-q2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6a8"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient></defs><path d="M80 6 126 32v46L80 104 34 78V32Z" fill="url(#a-q1)" stroke="#e8825f" stroke-width="3"/><path d="M88 18 56 62h22l-6 30 34-46H84l4-28Z" fill="url(#a-q2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><circle cx="26" cy="22" r="4" fill="#5fcf8a"/><circle cx="140" cy="86" r="5" fill="#e8825f"/><circle cx="136" cy="20" r="3" fill="#ffd166"/></svg></div>
         <div class="card-body">
           <h3 data-i18n="hub.quiz-title">Quiz-Arena</h3>
           <p data-i18n="hub.quiz-text">Duell, Teams und Boss-Runden.</p>
@@ -107,7 +103,7 @@
         </div>
       </article>
       <article class="game-card" data-game="tower" data-tilt>
-        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#2a6fd6"/></linearGradient><linearGradient id="a-t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff4d9d"/><stop offset="1" stop-color="#7a1f6b"/></linearGradient></defs><rect x="22" y="8" width="26" height="20" rx="6" fill="url(#a-t2)"/><rect x="68" y="30" width="26" height="20" rx="6" fill="url(#a-t2)"/><rect x="114" y="14" width="26" height="20" rx="6" fill="url(#a-t2)"/><g stroke="#ff4d9d" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 5"><line x1="35" y1="30" x2="35" y2="70"/><line x1="81" y1="52" x2="81" y2="70"/><line x1="127" y1="36" x2="127" y2="70"/></g><path d="M80 66 128 80v10c0 8-20 16-48 20-28-4-48-12-48-20V80Z" fill="url(#a-t1)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M80 78v22M66 88h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-t1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fcf8a"/><stop offset="1" stop-color="#1f7a47"/></linearGradient><linearGradient id="a-t2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8825f"/><stop offset="1" stop-color="#7a2e1a"/></linearGradient></defs><rect x="22" y="8" width="26" height="20" rx="6" fill="url(#a-t2)"/><rect x="68" y="30" width="26" height="20" rx="6" fill="url(#a-t2)"/><rect x="114" y="14" width="26" height="20" rx="6" fill="url(#a-t2)"/><g stroke="#e8825f" stroke-opacity=".6" stroke-width="2" stroke-dasharray="3 5"><line x1="35" y1="30" x2="35" y2="70"/><line x1="81" y1="52" x2="81" y2="70"/><line x1="127" y1="36" x2="127" y2="70"/></g><path d="M80 66 128 80v10c0 8-20 16-48 20-28-4-48-12-48-20V80Z" fill="url(#a-t1)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><path d="M80 78v22M66 88h28" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg></div>
         <div class="card-body">
           <h3 data-i18n="hub.tower-title">Zahlen-Verteidigung</h3>
           <p data-i18n="hub.tower-text">Wehre die Aufgaben ab, bevor sie die Basis erreichen.</p>
@@ -118,7 +114,7 @@
         </div>
       </article>
       <article class="game-card" data-game="escape" data-tilt>
-        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-e1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#e08a00"/></linearGradient><linearGradient id="a-e2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient></defs><path d="M46 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="#dfe6ff" stroke-width="9" stroke-linecap="round"/><rect x="30" y="50" width="80" height="54" rx="12" fill="url(#a-e2)" stroke="#c77dff" stroke-width="3"/><circle cx="70" cy="74" r="8" fill="#0b0f2a"/><rect x="66" y="76" width="8" height="16" rx="3" fill="#0b0f2a"/><g transform="rotate(-25 124 80)"><circle cx="114" cy="80" r="11" fill="none" stroke="url(#a-e1)" stroke-width="7"/><rect x="124" y="77" width="28" height="7" rx="3" fill="url(#a-e1)"/><rect x="142" y="82" width="5" height="9" rx="2" fill="url(#a-e1)"/></g></svg></div>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-e1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset="1" stop-color="#e08a00"/></linearGradient><linearGradient id="a-e2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9803a"/><stop offset="1" stop-color="#4a2d0e"/></linearGradient></defs><path d="M46 52V36a24 24 0 0 1 48 0v16" fill="none" stroke="#ffe9d2" stroke-width="9" stroke-linecap="round"/><rect x="30" y="50" width="80" height="54" rx="12" fill="url(#a-e2)" stroke="#e8825f" stroke-width="3"/><circle cx="70" cy="74" r="8" fill="#17110b"/><rect x="66" y="76" width="8" height="16" rx="3" fill="#17110b"/><g transform="rotate(-25 124 80)"><circle cx="114" cy="80" r="11" fill="none" stroke="url(#a-e1)" stroke-width="7"/><rect x="124" y="77" width="28" height="7" rx="3" fill="url(#a-e1)"/><rect x="142" y="82" width="5" height="9" rx="2" fill="url(#a-e1)"/></g></svg></div>
         <div class="card-body">
           <h3 data-i18n="hub.escape-title">Escape-Rätsel</h3>
           <p data-i18n="hub.escape-text">Öffnet gemeinsam alle Schlösser.</p>
@@ -129,7 +125,7 @@
         </div>
       </article>
       <article class="game-card" data-game="pairs" data-tilt>
-        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4cc9ff"/><stop offset="1" stop-color="#2a6fd6"/></linearGradient><linearGradient id="a-p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8ad0"/><stop offset="1" stop-color="#b0185f"/></linearGradient></defs><rect x="14" y="26" width="58" height="58" rx="12" fill="url(#a-p1)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><rect x="88" y="26" width="58" height="58" rx="12" fill="url(#a-p2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="43" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">6×7</text><text x="117" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">42</text><path d="M72 55h16" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="55" r="7" fill="#ffd166"/></svg></div>
+        <div class="card-art"><svg viewBox="0 0 160 110" aria-hidden="true"><defs><linearGradient id="a-p1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fcf8a"/><stop offset="1" stop-color="#1f7a47"/></linearGradient><linearGradient id="a-p2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb27a"/><stop offset="1" stop-color="#a3361f"/></linearGradient></defs><rect x="14" y="26" width="58" height="58" rx="12" fill="url(#a-p1)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><rect x="88" y="26" width="58" height="58" rx="12" fill="url(#a-p2)" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="43" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#fff">6×7</text><text x="117" y="64" text-anchor="middle" font-size="26" font-weight="800" fill="#fff">42</text><path d="M72 55h16" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/><circle cx="80" cy="55" r="7" fill="#ffd166"/></svg></div>
         <div class="card-body">
           <h3 data-i18n="hub.pairs-title">Zahlen-Puzzle</h3>
           <p data-i18n="hub.pairs-text">Finde zu jeder Aufgabe das Ergebnis.</p>
@@ -359,15 +355,15 @@
     <div class="quiz-boss" id="quiz-boss" hidden>
       <svg class="boss-art" id="quiz-boss-art" viewBox="0 0 120 120" role="img" data-i18n-aria-label="quiz.boss-art" aria-label="Der Boss">
         <defs>
-          <radialGradient id="boss-core" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd0e6"/><stop offset=".45" stop-color="#ff4d9d"/><stop offset="1" stop-color="#5a0f6b"/></radialGradient>
-          <linearGradient id="boss-armor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d7bff"/><stop offset="1" stop-color="#2a1a7a"/></linearGradient>
+          <radialGradient id="boss-core" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#ffd0e6"/><stop offset=".45" stop-color="#e8825f"/><stop offset="1" stop-color="#5a0f6b"/></radialGradient>
+          <linearGradient id="boss-armor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9803a"/><stop offset="1" stop-color="#4a2d0e"/></linearGradient>
         </defs>
-        <path d="M60 4 108 32v56L60 116 12 88V32Z" fill="url(#boss-armor)" stroke="#c77dff" stroke-width="3"/>
-        <path d="M60 18 96 39v42L60 102 24 81V39Z" fill="#0b0f2a" stroke="#4cc9ff" stroke-width="2"/>
+        <path d="M60 4 108 32v56L60 116 12 88V32Z" fill="url(#boss-armor)" stroke="#e8825f" stroke-width="3"/>
+        <path d="M60 18 96 39v42L60 102 24 81V39Z" fill="#17110b" stroke="#5fcf8a" stroke-width="2"/>
         <circle cx="60" cy="60" r="24" fill="url(#boss-core)"/>
-        <path d="M44 54l12 4M76 54 64 58" stroke="#0b0f2a" stroke-width="5" stroke-linecap="round"/>
+        <path d="M44 54l12 4M76 54 64 58" stroke="#17110b" stroke-width="5" stroke-linecap="round"/>
         <circle cx="52" cy="62" r="4" fill="#fff"/><circle cx="68" cy="62" r="4" fill="#fff"/>
-        <path d="M60 4V18M12 32l12 7M108 32 96 39" stroke="#4cc9ff" stroke-width="3" stroke-linecap="round"/>
+        <path d="M60 4V18M12 32l12 7M108 32 96 39" stroke="#5fcf8a" stroke-width="3" stroke-linecap="round"/>
       </svg>
       <div class="boss-meters">
         <div class="boss-meter"><span data-i18n="quiz.boss-hp">Boss</span><div class="meter" role="meter" id="quiz-boss-meter" aria-valuemin="0"><div class="meter-fill" id="quiz-boss-hp"></div></div></div>
@@ -453,18 +449,19 @@
     <div id="tower-hud" hidden>
       <div class="tower-hud">
         <span id="tower-wave"></span>
-        <div class="boss-meter"><span data-i18n="tower.base">Basis</span><div class="meter" role="meter" id="tower-base-meter" aria-valuemin="0"><div class="meter-fill" id="tower-base-fill"></div></div></div>
+        <div class="boss-meter"><span data-i18n="tower.base">Festung</span><div class="meter" role="meter" id="tower-base-meter" aria-valuemin="0"><div class="meter-fill" id="tower-base-fill"></div></div></div>
+        <span class="td-coins" id="tower-coins"></span>
         <span id="tower-score"></span>
       </div>
-      <div class="tower-field" id="tower-field" data-tilt>
-        <div class="tower-lanes" id="tower-lanes" role="list" data-i18n-aria-label="tower.field" aria-label="Spielfeld"></div>
-        <div class="tower-base" aria-hidden="true"><svg class="icon"><use href="#i-shield"/></svg></div>
+      <div class="td-stage" id="tower-field">
+        <div class="td-board" id="tower-lanes" role="group" data-i18n-aria-label="tower.field" aria-label="Spielfeld"></div>
       </div>
-      <form class="rhythm-form" id="tower-form" autocomplete="off" hidden>
-        <label class="field" for="tower-answer"><span data-i18n="rhythm.answer">Antwort</span></label>
+      <form class="td-task" id="tower-form" autocomplete="off" hidden>
+        <label class="td-prompt" for="tower-answer"><span class="td-task-title" data-i18n="tower.task">Aufgabe</span> <strong id="tower-task"></strong></label>
         <input id="tower-answer" type="text" inputmode="text" autocomplete="off" maxlength="40" />
-        <button class="btn primary" type="submit" data-i18n="tower.fire">Abwehren</button>
+        <button class="btn primary" type="submit" data-i18n="tower.fire">Lösen</button>
       </form>
+      <p class="td-help" data-i18n="tower.help">Löse Aufgaben für Münzen. Tippe auf einen Bauplatz, um einen Turm zu bauen oder zu verbessern.</p>
       <p class="game-feedback" id="tower-feedback" role="status"></p>
       <div class="quiz-reveal" id="tower-miss" hidden>
         <p id="tower-miss-text"></p>

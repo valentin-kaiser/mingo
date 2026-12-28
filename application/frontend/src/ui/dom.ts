@@ -147,6 +147,8 @@ export const elements = {
     baseMeter: $('#tower-base-meter'),
     baseFill: $('#tower-base-fill'),
     score: $('#tower-score'),
+    coins: $('#tower-coins'),
+    task: $('#tower-task'),
     field: $('#tower-field'),
     lanes: $('#tower-lanes'),
     form: $('#tower-form'),

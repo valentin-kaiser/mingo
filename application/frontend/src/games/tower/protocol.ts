@@ -8,25 +8,30 @@ export const MAX_ANSWER_LENGTH = 40;
 export interface EnemyView {
     id: number;
     lane: number;
-    // Distance walked, 0 at the spawn and 1 at the base.
+    // Distance walked, 0 at the spawn and 1 at the fortress.
     progress: number;
-    prompt: Message;
+    hp: number;
+    maxHp: number;
 }
 
-// Miss describes the enemy that reached the base, so the round teaches what went wrong.
-export interface Miss {
-    id: number;
-    prompt: Message;
-    answer: Answer;
-    explanation: Message;
+export interface TowerView {
+    lane: number;
+    slot: number;
+    level: number;
 }
 
-export interface KillEntry {
+// Shot is one tower fire in the tick that this state describes.
+export interface Shot {
+    lane: number;
+    slot: number;
+    enemy: number;
+}
+
+export interface SolvedEntry {
     id: string;
-    kills: number;
+    solved: number;
 }
 
-// StateMessage never carries the answers of living enemies.
 export interface StateMessage {
     type: 'tower-state';
     phase: TowerPhase;
@@ -36,33 +41,59 @@ export interface StateMessage {
     baseHp: number;
     maxBaseHp: number;
     score: number;
+    coins: number;
     enemies: EnemyView[];
-    kills: KillEntry[];
-    lastMiss: Miss | null;
+    towers: TowerView[];
+    shots: Shot[];
+    solved: SolvedEntry[];
+}
+
+// TaskMessage is the task of one player; the answer is never part of it.
+export interface TaskMessage {
+    type: 'tower-task';
+    prompt: Message | null;
+}
+
+export interface Reveal {
+    answer: Answer;
+    explanation: Message;
 }
 
 export interface ResultMessage {
     type: 'tower-result';
-    hit: boolean;
+    correct: boolean;
+    gained: number;
+    // The solution of a missed task, so a mistake teaches something.
+    reveal: Reveal | null;
 }
 
-export type TowerHostMessage = StateMessage | ResultMessage;
+export type TowerHostMessage = StateMessage | TaskMessage | ResultMessage;
 
-export type TowerPlayerMessage = { type: 'tower-answer'; text: string };
+export type TowerPlayerMessage =
+    | { type: 'tower-answer'; text: string }
+    | { type: 'tower-build'; lane: number; slot: number };
 
 const phases: readonly string[] = ['lobby', 'playing', 'paused', 'won', 'lost'];
 
 export function parseTowerHostMessage(value: unknown): TowerHostMessage | null {
     if (!isRecord(value)) return null;
+    if (value.type === 'tower-task') {
+        if (value.prompt !== null && !isMessage(value.prompt)) return null;
+        return { type: 'tower-task', prompt: value.prompt };
+    }
     if (value.type === 'tower-result') {
-        return typeof value.hit === 'boolean' ? { type: 'tower-result', hit: value.hit } : null;
+        if (typeof value.correct !== 'boolean' || !isCount(value.gained)) return null;
+        if (value.reveal !== null && !isReveal(value.reveal)) return null;
+        return { type: 'tower-result', correct: value.correct, gained: value.gained, reveal: value.reveal };
     }
     if (value.type !== 'tower-state') return null;
     if (typeof value.phase !== 'string' || !phases.includes(value.phase)) return null;
-    if (![value.wave, value.waves, value.lanes, value.baseHp, value.maxBaseHp, value.score].every(isCount)) return null;
+    const counts = [value.wave, value.waves, value.lanes, value.baseHp, value.maxBaseHp, value.score, value.coins];
+    if (!counts.every(isCount)) return null;
     if (!Array.isArray(value.enemies) || !value.enemies.every(isEnemy)) return null;
-    if (!Array.isArray(value.kills) || !value.kills.every(isKill)) return null;
-    if (value.lastMiss !== null && !isMiss(value.lastMiss)) return null;
+    if (!Array.isArray(value.towers) || !value.towers.every(isTower)) return null;
+    if (!Array.isArray(value.shots) || !value.shots.every(isShot)) return null;
+    if (!Array.isArray(value.solved) || !value.solved.every(isSolved)) return null;
     return {
         type: 'tower-state',
         phase: value.phase as TowerPhase,
@@ -72,16 +103,24 @@ export function parseTowerHostMessage(value: unknown): TowerHostMessage | null {
         baseHp: value.baseHp as number,
         maxBaseHp: value.maxBaseHp as number,
         score: value.score as number,
+        coins: value.coins as number,
         enemies: value.enemies,
-        kills: value.kills,
-        lastMiss: value.lastMiss,
+        towers: value.towers,
+        shots: value.shots,
+        solved: value.solved,
     };
 }
 
 export function parseTowerPlayerMessage(value: unknown): TowerPlayerMessage | null {
-    if (!isRecord(value) || value.type !== 'tower-answer') return null;
-    if (typeof value.text !== 'string' || value.text.length > MAX_ANSWER_LENGTH) return null;
-    return { type: 'tower-answer', text: value.text };
+    if (!isRecord(value)) return null;
+    if (value.type === 'tower-answer') {
+        if (typeof value.text !== 'string' || value.text.length > MAX_ANSWER_LENGTH) return null;
+        return { type: 'tower-answer', text: value.text };
+    }
+    if (value.type === 'tower-build' && isCount(value.lane) && isCount(value.slot)) {
+        return { type: 'tower-build', lane: value.lane, slot: value.slot };
+    }
+    return null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -106,6 +145,10 @@ function isAnswer(value: unknown): value is Answer {
     return value.kind === 'fraction' && Number.isInteger(value.numerator) && Number.isInteger(value.denominator) && typeof value.mustBeReduced === 'boolean';
 }
 
+function isReveal(value: unknown): value is Reveal {
+    return isRecord(value) && isAnswer(value.answer) && isMessage(value.explanation);
+}
+
 function isEnemy(value: unknown): value is EnemyView {
     return (
         isRecord(value) &&
@@ -114,14 +157,19 @@ function isEnemy(value: unknown): value is EnemyView {
         typeof value.progress === 'number' &&
         value.progress >= 0 &&
         value.progress <= 1 &&
-        isMessage(value.prompt)
+        isCount(value.hp) &&
+        isCount(value.maxHp)
     );
 }
 
-function isKill(value: unknown): value is KillEntry {
-    return isRecord(value) && typeof value.id === 'string' && isCount(value.kills);
+function isTower(value: unknown): value is TowerView {
+    return isRecord(value) && isCount(value.lane) && isCount(value.slot) && isCount(value.level);
 }
 
-function isMiss(value: unknown): value is Miss {
-    return isRecord(value) && isCount(value.id) && isMessage(value.prompt) && isAnswer(value.answer) && isMessage(value.explanation);
+function isShot(value: unknown): value is Shot {
+    return isRecord(value) && isCount(value.lane) && isCount(value.slot) && isCount(value.enemy);
+}
+
+function isSolved(value: unknown): value is SolvedEntry {
+    return isRecord(value) && typeof value.id === 'string' && isCount(value.solved);
 }
